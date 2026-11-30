@@ -29,6 +29,11 @@ import {
     HTTPValidationErrorToJSON,
 } from '../models/HTTPValidationError';
 import {
+    type PaginatedResponseThreadDocumentResponse,
+    PaginatedResponseThreadDocumentResponseFromJSON,
+    PaginatedResponseThreadDocumentResponseToJSON,
+} from '../models/PaginatedResponseThreadDocumentResponse';
+import {
     type PaginatedResponseThreadResponse,
     PaginatedResponseThreadResponseFromJSON,
     PaginatedResponseThreadResponseToJSON,
@@ -38,6 +43,11 @@ import {
     SortDirectionFromJSON,
     SortDirectionToJSON,
 } from '../models/SortDirection';
+import {
+    type ThreadDocumentRole,
+    ThreadDocumentRoleFromJSON,
+    ThreadDocumentRoleToJSON,
+} from '../models/ThreadDocumentRole';
 import {
     type ThreadOrder,
     ThreadOrderFromJSON,
@@ -83,6 +93,25 @@ export interface GetThreadRequest {
      * 
      */
     threadId: string;
+}
+
+export interface ListThreadDocumentsRequest {
+    /**
+     * 
+     */
+    threadId: string;
+    /**
+     * INPUT: documents the user attached or mentioned, a workflow run's inputs and an asset thread's document. OUTPUT: documents the agent saved. SOURCE: documents the agent cited or mentioned, minus its outputs.
+     */
+    role: ThreadDocumentRole;
+    /**
+     * Number of items per page
+     */
+    limit?: number;
+    /**
+     * Number of items to skip
+     */
+    offset?: number;
 }
 
 export interface ListThreadsRequest {
@@ -243,6 +272,36 @@ export interface ThreadsApiInterface {
      * Get Thread Handler
      */
     getThread(requestParameters: GetThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ThreadResponse>;
+
+    /**
+     * Creates request options for listThreadDocuments without sending the request
+     * @param {string} threadId 
+     * @param {ThreadDocumentRole} role INPUT: documents the user attached or mentioned, a workflow run\&#39;s inputs and an asset thread\&#39;s document. OUTPUT: documents the agent saved. SOURCE: documents the agent cited or mentioned, minus its outputs.
+     * @param {number} [limit] Number of items per page
+     * @param {number} [offset] Number of items to skip
+     * @throws {RequiredError}
+     * @memberof ThreadsApiInterface
+     */
+    listThreadDocumentsRequestOpts(requestParameters: ListThreadDocumentsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * List the readable, untrashed documents a thread used, latest use first.
+     * @summary List Thread Documents Handler
+     * @param {string} threadId 
+     * @param {ThreadDocumentRole} role INPUT: documents the user attached or mentioned, a workflow run\&#39;s inputs and an asset thread\&#39;s document. OUTPUT: documents the agent saved. SOURCE: documents the agent cited or mentioned, minus its outputs.
+     * @param {number} [limit] Number of items per page
+     * @param {number} [offset] Number of items to skip
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ThreadsApiInterface
+     */
+    listThreadDocumentsRaw(requestParameters: ListThreadDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseThreadDocumentResponse>>;
+
+    /**
+     * List the readable, untrashed documents a thread used, latest use first.
+     * List Thread Documents Handler
+     */
+    listThreadDocuments(requestParameters: ListThreadDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseThreadDocumentResponse>;
 
     /**
      * Creates request options for listThreads without sending the request
@@ -536,6 +595,80 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
      */
     async getThread(requestParameters: GetThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ThreadResponse> {
         const response = await this.getThreadRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listThreadDocuments without sending the request
+     */
+    async listThreadDocumentsRequestOpts(requestParameters: ListThreadDocumentsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling listThreadDocuments().'
+            );
+        }
+
+        if (requestParameters['role'] == null) {
+            throw new runtime.RequiredError(
+                'role',
+                'Required parameter "role" was null or undefined when calling listThreadDocuments().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['role'] != null) {
+            queryParameters['role'] = requestParameters['role'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/threads/{thread_id}/documents`;
+        urlPath = urlPath.replace('{thread_id}', encodeURIComponent(String(requestParameters['threadId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List the readable, untrashed documents a thread used, latest use first.
+     * List Thread Documents Handler
+     */
+    async listThreadDocumentsRaw(requestParameters: ListThreadDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseThreadDocumentResponse>> {
+        const requestOptions = await this.listThreadDocumentsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PaginatedResponseThreadDocumentResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * List the readable, untrashed documents a thread used, latest use first.
+     * List Thread Documents Handler
+     */
+    async listThreadDocuments(requestParameters: ListThreadDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseThreadDocumentResponse> {
+        const response = await this.listThreadDocumentsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

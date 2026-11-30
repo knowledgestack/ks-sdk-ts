@@ -298,6 +298,7 @@ docs/PaginatedResponseSkillResponse.md
 docs/PaginatedResponseTagResponse.md
 docs/PaginatedResponseTenantResponse.md
 docs/PaginatedResponseTenantUserResponse.md
+docs/PaginatedResponseThreadDocumentResponse.md
 docs/PaginatedResponseThreadMessageResponse.md
 docs/PaginatedResponseThreadResponse.md
 docs/PaginatedResponseTrashItemResponse.md
@@ -437,6 +438,8 @@ docs/TestConnectionResponse.md
 docs/TextDiff.md
 docs/TextPart.md
 docs/TextPartOrReasoningPartOrToolPartOrDocEditPart.md
+docs/ThreadDocumentResponse.md
+docs/ThreadDocumentRole.md
 docs/ThreadMessageContent.md
 docs/ThreadMessageDetails.md
 docs/ThreadMessageResponse.md
@@ -845,6 +848,7 @@ src/models/PaginatedResponseSkillResponse.ts
 src/models/PaginatedResponseTagResponse.ts
 src/models/PaginatedResponseTenantResponse.ts
 src/models/PaginatedResponseTenantUserResponse.ts
+src/models/PaginatedResponseThreadDocumentResponse.ts
 src/models/PaginatedResponseThreadMessageResponse.ts
 src/models/PaginatedResponseThreadResponse.ts
 src/models/PaginatedResponseTrashItemResponse.ts
@@ -976,6 +980,8 @@ src/models/TestConnectionResponse.ts
 src/models/TextDiff.ts
 src/models/TextPart.ts
 src/models/TextPartOrReasoningPartOrToolPartOrDocEditPart.ts
+src/models/ThreadDocumentResponse.ts
+src/models/ThreadDocumentRole.ts
 src/models/ThreadMessageContent.ts
 src/models/ThreadMessageDetails.ts
 src/models/ThreadMessageResponse.ts
