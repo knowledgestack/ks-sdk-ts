@@ -62,7 +62,7 @@ export interface ChunkMetadata {
      */
     extractedTextS3Uri?: string | null;
     /**
-     * Caption and footnote lines MinerU extracted next to a visual, joined by newlines. IMAGE chunks only: their content is a generated description that enrichment overwrites, so the caption cannot live there — enrichment appends it to the description it writes. TABLE captions are appended to table_body directly, because a table's content is extracted text rather than generated.
+     * Source text, captions and footnotes for IMAGE enrichment, joined by newlines and appended to the generated description. Text-only XLSX charts and TABLE chunks store their captions directly in content.
      */
     caption?: string | null;
     /**
