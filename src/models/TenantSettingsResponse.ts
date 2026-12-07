@@ -65,6 +65,10 @@ export interface TenantSettingsResponse {
      * 
      */
     inviteLink: InviteLinkSettingsResponse;
+    /**
+     * Idle time in seconds before the web app signs a member out; null is off
+     */
+    idleSignOutSeconds: number | null;
 }
 
 
@@ -97,6 +101,7 @@ export function instanceOfTenantSettingsResponse(value: object): value is Tenant
     if (!('timezone' in value) || value['timezone'] === undefined) return false;
     if ((!('displayName' in (value as Record<string, any>)) && !('display_name' in (value as Record<string, any>))) || ((value as Record<string, any>)['displayName'] === undefined && (value as Record<string, any>)['display_name'] === undefined)) return false;
     if ((!('inviteLink' in (value as Record<string, any>)) && !('invite_link' in (value as Record<string, any>))) || ((value as Record<string, any>)['inviteLink'] === undefined && (value as Record<string, any>)['invite_link'] === undefined)) return false;
+    if ((!('idleSignOutSeconds' in (value as Record<string, any>)) && !('idle_sign_out_seconds' in (value as Record<string, any>))) || ((value as Record<string, any>)['idleSignOutSeconds'] === undefined && (value as Record<string, any>)['idle_sign_out_seconds'] === undefined)) return false;
     return true;
 }
 
@@ -116,6 +121,7 @@ export function TenantSettingsResponseFromJSONTyped(json: any, ignoreDiscriminat
         'timezone': json['timezone'],
         'displayName': DisplayNameFormatFromJSON(json['display_name']),
         'inviteLink': InviteLinkSettingsResponseFromJSON(json['invite_link']),
+        'idleSignOutSeconds': json['idle_sign_out_seconds'],
     };
 }
 
@@ -136,6 +142,7 @@ export function TenantSettingsResponseToJSONTyped(value?: TenantSettingsResponse
         'timezone': value['timezone'],
         'display_name': DisplayNameFormatToJSON(value['displayName']),
         'invite_link': InviteLinkSettingsResponseToJSON(value['inviteLink']),
+        'idle_sign_out_seconds': value['idleSignOutSeconds'],
     };
 }
 

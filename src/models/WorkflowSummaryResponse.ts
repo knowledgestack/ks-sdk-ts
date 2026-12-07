@@ -51,6 +51,10 @@ export interface WorkflowSummaryResponse {
      */
     materializedPath: string;
     /**
+     * The folder the document sits in; null when it sits in a workflow, an email or a skill rather than a folder
+     */
+    parentFolderId: string | null;
+    /**
      * 
      */
     documentVersionId: string;
@@ -126,6 +130,7 @@ export function instanceOfWorkflowSummaryResponse(value: object): value is Workf
     if ((!('documentId' in (value as Record<string, any>)) && !('document_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['documentId'] === undefined && (value as Record<string, any>)['document_id'] === undefined)) return false;
     if ((!('documentName' in (value as Record<string, any>)) && !('document_name' in (value as Record<string, any>))) || ((value as Record<string, any>)['documentName'] === undefined && (value as Record<string, any>)['document_name'] === undefined)) return false;
     if ((!('materializedPath' in (value as Record<string, any>)) && !('materialized_path' in (value as Record<string, any>))) || ((value as Record<string, any>)['materializedPath'] === undefined && (value as Record<string, any>)['materialized_path'] === undefined)) return false;
+    if ((!('parentFolderId' in (value as Record<string, any>)) && !('parent_folder_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['parentFolderId'] === undefined && (value as Record<string, any>)['parent_folder_id'] === undefined)) return false;
     if ((!('documentVersionId' in (value as Record<string, any>)) && !('document_version_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['documentVersionId'] === undefined && (value as Record<string, any>)['document_version_id'] === undefined)) return false;
     if ((!('isActiveVersion' in (value as Record<string, any>)) && !('is_active_version' in (value as Record<string, any>))) || ((value as Record<string, any>)['isActiveVersion'] === undefined && (value as Record<string, any>)['is_active_version'] === undefined)) return false;
     if (!('uploader' in value) || value['uploader'] === undefined) return false;
@@ -149,6 +154,7 @@ export function WorkflowSummaryResponseFromJSONTyped(json: any, ignoreDiscrimina
         'documentId': json['document_id'],
         'documentName': json['document_name'],
         'materializedPath': json['materialized_path'],
+        'parentFolderId': json['parent_folder_id'],
         'documentVersionId': json['document_version_id'],
         'isActiveVersion': json['is_active_version'],
         'uploader': UserInfoFromJSON(json['uploader']),
@@ -177,6 +183,7 @@ export function WorkflowSummaryResponseToJSONTyped(value?: WorkflowSummaryRespon
         'document_id': value['documentId'],
         'document_name': value['documentName'],
         'materialized_path': value['materializedPath'],
+        'parent_folder_id': value['parentFolderId'],
         'document_version_id': value['documentVersionId'],
         'is_active_version': value['isActiveVersion'],
         'uploader': UserInfoToJSON(value['uploader']),

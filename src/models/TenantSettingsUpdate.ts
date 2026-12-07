@@ -77,6 +77,10 @@ export interface TenantSettingsUpdate {
      * Tenant-wide invite-link configuration
      */
     inviteLink?: InviteLinkSettingsRequest | null;
+    /**
+     * Idle time in seconds before the web app signs a member out, over 60; null turns it off
+     */
+    idleSignOutSeconds?: number | null;
 }
 
 
@@ -134,6 +138,7 @@ export function TenantSettingsUpdateFromJSONTyped(json: any, ignoreDiscriminator
         'brandColor': json['brand_color'] === undefined ? undefined : json['brand_color'] === null ? null : json['brand_color'],
         'themeOverrides': json['theme_overrides'] === undefined ? undefined : json['theme_overrides'] === null ? null : json['theme_overrides'],
         'inviteLink': json['invite_link'] === undefined ? undefined : json['invite_link'] === null ? null : InviteLinkSettingsRequestFromJSON(json['invite_link']),
+        'idleSignOutSeconds': json['idle_sign_out_seconds'] === undefined ? undefined : json['idle_sign_out_seconds'] === null ? null : json['idle_sign_out_seconds'],
     };
 }
 
@@ -157,6 +162,7 @@ export function TenantSettingsUpdateToJSONTyped(value?: TenantSettingsUpdate | n
         'brand_color': value['brandColor'],
         'theme_overrides': value['themeOverrides'],
         'invite_link': InviteLinkSettingsRequestToJSON(value['inviteLink']),
+        'idle_sign_out_seconds': value['idleSignOutSeconds'],
     };
 }
 

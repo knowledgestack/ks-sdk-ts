@@ -75,6 +75,7 @@ export const ErrorResponseCodeEnum = {
     Error: 'error',
     BadRequest: 'bad_request',
     PermissionLimit: 'permission_limit',
+    SsoUserCannotSetPassword: 'sso_user_cannot_set_password',
     Unauthorized: 'unauthorized',
     Forbidden: 'forbidden',
     NoWorkspace: 'no_workspace',
