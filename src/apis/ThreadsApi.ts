@@ -175,8 +175,13 @@ export interface StreamThreadRequest {
     threadId: string;
     /**
      * 
+     * @deprecated
      */
     lastMessageId?: string | null;
+    /**
+     * 
+     */
+    turnId?: string | null;
     /**
      * 
      */
@@ -375,6 +380,7 @@ export interface ThreadsApiInterface {
      * Creates request options for streamThread without sending the request
      * @param {string} threadId 
      * @param {string} [lastMessageId] 
+     * @param {string} [turnId] 
      * @param {string} [lastEntryId] 
      * @throws {RequiredError}
      * @memberof ThreadsApiInterface
@@ -382,10 +388,11 @@ export interface ThreadsApiInterface {
     streamThreadRequestOpts(requestParameters: StreamThreadRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * SSE endpoint for streaming thread messages.  Opens a server-sent event stream for the given thread. Optionally replays missed entries if last_message_id and last_entry_id are provided.
+     * SSE endpoint for streaming thread messages.  Pass last_entry_id to replay retained events after that Redis cursor. Pass turn_id to scope live and replayed events to a specific turn. The deprecated last_message_id accepts the turn ID and requires a cursor.
      * @summary Stream Thread Handler
      * @param {string} threadId 
      * @param {string} [lastMessageId] 
+     * @param {string} [turnId] 
      * @param {string} [lastEntryId] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -394,7 +401,7 @@ export interface ThreadsApiInterface {
     streamThreadRaw(requestParameters: StreamThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * SSE endpoint for streaming thread messages.  Opens a server-sent event stream for the given thread. Optionally replays missed entries if last_message_id and last_entry_id are provided.
+     * SSE endpoint for streaming thread messages.  Pass last_entry_id to replay retained events after that Redis cursor. Pass turn_id to scope live and replayed events to a specific turn. The deprecated last_message_id accepts the turn ID and requires a cursor.
      * Stream Thread Handler
      */
     streamThread(requestParameters: StreamThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -841,6 +848,10 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
             queryParameters['last_message_id'] = requestParameters['lastMessageId'];
         }
 
+        if (requestParameters['turnId'] != null) {
+            queryParameters['turn_id'] = requestParameters['turnId'];
+        }
+
         if (requestParameters['lastEntryId'] != null) {
             queryParameters['last_entry_id'] = requestParameters['lastEntryId'];
         }
@@ -868,7 +879,7 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
     }
 
     /**
-     * SSE endpoint for streaming thread messages.  Opens a server-sent event stream for the given thread. Optionally replays missed entries if last_message_id and last_entry_id are provided.
+     * SSE endpoint for streaming thread messages.  Pass last_entry_id to replay retained events after that Redis cursor. Pass turn_id to scope live and replayed events to a specific turn. The deprecated last_message_id accepts the turn ID and requires a cursor.
      * Stream Thread Handler
      */
     async streamThreadRaw(requestParameters: StreamThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -879,7 +890,7 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
     }
 
     /**
-     * SSE endpoint for streaming thread messages.  Opens a server-sent event stream for the given thread. Optionally replays missed entries if last_message_id and last_entry_id are provided.
+     * SSE endpoint for streaming thread messages.  Pass last_entry_id to replay retained events after that Redis cursor. Pass turn_id to scope live and replayed events to a specific turn. The deprecated last_message_id accepts the turn ID and requires a cursor.
      * Stream Thread Handler
      */
     async streamThread(requestParameters: StreamThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

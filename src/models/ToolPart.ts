@@ -84,6 +84,10 @@ export interface ToolPart {
     /**
      * 
      */
+    outcome?: ToolPartOutcomeEnum | null;
+    /**
+     * 
+     */
     isError?: boolean;
     /**
      * 
@@ -107,6 +111,18 @@ export const ToolPartKindEnum = {
     Tool: 'tool',
 } as const;
 export type ToolPartKindEnum = typeof ToolPartKindEnum[keyof typeof ToolPartKindEnum];
+
+/**
+ * @export
+ */
+export const ToolPartOutcomeEnum = {
+    Success: 'success',
+    Failed: 'failed',
+    Denied: 'denied',
+    Interrupted: 'interrupted',
+    Retried: 'retried',
+} as const;
+export type ToolPartOutcomeEnum = typeof ToolPartOutcomeEnum[keyof typeof ToolPartOutcomeEnum];
 
 export const ToolPartPropertyValidationAttributesMap: {
     [property: string]: {
@@ -166,6 +182,7 @@ export function ToolPartFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'input': json['input'] === undefined ? undefined : json['input'] === null ? null : InputFromJSON(json['input']),
         'status': json['status'] == null ? undefined : ToolStatusFromJSON(json['status']),
         'result': json['result'] === undefined ? undefined : json['result'] === null ? null : json['result'],
+        'outcome': json['outcome'] === undefined ? undefined : json['outcome'] === null ? null : json['outcome'],
         'isError': json['is_error'] == null ? undefined : json['is_error'],
         'durationMs': json['duration_ms'] === undefined ? undefined : json['duration_ms'] === null ? null : json['duration_ms'],
         'extras': json['extras'] === undefined ? undefined : json['extras'] === null ? null : json['extras'],
@@ -194,6 +211,7 @@ export function ToolPartToJSONTyped(value?: ToolPart | null, ignoreDiscriminator
         'input': InputToJSON(value['input']),
         'status': ToolStatusToJSON(value['status']),
         'result': value['result'],
+        'outcome': value['outcome'],
         'is_error': value['isError'],
         'duration_ms': value['durationMs'],
         'extras': value['extras'],

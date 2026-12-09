@@ -13,6 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import type { ActiveTurn } from './ActiveTurn';
+import {
+    ActiveTurnFromJSON,
+    ActiveTurnFromJSONTyped,
+    ActiveTurnToJSON,
+    ActiveTurnToJSONTyped,
+} from './ActiveTurn';
 import type { UserInfo } from './UserInfo';
 import {
     UserInfoFromJSON,
@@ -27,6 +34,10 @@ import {
  * @interface ThreadResponse
  */
 export interface ThreadResponse {
+    /**
+     * 
+     */
+    activeTurn?: ActiveTurn | null;
     /**
      * Thread ID
      */
@@ -108,6 +119,7 @@ export function ThreadResponseFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     return {
         
+        'activeTurn': json['active_turn'] === undefined ? undefined : json['active_turn'] === null ? null : ActiveTurnFromJSON(json['active_turn']),
         'id': json['id'],
         'pathPartId': json['path_part_id'],
         'title': json['title'],
@@ -131,6 +143,7 @@ export function ThreadResponseToJSONTyped(value?: ThreadResponse | null, ignoreD
 
     return {
         
+        'active_turn': ActiveTurnToJSON(value['activeTurn']),
         'id': value['id'],
         'path_part_id': value['pathPartId'],
         'title': value['title'],

@@ -88,6 +88,7 @@ export const ErrorResponseCodeEnum = {
     WrongAccount: 'wrong_account',
     MailboxInUse: 'mailbox_in_use',
     RunBusy: 'run_busy',
+    WorkflowAttemptStopped: 'workflow_attempt_stopped',
     ManagedPath: 'managed_path',
     NoSubscription: 'no_subscription',
     LiveSubscription: 'live_subscription',

@@ -7,6 +7,7 @@ docs/AcceptInviteResponse.md
 docs/AccessCheckResponse.md
 docs/AccessRequestResponse.md
 docs/ActivateSkillVersionRequest.md
+docs/ActiveTurn.md
 docs/AddMemberRequest.md
 docs/AddedBy.md
 docs/AdminKbApi.md
@@ -25,6 +26,7 @@ docs/AppendMemoryChunkRequest.md
 docs/Args.md
 docs/AskRequest.md
 docs/AskResponse.md
+docs/AssistantResponseItem.md
 docs/AuditEventsApi.md
 docs/AuthApi.md
 docs/BillingApi.md
@@ -207,6 +209,7 @@ docs/FeedbackOrder.md
 docs/FeedbackRating.md
 docs/FeedbackReason.md
 docs/FeedbackTargetType.md
+docs/FinalizeChatTurnRequest.md
 docs/FolderAction.md
 docs/FolderActionResponse.md
 docs/FolderResponse.md
@@ -365,6 +368,7 @@ docs/RunFolderRef.md
 docs/RunTimeseriesResponse.md
 docs/RunsInProgressStatus.md
 docs/SSOInitiateResponse.md
+docs/SaveTurnResponsesRequest.md
 docs/ScheduleCadence.md
 docs/ScheduledChange.md
 docs/ScoredChunkResponse.md
@@ -585,6 +589,7 @@ src/models/AcceptInviteResponse.ts
 src/models/AccessCheckResponse.ts
 src/models/AccessRequestResponse.ts
 src/models/ActivateSkillVersionRequest.ts
+src/models/ActiveTurn.ts
 src/models/AddMemberRequest.ts
 src/models/AddedBy.ts
 src/models/AncestryResponse.ts
@@ -598,6 +603,7 @@ src/models/AppendMemoryChunkRequest.ts
 src/models/Args.ts
 src/models/AskRequest.ts
 src/models/AskResponse.ts
+src/models/AssistantResponseItem.ts
 src/models/BillingInterval.ts
 src/models/BillingRedirectResponse.ts
 src/models/BlockChangeType.ts
@@ -761,6 +767,7 @@ src/models/FeedbackOrder.ts
 src/models/FeedbackRating.ts
 src/models/FeedbackReason.ts
 src/models/FeedbackTargetType.ts
+src/models/FinalizeChatTurnRequest.ts
 src/models/FolderAction.ts
 src/models/FolderActionResponse.ts
 src/models/FolderResponse.ts
@@ -913,6 +920,7 @@ src/models/RunFolderRef.ts
 src/models/RunTimeseriesResponse.ts
 src/models/RunsInProgressStatus.ts
 src/models/SSOInitiateResponse.ts
+src/models/SaveTurnResponsesRequest.ts
 src/models/ScheduleCadence.ts
 src/models/ScheduledChange.ts
 src/models/ScoredChunkResponse.ts

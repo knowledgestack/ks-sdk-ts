@@ -24,6 +24,11 @@ import {
     ErrorResponseToJSON,
 } from '../models/ErrorResponse';
 import {
+    type FinalizeChatTurnRequest,
+    FinalizeChatTurnRequestFromJSON,
+    FinalizeChatTurnRequestToJSON,
+} from '../models/FinalizeChatTurnRequest';
+import {
     type HTTPValidationError,
     HTTPValidationErrorFromJSON,
     HTTPValidationErrorToJSON,
@@ -38,6 +43,11 @@ import {
     PaginatedResponseThreadMessageResponseFromJSON,
     PaginatedResponseThreadMessageResponseToJSON,
 } from '../models/PaginatedResponseThreadMessageResponse';
+import {
+    type SaveTurnResponsesRequest,
+    SaveTurnResponsesRequestFromJSON,
+    SaveTurnResponsesRequestToJSON,
+} from '../models/SaveTurnResponsesRequest';
 import {
     type SortDirection,
     SortDirectionFromJSON,
@@ -58,6 +68,17 @@ export interface CreateThreadMessageOperationRequest {
      * 
      */
     createThreadMessageRequest: CreateThreadMessageRequest;
+}
+
+export interface FinalizeChatTurnOperationRequest {
+    /**
+     * 
+     */
+    threadId: string;
+    /**
+     * 
+     */
+    finalizeChatTurnRequest: FinalizeChatTurnRequest;
 }
 
 export interface GetThreadMessageRequest {
@@ -81,9 +102,17 @@ export interface ListThreadMessagesRequest {
      */
     threadId: string;
     /**
-     * Cursor for keyset pagination: only return messages with created_at < this value
+     * Filter to messages created strictly before this timestamp. Use before_sequence for pagination across messages saved together.
      */
     before?: Date | null;
+    /**
+     * Exclusive cursor for older messages. Pass the last row's sequence.
+     */
+    beforeSequence?: number | null;
+    /**
+     * Filter by execution
+     */
+    turnId?: string | null;
     /**
      * Filter messages by role (USER, ASSISTANT, SYSTEM)
      */
@@ -104,6 +133,32 @@ export interface ListThreadMessagesRequest {
      * Sort direction (ASC or DESC); overrides the field's natural default. Every sort field supports both directions.
      */
     sortDir?: SortDirection;
+}
+
+export interface ListThreadModelHistoryRequest {
+    /**
+     * 
+     */
+    threadId: string;
+    /**
+     * 
+     */
+    limit?: number;
+    /**
+     * 
+     */
+    beforeSequence?: number | null;
+}
+
+export interface SaveTurnResponsesOperationRequest {
+    /**
+     * 
+     */
+    threadId: string;
+    /**
+     * 
+     */
+    saveTurnResponsesRequest: SaveTurnResponsesRequest;
 }
 
 /**
@@ -140,6 +195,32 @@ export interface ThreadMessagesApiInterface {
     createThreadMessage(requestParameters: CreateThreadMessageOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ThreadMessageResponse>;
 
     /**
+     * Creates request options for finalizeChatTurn without sending the request
+     * @param {string} threadId 
+     * @param {FinalizeChatTurnRequest} finalizeChatTurnRequest 
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    finalizeChatTurnRequestOpts(requestParameters: FinalizeChatTurnOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Publish the saved outcome of a chat or workflow turn after its transcript commits.
+     * @summary Finalize a thread turn
+     * @param {string} threadId 
+     * @param {FinalizeChatTurnRequest} finalizeChatTurnRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    finalizeChatTurnRaw(requestParameters: FinalizeChatTurnOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * Publish the saved outcome of a chat or workflow turn after its transcript commits.
+     * Finalize a thread turn
+     */
+    finalizeChatTurn(requestParameters: FinalizeChatTurnOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
      * Creates request options for getThreadMessage without sending the request
      * @param {string} threadId 
      * @param {string} messageId 
@@ -170,7 +251,9 @@ export interface ThreadMessagesApiInterface {
     /**
      * Creates request options for listThreadMessages without sending the request
      * @param {string} threadId 
-     * @param {Date} [before] Cursor for keyset pagination: only return messages with created_at &lt; this value
+     * @param {Date} [before] Filter to messages created strictly before this timestamp. Use before_sequence for pagination across messages saved together.
+     * @param {number} [beforeSequence] Exclusive cursor for older messages. Pass the last row\&#39;s sequence.
+     * @param {string} [turnId] Filter by execution
      * @param {MessageRole} [role] Filter messages by role (USER, ASSISTANT, SYSTEM)
      * @param {boolean} [withDetails] Include execution steps in response (default true)
      * @param {number} [limit] Number of items per page
@@ -182,10 +265,12 @@ export interface ThreadMessagesApiInterface {
     listThreadMessagesRequestOpts(requestParameters: ListThreadMessagesRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * List messages in a thread, ordered by created_at descending.  Supports cursor-based pagination via `before` parameter and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
+     * List messages in a thread, ordered by thread sequence descending.  Supports cursor-based pagination via `before_sequence` and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
      * @summary List Thread Messages Handler
      * @param {string} threadId 
-     * @param {Date} [before] Cursor for keyset pagination: only return messages with created_at &lt; this value
+     * @param {Date} [before] Filter to messages created strictly before this timestamp. Use before_sequence for pagination across messages saved together.
+     * @param {number} [beforeSequence] Exclusive cursor for older messages. Pass the last row\&#39;s sequence.
+     * @param {string} [turnId] Filter by execution
      * @param {MessageRole} [role] Filter messages by role (USER, ASSISTANT, SYSTEM)
      * @param {boolean} [withDetails] Include execution steps in response (default true)
      * @param {number} [limit] Number of items per page
@@ -198,10 +283,64 @@ export interface ThreadMessagesApiInterface {
     listThreadMessagesRaw(requestParameters: ListThreadMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseThreadMessageResponse>>;
 
     /**
-     * List messages in a thread, ordered by created_at descending.  Supports cursor-based pagination via `before` parameter and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
+     * List messages in a thread, ordered by thread sequence descending.  Supports cursor-based pagination via `before_sequence` and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
      * List Thread Messages Handler
      */
     listThreadMessages(requestParameters: ListThreadMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseThreadMessageResponse>;
+
+    /**
+     * Creates request options for listThreadModelHistory without sending the request
+     * @param {string} threadId 
+     * @param {number} [limit] 
+     * @param {number} [beforeSequence] 
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    listThreadModelHistoryRequestOpts(requestParameters: ListThreadModelHistoryRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * @summary List Thread Model History Handler
+     * @param {string} threadId 
+     * @param {number} [limit] 
+     * @param {number} [beforeSequence] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    listThreadModelHistoryRaw(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ThreadMessageResponse>>>;
+
+    /**
+     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * List Thread Model History Handler
+     */
+    listThreadModelHistory(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ThreadMessageResponse>>;
+
+    /**
+     * Creates request options for saveTurnResponses without sending the request
+     * @param {string} threadId 
+     * @param {SaveTurnResponsesRequest} saveTurnResponsesRequest 
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    saveTurnResponsesRequestOpts(requestParameters: SaveTurnResponsesOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * @summary Save Turn Responses Handler
+     * @param {string} threadId 
+     * @param {SaveTurnResponsesRequest} saveTurnResponsesRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    saveTurnResponsesRaw(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * Save Turn Responses Handler
+     */
+    saveTurnResponses(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
 }
 
@@ -273,6 +412,70 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
     async createThreadMessage(requestParameters: CreateThreadMessageOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ThreadMessageResponse> {
         const response = await this.createThreadMessageRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for finalizeChatTurn without sending the request
+     */
+    async finalizeChatTurnRequestOpts(requestParameters: FinalizeChatTurnOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling finalizeChatTurn().'
+            );
+        }
+
+        if (requestParameters['finalizeChatTurnRequest'] == null) {
+            throw new runtime.RequiredError(
+                'finalizeChatTurnRequest',
+                'Required parameter "finalizeChatTurnRequest" was null or undefined when calling finalizeChatTurn().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/threads/{thread_id}/messages/finalize`;
+        urlPath = urlPath.replace('{thread_id}', encodeURIComponent(String(requestParameters['threadId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FinalizeChatTurnRequestToJSON(requestParameters['finalizeChatTurnRequest']),
+        };
+    }
+
+    /**
+     * Publish the saved outcome of a chat or workflow turn after its transcript commits.
+     * Finalize a thread turn
+     */
+    async finalizeChatTurnRaw(requestParameters: FinalizeChatTurnOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.finalizeChatTurnRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Publish the saved outcome of a chat or workflow turn after its transcript commits.
+     * Finalize a thread turn
+     */
+    async finalizeChatTurn(requestParameters: FinalizeChatTurnOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.finalizeChatTurnRaw(requestParameters, initOverrides);
     }
 
     /**
@@ -359,6 +562,14 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
             queryParameters['before'] = runtime.serializeDateTime(requestParameters['before'] as any);
         }
 
+        if (requestParameters['beforeSequence'] != null) {
+            queryParameters['before_sequence'] = requestParameters['beforeSequence'];
+        }
+
+        if (requestParameters['turnId'] != null) {
+            queryParameters['turn_id'] = requestParameters['turnId'];
+        }
+
         if (requestParameters['role'] != null) {
             queryParameters['role'] = requestParameters['role'];
         }
@@ -402,7 +613,7 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
     }
 
     /**
-     * List messages in a thread, ordered by created_at descending.  Supports cursor-based pagination via `before` parameter and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
+     * List messages in a thread, ordered by thread sequence descending.  Supports cursor-based pagination via `before_sequence` and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
      * List Thread Messages Handler
      */
     async listThreadMessagesRaw(requestParameters: ListThreadMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseThreadMessageResponse>> {
@@ -413,12 +624,139 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
     }
 
     /**
-     * List messages in a thread, ordered by created_at descending.  Supports cursor-based pagination via `before` parameter and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
+     * List messages in a thread, ordered by thread sequence descending.  Supports cursor-based pagination via `before_sequence` and standard offset-based pagination via `limit`/`offset`.  Use `with_details=false` to exclude execution step data and reduce payload size.
      * List Thread Messages Handler
      */
     async listThreadMessages(requestParameters: ListThreadMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseThreadMessageResponse> {
         const response = await this.listThreadMessagesRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for listThreadModelHistory without sending the request
+     */
+    async listThreadModelHistoryRequestOpts(requestParameters: ListThreadModelHistoryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling listThreadModelHistory().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['beforeSequence'] != null) {
+            queryParameters['before_sequence'] = requestParameters['beforeSequence'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/threads/{thread_id}/messages/history`;
+        urlPath = urlPath.replace('{thread_id}', encodeURIComponent(String(requestParameters['threadId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * List Thread Model History Handler
+     */
+    async listThreadModelHistoryRaw(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ThreadMessageResponse>>> {
+        const requestOptions = await this.listThreadModelHistoryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ThreadMessageResponseFromJSON));
+    }
+
+    /**
+     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * List Thread Model History Handler
+     */
+    async listThreadModelHistory(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ThreadMessageResponse>> {
+        const response = await this.listThreadModelHistoryRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for saveTurnResponses without sending the request
+     */
+    async saveTurnResponsesRequestOpts(requestParameters: SaveTurnResponsesOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling saveTurnResponses().'
+            );
+        }
+
+        if (requestParameters['saveTurnResponsesRequest'] == null) {
+            throw new runtime.RequiredError(
+                'saveTurnResponsesRequest',
+                'Required parameter "saveTurnResponsesRequest" was null or undefined when calling saveTurnResponses().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/threads/{thread_id}/messages/responses`;
+        urlPath = urlPath.replace('{thread_id}', encodeURIComponent(String(requestParameters['threadId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SaveTurnResponsesRequestToJSON(requestParameters['saveTurnResponsesRequest']),
+        };
+    }
+
+    /**
+     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * Save Turn Responses Handler
+     */
+    async saveTurnResponsesRaw(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.saveTurnResponsesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * Save Turn Responses Handler
+     */
+    async saveTurnResponses(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.saveTurnResponsesRaw(requestParameters, initOverrides);
     }
 
 }

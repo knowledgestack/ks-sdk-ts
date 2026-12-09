@@ -50,6 +50,10 @@ export interface ThreadMessageResponse {
      */
     pathPartId: string;
     /**
+     * Execution owning this model response
+     */
+    turnId?: string | null;
+    /**
      * Sequence number (from path_part.name)
      */
     sequence: number;
@@ -62,7 +66,7 @@ export interface ThreadMessageResponse {
      */
     content: EnrichedThreadMessageContent;
     /**
-     * Message details (None when not requested via with_details). Ordered content parts live on details.parts; native rows also carry an old-format details.steps back-fill for the deployed frontend.
+     * Message details (None when not requested via with_details). Ordered display parts live on details.parts for both current and historical messages.
      */
     details?: ThreadMessageDetails | null;
     /**
@@ -141,6 +145,7 @@ export function ThreadMessageResponseFromJSONTyped(json: any, ignoreDiscriminato
         
         'id': json['id'],
         'pathPartId': json['path_part_id'],
+        'turnId': json['turn_id'] === undefined ? undefined : json['turn_id'] === null ? null : json['turn_id'],
         'sequence': json['sequence'],
         'role': MessageRoleFromJSON(json['role']),
         'content': EnrichedThreadMessageContentFromJSON(json['content']),
@@ -167,6 +172,7 @@ export function ThreadMessageResponseToJSONTyped(value?: ThreadMessageResponse |
         
         'id': value['id'],
         'path_part_id': value['pathPartId'],
+        'turn_id': value['turnId'],
         'sequence': value['sequence'],
         'role': MessageRoleToJSON(value['role']),
         'content': EnrichedThreadMessageContentToJSON(value['content']),

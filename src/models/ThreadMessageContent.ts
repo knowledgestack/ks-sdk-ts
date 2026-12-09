@@ -43,6 +43,14 @@ export interface ThreadMessageContent {
      */
     isError?: boolean | null;
     /**
+     * Execution owning this model response
+     */
+    turnId?: string | null;
+    /**
+     * Whether the reply contains saved output from an interrupted turn
+     */
+    isInterrupted?: boolean | null;
+    /**
      * A list of citations from the message
      */
     citations?: Array<Citation> | null;
@@ -91,6 +99,8 @@ export function ThreadMessageContentFromJSONTyped(json: any, ignoreDiscriminator
         
         'text': json['text'],
         'isError': json['is_error'] === undefined ? undefined : json['is_error'] === null ? null : json['is_error'],
+        'turnId': json['turn_id'] === undefined ? undefined : json['turn_id'] === null ? null : json['turn_id'],
+        'isInterrupted': json['is_interrupted'] === undefined ? undefined : json['is_interrupted'] === null ? null : json['is_interrupted'],
         'citations': json['citations'] === undefined ? undefined : json['citations'] === null ? null : ((json['citations'] as Array<any>).map(CitationFromJSON)),
         'references': json['references'] === undefined ? undefined : json['references'] === null ? null : ((json['references'] as Array<any>).map(ResolvedReferenceInputFromJSON)),
     };
@@ -109,6 +119,8 @@ export function ThreadMessageContentToJSONTyped(value?: ThreadMessageContent | n
         
         'text': value['text'],
         'is_error': value['isError'],
+        'turn_id': value['turnId'],
+        'is_interrupted': value['isInterrupted'],
         'citations': value['citations'] == null ? undefined : ((value['citations'] as Array<any>).map(CitationToJSON)),
         'references': value['references'] == null ? undefined : ((value['references'] as Array<any>).map(ResolvedReferenceInputToJSON)),
     };

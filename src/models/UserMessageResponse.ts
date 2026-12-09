@@ -26,6 +26,10 @@ export interface UserMessageResponse {
     /**
      * 
      */
+    turnId: string;
+    /**
+     * 
+     */
     userMessageId: string;
 }
 export const UserMessageResponsePropertyValidationAttributesMap: {
@@ -53,6 +57,7 @@ export const UserMessageResponsePropertyValidationAttributesMap: {
  */
 export function instanceOfUserMessageResponse(value: object): value is UserMessageResponse {
     if ((!('workflowId' in (value as Record<string, any>)) && !('workflow_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['workflowId'] === undefined && (value as Record<string, any>)['workflow_id'] === undefined)) return false;
+    if ((!('turnId' in (value as Record<string, any>)) && !('turn_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['turnId'] === undefined && (value as Record<string, any>)['turn_id'] === undefined)) return false;
     if ((!('userMessageId' in (value as Record<string, any>)) && !('user_message_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['userMessageId'] === undefined && (value as Record<string, any>)['user_message_id'] === undefined)) return false;
     return true;
 }
@@ -68,6 +73,7 @@ export function UserMessageResponseFromJSONTyped(json: any, ignoreDiscriminator:
     return {
         
         'workflowId': json['workflow_id'],
+        'turnId': json['turn_id'],
         'userMessageId': json['user_message_id'],
     };
 }
@@ -84,6 +90,7 @@ export function UserMessageResponseToJSONTyped(value?: UserMessageResponse | nul
     return {
         
         'workflow_id': value['workflowId'],
+        'turn_id': value['turnId'],
         'user_message_id': value['userMessageId'],
     };
 }

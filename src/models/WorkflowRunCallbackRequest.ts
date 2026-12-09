@@ -32,6 +32,10 @@ export interface WorkflowRunCallbackRequest {
      */
     status: WorkflowRunCallbackRequestStatusEnum;
     /**
+     * Opening USER message that identifies the attempt.
+     */
+    expectedUserMessageId?: string | null;
+    /**
      * 
      */
     error?: string | null;
@@ -94,6 +98,7 @@ export function WorkflowRunCallbackRequestFromJSONTyped(json: any, ignoreDiscrim
     return {
         
         'status': json['status'],
+        'expectedUserMessageId': json['expected_user_message_id'] === undefined ? undefined : json['expected_user_message_id'] === null ? null : json['expected_user_message_id'],
         'error': json['error'] === undefined ? undefined : json['error'] === null ? null : json['error'],
         'failureCode': json['failure_code'] == null ? undefined : RunFailureCodeFromJSON(json['failure_code']),
     };
@@ -111,6 +116,7 @@ export function WorkflowRunCallbackRequestToJSONTyped(value?: WorkflowRunCallbac
     return {
         
         'status': value['status'],
+        'expected_user_message_id': value['expectedUserMessageId'],
         'error': value['error'],
         'failure_code': RunFailureCodeToJSON(value['failureCode']),
     };

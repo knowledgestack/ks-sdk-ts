@@ -39,6 +39,10 @@ export interface EnrichedThreadMessageContent {
      */
     text: string;
     /**
+     * 
+     */
+    isInterrupted?: boolean | null;
+    /**
      * Whether this message represents a terminal assistant error
      */
     isError?: boolean | null;
@@ -90,6 +94,7 @@ export function EnrichedThreadMessageContentFromJSONTyped(json: any, ignoreDiscr
     return {
         
         'text': json['text'],
+        'isInterrupted': json['is_interrupted'] === undefined ? undefined : json['is_interrupted'] === null ? null : json['is_interrupted'],
         'isError': json['is_error'] === undefined ? undefined : json['is_error'] === null ? null : json['is_error'],
         'citations': json['citations'] === undefined ? undefined : json['citations'] === null ? null : ((json['citations'] as Array<any>).map(EnrichedCitationFromJSON)),
         'references': json['references'] === undefined ? undefined : json['references'] === null ? null : ((json['references'] as Array<any>).map(ResolvedReferenceOutputFromJSON)),
@@ -108,6 +113,7 @@ export function EnrichedThreadMessageContentToJSONTyped(value?: EnrichedThreadMe
     return {
         
         'text': value['text'],
+        'is_interrupted': value['isInterrupted'],
         'is_error': value['isError'],
         'citations': value['citations'] == null ? undefined : ((value['citations'] as Array<any>).map(EnrichedCitationToJSON)),
         'references': value['references'] == null ? undefined : ((value['references'] as Array<any>).map(ResolvedReferenceOutputToJSON)),
