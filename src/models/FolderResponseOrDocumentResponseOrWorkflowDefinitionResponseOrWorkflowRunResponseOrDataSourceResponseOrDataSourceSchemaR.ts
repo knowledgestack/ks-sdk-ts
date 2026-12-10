@@ -55,6 +55,13 @@ import {
     EmailMessageResponseFromJSONTyped,
     EmailMessageResponseToJSON,
 } from './EmailMessageResponse';
+import type { EmailMessageV2Response } from './EmailMessageV2Response';
+import {
+    instanceOfEmailMessageV2Response,
+    EmailMessageV2ResponseFromJSON,
+    EmailMessageV2ResponseFromJSONTyped,
+    EmailMessageV2ResponseToJSON,
+} from './EmailMessageV2Response';
 import type { EmailThreadResponse } from './EmailThreadResponse';
 import {
     instanceOfEmailThreadResponse,
@@ -96,7 +103,7 @@ import {
  * 
  * @export
  */
-export type FolderResponseOrDocumentResponseOrWorkflowDefinitionResponseOrWorkflowRunResponseOrDataSourceResponseOrDataSourceSchemaR = { partType: 'API_CONNECTION' } & ApiConnectionResponse | { partType: 'DATA_SOURCE' } & DataSourceResponse | { partType: 'DATA_SOURCE_SCHEMA' } & DataSourceSchemaResponse | { partType: 'DATA_SOURCE_TABLE' } & DataSourceTableResponse | { partType: 'DOCUMENT' } & DocumentResponse | { partType: 'EMAIL_MESSAGE' } & EmailMessageResponse | { partType: 'EMAIL_THREAD' } & EmailThreadResponse | { partType: 'FOLDER' } & FolderResponse | { partType: 'SKILL' } & SkillResponse | { partType: 'WORKFLOW_DEFINITION' } & WorkflowDefinitionResponse | { partType: 'WORKFLOW_RUN' } & WorkflowRunResponse;
+export type FolderResponseOrDocumentResponseOrWorkflowDefinitionResponseOrWorkflowRunResponseOrDataSourceResponseOrDataSourceSchemaR = { partType: 'API_CONNECTION' } & ApiConnectionResponse | { partType: 'DATA_SOURCE' } & DataSourceResponse | { partType: 'DATA_SOURCE_SCHEMA' } & DataSourceSchemaResponse | { partType: 'DATA_SOURCE_TABLE' } & DataSourceTableResponse | { partType: 'DOCUMENT' } & DocumentResponse | { partType: 'EMAIL_MESSAGE' } & EmailMessageResponse | { partType: 'EMAIL_MESSAGE_V2' } & EmailMessageV2Response | { partType: 'EMAIL_THREAD' } & EmailThreadResponse | { partType: 'FOLDER' } & FolderResponse | { partType: 'SKILL' } & SkillResponse | { partType: 'WORKFLOW_DEFINITION' } & WorkflowDefinitionResponse | { partType: 'WORKFLOW_RUN' } & WorkflowRunResponse;
 
 export function FolderResponseOrDocumentResponseOrWorkflowDefinitionResponseOrWorkflowRunResponseOrDataSourceResponseOrDataSourceSchemaRFromJSON(json: any): FolderResponseOrDocumentResponseOrWorkflowDefinitionResponseOrWorkflowRunResponseOrDataSourceResponseOrDataSourceSchemaR {
     return FolderResponseOrDocumentResponseOrWorkflowDefinitionResponseOrWorkflowRunResponseOrDataSourceResponseOrDataSourceSchemaRFromJSONTyped(json, false);
@@ -119,6 +126,8 @@ export function FolderResponseOrDocumentResponseOrWorkflowDefinitionResponseOrWo
             return Object.assign({}, DocumentResponseFromJSONTyped(json, true), { partType: 'DOCUMENT' } as const);
         case 'EMAIL_MESSAGE':
             return Object.assign({}, EmailMessageResponseFromJSONTyped(json, true), { partType: 'EMAIL_MESSAGE' } as const);
+        case 'EMAIL_MESSAGE_V2':
+            return Object.assign({}, EmailMessageV2ResponseFromJSONTyped(json, true), { partType: 'EMAIL_MESSAGE_V2' } as const);
         case 'EMAIL_THREAD':
             return Object.assign({}, EmailThreadResponseFromJSONTyped(json, true), { partType: 'EMAIL_THREAD' } as const);
         case 'FOLDER':
@@ -155,6 +164,8 @@ export function FolderResponseOrDocumentResponseOrWorkflowDefinitionResponseOrWo
             return Object.assign({}, DocumentResponseToJSON(value), { 'part_type': 'DOCUMENT' } as const);
         case 'EMAIL_MESSAGE':
             return Object.assign({}, EmailMessageResponseToJSON(value), { 'part_type': 'EMAIL_MESSAGE' } as const);
+        case 'EMAIL_MESSAGE_V2':
+            return Object.assign({}, EmailMessageV2ResponseToJSON(value), { 'part_type': 'EMAIL_MESSAGE_V2' } as const);
         case 'EMAIL_THREAD':
             return Object.assign({}, EmailThreadResponseToJSON(value), { 'part_type': 'EMAIL_THREAD' } as const);
         case 'FOLDER':

@@ -97,6 +97,7 @@ docs/CreateChunkRequest.md
 docs/CreateDataSourceRequest.md
 docs/CreateDocumentRequest.md
 docs/CreateEmailMessageResponse.md
+docs/CreateEmailMessageV2Response.md
 docs/CreateEmailThreadRequest.md
 docs/CreateFolderRequest.md
 docs/CreateGroupPermissionRequest.md
@@ -166,6 +167,7 @@ docs/EditMemoryChunkRequest.md
 docs/EmailAccessToken.md
 docs/EmailAttachmentError.md
 docs/EmailAttachmentResponse.md
+docs/EmailAttachmentV2Response.md
 docs/EmailConfigChange.md
 docs/EmailConfigSummary.md
 docs/EmailConnectorsApi.md
@@ -173,7 +175,11 @@ docs/EmailDeltaLinkRequest.md
 docs/EmailMessageDetailResponse.md
 docs/EmailMessageOrder.md
 docs/EmailMessageResponse.md
+docs/EmailMessageV2DetailResponse.md
+docs/EmailMessageV2Order.md
+docs/EmailMessageV2Response.md
 docs/EmailMessagesApi.md
+docs/EmailMessagesV2Api.md
 docs/EmailRemovedRequest.md
 docs/EmailRemovedResponse.md
 docs/EmailSentResponse.md
@@ -263,6 +269,8 @@ docs/MailCredentialListResponse.md
 docs/MailCredentialOption.md
 docs/MailCredentialResponse.md
 docs/MailCredentialsApi.md
+docs/MailEmbedState.md
+docs/MailIngestionState.md
 docs/MembershipResponse.md
 docs/MemoryApi.md
 docs/MemoryBodyResponse.md
@@ -283,6 +291,7 @@ docs/PaginatedResponseAnnotatedUnionSectionContentItemChunkContentItemDiscrimina
 docs/PaginatedResponseDocumentResponse.md
 docs/PaginatedResponseDocumentVersionResponse.md
 docs/PaginatedResponseEmailMessageResponse.md
+docs/PaginatedResponseEmailMessageV2Response.md
 docs/PaginatedResponseEmailThreadResponse.md
 docs/PaginatedResponseEventResponse.md
 docs/PaginatedResponseFeedbackEventResponse.md
@@ -557,6 +566,7 @@ src/apis/DocumentVersionsApi.ts
 src/apis/DocumentsApi.ts
 src/apis/EmailConnectorsApi.ts
 src/apis/EmailMessagesApi.ts
+src/apis/EmailMessagesV2Api.ts
 src/apis/EmailThreadsApi.ts
 src/apis/FeaturesApi.ts
 src/apis/FeedbackApi.ts
@@ -666,6 +676,7 @@ src/models/CreateChunkRequest.ts
 src/models/CreateDataSourceRequest.ts
 src/models/CreateDocumentRequest.ts
 src/models/CreateEmailMessageResponse.ts
+src/models/CreateEmailMessageV2Response.ts
 src/models/CreateEmailThreadRequest.ts
 src/models/CreateFolderRequest.ts
 src/models/CreateGroupPermissionRequest.ts
@@ -729,12 +740,16 @@ src/models/EditMemoryChunkRequest.ts
 src/models/EmailAccessToken.ts
 src/models/EmailAttachmentError.ts
 src/models/EmailAttachmentResponse.ts
+src/models/EmailAttachmentV2Response.ts
 src/models/EmailConfigChange.ts
 src/models/EmailConfigSummary.ts
 src/models/EmailDeltaLinkRequest.ts
 src/models/EmailMessageDetailResponse.ts
 src/models/EmailMessageOrder.ts
 src/models/EmailMessageResponse.ts
+src/models/EmailMessageV2DetailResponse.ts
+src/models/EmailMessageV2Order.ts
+src/models/EmailMessageV2Response.ts
 src/models/EmailRemovedRequest.ts
 src/models/EmailRemovedResponse.ts
 src/models/EmailSentResponse.ts
@@ -818,6 +833,8 @@ src/models/LocationInner.ts
 src/models/MailCredentialListResponse.ts
 src/models/MailCredentialOption.ts
 src/models/MailCredentialResponse.ts
+src/models/MailEmbedState.ts
+src/models/MailIngestionState.ts
 src/models/MembershipResponse.ts
 src/models/MemoryBodyResponse.ts
 src/models/MemoryEntryResponse.ts
@@ -837,6 +854,7 @@ src/models/PaginatedResponseAnnotatedUnionSectionContentItemChunkContentItemDisc
 src/models/PaginatedResponseDocumentResponse.ts
 src/models/PaginatedResponseDocumentVersionResponse.ts
 src/models/PaginatedResponseEmailMessageResponse.ts
+src/models/PaginatedResponseEmailMessageV2Response.ts
 src/models/PaginatedResponseEmailThreadResponse.ts
 src/models/PaginatedResponseEventResponse.ts
 src/models/PaginatedResponseFeedbackEventResponse.ts

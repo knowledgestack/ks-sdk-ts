@@ -34,6 +34,7 @@ export const PartType = {
     Skill: 'SKILL',
     EmailThread: 'EMAIL_THREAD',
     EmailMessage: 'EMAIL_MESSAGE',
+    EmailMessageV2: 'EMAIL_MESSAGE_V2',
 } as const;
 export type PartType = typeof PartType[keyof typeof PartType];
 

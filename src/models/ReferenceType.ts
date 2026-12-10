@@ -34,6 +34,7 @@ export const ReferenceType = {
     Skill: 'SKILL',
     EmailThread: 'EMAIL_THREAD',
     EmailMessage: 'EMAIL_MESSAGE',
+    EmailMessageV2: 'EMAIL_MESSAGE_V2',
     Image: 'image',
     Memory: 'memory',
     Tag: 'tag',

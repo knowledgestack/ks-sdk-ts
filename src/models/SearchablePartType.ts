@@ -38,6 +38,7 @@ export const SearchablePartType = {
     Skill: 'SKILL',
     EmailThread: 'EMAIL_THREAD',
     EmailMessage: 'EMAIL_MESSAGE',
+    EmailMessageV2: 'EMAIL_MESSAGE_V2',
 } as const;
 export type SearchablePartType = typeof SearchablePartType[keyof typeof SearchablePartType];
 

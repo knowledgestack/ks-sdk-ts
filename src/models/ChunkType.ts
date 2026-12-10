@@ -19,6 +19,7 @@
  */
 export const ChunkType = {
     Text: 'TEXT',
+    Email: 'EMAIL',
     Table: 'TABLE',
     Image: 'IMAGE',
     Html: 'HTML',

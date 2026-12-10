@@ -21,6 +21,7 @@ export * from './DocumentVersionsApi';
 export * from './DocumentsApi';
 export * from './EmailConnectorsApi';
 export * from './EmailMessagesApi';
+export * from './EmailMessagesV2Api';
 export * from './EmailThreadsApi';
 export * from './FeaturesApi';
 export * from './FeedbackApi';
