@@ -326,7 +326,7 @@ export interface ThreadMessagesApiInterface {
     saveTurnResponsesRequestOpts(requestParameters: SaveTurnResponsesOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * Checkpoint completed parts or atomically finalize the ordered responses.
      * @summary Save Turn Responses Handler
      * @param {string} threadId 
      * @param {SaveTurnResponsesRequest} saveTurnResponsesRequest 
@@ -337,7 +337,7 @@ export interface ThreadMessagesApiInterface {
     saveTurnResponsesRaw(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * Checkpoint completed parts or atomically finalize the ordered responses.
      * Save Turn Responses Handler
      */
     saveTurnResponses(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -741,7 +741,7 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
     }
 
     /**
-     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * Checkpoint completed parts or atomically finalize the ordered responses.
      * Save Turn Responses Handler
      */
     async saveTurnResponsesRaw(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -752,7 +752,7 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
     }
 
     /**
-     * Atomically persist the main agent\'s ordered responses at turn completion.
+     * Checkpoint completed parts or atomically finalize the ordered responses.
      * Save Turn Responses Handler
      */
     async saveTurnResponses(requestParameters: SaveTurnResponsesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

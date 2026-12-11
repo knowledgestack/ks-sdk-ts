@@ -474,6 +474,7 @@ docs/TransferOwnerResponse.md
 docs/TrashApi.md
 docs/TrashItemDetailResponse.md
 docs/TrashItemResponse.md
+docs/TurnResponseWrite.md
 docs/UnfinishedMail.md
 docs/UpdateApiConnectionRequest.md
 docs/UpdateChunkContentRequest.md
@@ -1025,6 +1026,7 @@ src/models/TransferOwnerRequest.ts
 src/models/TransferOwnerResponse.ts
 src/models/TrashItemDetailResponse.ts
 src/models/TrashItemResponse.ts
+src/models/TurnResponseWrite.ts
 src/models/UnfinishedMail.ts
 src/models/UpdateApiConnectionRequest.ts
 src/models/UpdateChunkContentRequest.ts

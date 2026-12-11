@@ -20,6 +20,13 @@ import {
     ThreadMessageContentToJSON,
     ThreadMessageContentToJSONTyped,
 } from './ThreadMessageContent';
+import type { TurnResponseWrite } from './TurnResponseWrite';
+import {
+    TurnResponseWriteFromJSON,
+    TurnResponseWriteFromJSONTyped,
+    TurnResponseWriteToJSON,
+    TurnResponseWriteToJSONTyped,
+} from './TurnResponseWrite';
 import type { AssistantResponseItem } from './AssistantResponseItem';
 import {
     AssistantResponseItemFromJSON,
@@ -29,7 +36,7 @@ import {
 } from './AssistantResponseItem';
 
 /**
- * An immutable terminal transcript written in one transaction.
+ * Checkpoint or finalize the response rows owned by a turn.
  * @export
  * @interface SaveTurnResponsesRequest
  */
@@ -43,10 +50,34 @@ export interface SaveTurnResponsesRequest {
      */
     responses: Array<AssistantResponseItem>;
     /**
+     * 
+     */
+    mode?: SaveTurnResponsesRequestModeEnum;
+    /**
+     * 
+     */
+    write?: TurnResponseWrite | null;
+    /**
+     * Response IDs discarded by reset, or proposed by an unacknowledged reset when settling a stopped or failed turn.
+     */
+    discardedMessageIds?: Array<string> | null;
+    /**
      * System notice for a failed or stopped turn
      */
     notice?: ThreadMessageContent | null;
 }
+
+
+/**
+ * @export
+ */
+export const SaveTurnResponsesRequestModeEnum = {
+    Checkpoint: 'checkpoint',
+    Reset: 'reset',
+    Final: 'final',
+} as const;
+export type SaveTurnResponsesRequestModeEnum = typeof SaveTurnResponsesRequestModeEnum[keyof typeof SaveTurnResponsesRequestModeEnum];
+
 export const SaveTurnResponsesRequestPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
@@ -88,6 +119,9 @@ export function SaveTurnResponsesRequestFromJSONTyped(json: any, ignoreDiscrimin
         
         'turnId': json['turn_id'],
         'responses': ((json['responses'] as Array<any>).map(AssistantResponseItemFromJSON)),
+        'mode': json['mode'] == null ? undefined : json['mode'],
+        'write': json['write'] === undefined ? undefined : json['write'] === null ? null : TurnResponseWriteFromJSON(json['write']),
+        'discardedMessageIds': json['discarded_message_ids'] === undefined ? undefined : json['discarded_message_ids'] === null ? null : json['discarded_message_ids'],
         'notice': json['notice'] === undefined ? undefined : json['notice'] === null ? null : ThreadMessageContentFromJSON(json['notice']),
     };
 }
@@ -105,6 +139,9 @@ export function SaveTurnResponsesRequestToJSONTyped(value?: SaveTurnResponsesReq
         
         'turn_id': value['turnId'],
         'responses': ((value['responses'] as Array<any>).map(AssistantResponseItemToJSON)),
+        'mode': value['mode'],
+        'write': TurnResponseWriteToJSON(value['write']),
+        'discarded_message_ids': value['discardedMessageIds'],
         'notice': ThreadMessageContentToJSON(value['notice']),
     };
 }

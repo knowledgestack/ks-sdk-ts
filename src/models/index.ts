@@ -431,6 +431,7 @@ export * from './TransferOwnerRequest';
 export * from './TransferOwnerResponse';
 export * from './TrashItemDetailResponse';
 export * from './TrashItemResponse';
+export * from './TurnResponseWrite';
 export * from './UnfinishedMail';
 export * from './UpdateApiConnectionRequest';
 export * from './UpdateChunkContentRequest';
