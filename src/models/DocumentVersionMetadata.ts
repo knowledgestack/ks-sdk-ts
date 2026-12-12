@@ -34,6 +34,13 @@ import {
     InformationStatisticsToJSON,
     InformationStatisticsToJSONTyped,
 } from './InformationStatistics';
+import type { IndexActivation } from './IndexActivation';
+import {
+    IndexActivationFromJSON,
+    IndexActivationFromJSONTyped,
+    IndexActivationToJSON,
+    IndexActivationToJSONTyped,
+} from './IndexActivation';
 
 /**
  * Schema for document_version.system_metadata JSONB field.
@@ -78,6 +85,10 @@ export interface DocumentVersionMetadata {
      * Base64-encoded SHA256 hash of the uploaded source file
      */
     hash?: string | null;
+    /**
+     * 
+     */
+    readonly indexActivation?: IndexActivation | null;
     /**
      * Current state of the ingestion pipeline workflow
      */
@@ -199,6 +210,7 @@ export function DocumentVersionMetadataFromJSONTyped(json: any, ignoreDiscrimina
         'fastPlaintextS3': json['fast_plaintext_s3'] === undefined ? undefined : json['fast_plaintext_s3'] === null ? null : json['fast_plaintext_s3'],
         'transcriptS3': json['transcript_s3'] === undefined ? undefined : json['transcript_s3'] === null ? null : json['transcript_s3'],
         'hash': json['hash'] === undefined ? undefined : json['hash'] === null ? null : json['hash'],
+        'indexActivation': json['index_activation'] === undefined ? undefined : json['index_activation'] === null ? null : IndexActivationFromJSON(json['index_activation']),
         'pipelineState': json['pipeline_state'] === undefined ? undefined : json['pipeline_state'] === null ? null : PipelineStateFromJSON(json['pipeline_state']),
         'totalPages': json['total_pages'] === undefined ? undefined : json['total_pages'] === null ? null : json['total_pages'],
         'totalSections': json['total_sections'] === undefined ? undefined : json['total_sections'] === null ? null : json['total_sections'],
@@ -225,7 +237,7 @@ export function DocumentVersionMetadataToJSON(json: any): DocumentVersionMetadat
     return DocumentVersionMetadataToJSONTyped(json, false);
 }
 
-export function DocumentVersionMetadataToJSONTyped(value?: DocumentVersionMetadata | null, ignoreDiscriminator: boolean = false): any {
+export function DocumentVersionMetadataToJSONTyped(value?: Omit<DocumentVersionMetadata, 'indexActivation'> | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }

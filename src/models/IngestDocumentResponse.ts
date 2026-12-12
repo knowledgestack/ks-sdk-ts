@@ -20,9 +20,9 @@ import { mapValues } from '../runtime';
  */
 export interface IngestDocumentResponse {
     /**
-     * Temporal workflow ID
+     * Temporal ingestion ID, null for a stored-only file
      */
-    workflowId: string;
+    workflowId: string | null;
     /**
      * 
      */

@@ -235,8 +235,10 @@ docs/HybridSearchProfile.md
 docs/IdpConfig.md
 docs/IdpType.md
 docs/ImageTaxonomy.md
+docs/IndexActivation.md
 docs/InformationStatistics.md
 docs/IngestDocumentResponse.md
+docs/IngestUntil.md
 docs/IngestZipResponse.md
 docs/IngestionMode.md
 docs/Input.md
@@ -802,8 +804,10 @@ src/models/HybridSearchProfile.ts
 src/models/IdpConfig.ts
 src/models/IdpType.ts
 src/models/ImageTaxonomy.ts
+src/models/IndexActivation.ts
 src/models/InformationStatistics.ts
 src/models/IngestDocumentResponse.ts
+src/models/IngestUntil.ts
 src/models/IngestZipResponse.ts
 src/models/IngestionMode.ts
 src/models/Input.ts

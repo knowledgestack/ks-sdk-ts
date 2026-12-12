@@ -79,6 +79,11 @@ import {
     IngestDocumentResponseToJSON,
 } from '../models/IngestDocumentResponse';
 import {
+    type IngestUntil,
+    IngestUntilFromJSON,
+    IngestUntilToJSON,
+} from '../models/IngestUntil';
+import {
     type IngestZipResponse,
     IngestZipResponseFromJSON,
     IngestZipResponseToJSON,
@@ -212,6 +217,10 @@ export interface IngestDocumentRequest {
     /**
      * 
      */
+    ingestUntil?: IngestUntil;
+    /**
+     * 
+     */
     ingestionMode?: IngestionMode;
     /**
      * 
@@ -247,6 +256,10 @@ export interface IngestDocumentVersionRequest {
     /**
      * 
      */
+    ingestUntil?: IngestUntil;
+    /**
+     * 
+     */
     ingestionMode?: IngestionMode;
     /**
      * 
@@ -279,6 +292,10 @@ export interface IngestZipRequest {
      * Parent path part ID (must be a FOLDER type)
      */
     pathPartId: string;
+    /**
+     * 
+     */
+    ingestUntil?: IngestUntil;
     /**
      * 
      */
@@ -590,6 +607,7 @@ export interface DocumentsApiInterface {
      * @param {string} [name] Document name (defaults to filename)
      * @param {Array<string>} [tagIds] Tag IDs applied to the created document.
      * @param {string} [idempotencyKey] Opt-in key: a repeat with the same key at the same (parent, name) replays the existing document instead of a 409.
+     * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {ChunkType} [chunkType] 
      * @param {ImageTaxonomy} [secondaryTaxonomy] 
@@ -602,13 +620,14 @@ export interface DocumentsApiInterface {
     ingestDocumentRequestOpts(requestParameters: IngestDocumentRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Upload a file, create document + version, and trigger ingestion workflow.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal (anything other than ``pending``/``processing``). There is no completion webhook.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
      * @summary Ingest Document Handler
      * @param {Blob} file 
      * @param {string} pathPartId Parent path part ID (must be a FOLDER type)
      * @param {string} [name] Document name (defaults to filename)
      * @param {Array<string>} [tagIds] Tag IDs applied to the created document.
      * @param {string} [idempotencyKey] Opt-in key: a repeat with the same key at the same (parent, name) replays the existing document instead of a 409.
+     * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {ChunkType} [chunkType] 
      * @param {ImageTaxonomy} [secondaryTaxonomy] 
@@ -622,7 +641,7 @@ export interface DocumentsApiInterface {
     ingestDocumentRaw(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>>;
 
     /**
-     * Upload a file, create document + version, and trigger ingestion workflow.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal (anything other than ``pending``/``processing``). There is no completion webhook.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
      * Ingest Document Handler
      */
     ingestDocument(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse>;
@@ -631,6 +650,7 @@ export interface DocumentsApiInterface {
      * Creates request options for ingestDocumentVersion without sending the request
      * @param {string} documentId Document ID
      * @param {Blob} file 
+     * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {ChunkType} [chunkType] 
      * @param {ImageTaxonomy} [secondaryTaxonomy] 
@@ -643,10 +663,11 @@ export interface DocumentsApiInterface {
     ingestDocumentVersionRequestOpts(requestParameters: IngestDocumentVersionRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
      * @summary Ingest Document Version Handler
      * @param {string} documentId Document ID
      * @param {Blob} file 
+     * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {ChunkType} [chunkType] 
      * @param {ImageTaxonomy} [secondaryTaxonomy] 
@@ -660,7 +681,7 @@ export interface DocumentsApiInterface {
     ingestDocumentVersionRaw(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>>;
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
      * Ingest Document Version Handler
      */
     ingestDocumentVersion(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse>;
@@ -669,6 +690,7 @@ export interface DocumentsApiInterface {
      * Creates request options for ingestZip without sending the request
      * @param {Blob} file 
      * @param {string} pathPartId Parent path part ID (must be a FOLDER type)
+     * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {Array<string>} [tagIds] Tag IDs applied to every ingested member document.
      * @throws {RequiredError}
@@ -681,6 +703,7 @@ export interface DocumentsApiInterface {
      * @summary Ingest Zip Handler
      * @param {Blob} file 
      * @param {string} pathPartId Parent path part ID (must be a FOLDER type)
+     * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {Array<string>} [tagIds] Tag IDs applied to every ingested member document.
      * @param {*} [options] Override http request option.
@@ -1352,6 +1375,10 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
             formParams.append('idempotency_key', requestParameters['idempotencyKey'] as any);
         }
 
+        if (requestParameters['ingestUntil'] != null) {
+            formParams.append('ingest_until', requestParameters['ingestUntil'] as any);
+        }
+
         if (requestParameters['ingestionMode'] != null) {
             formParams.append('ingestion_mode', requestParameters['ingestionMode'] as any);
         }
@@ -1389,7 +1416,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a file, create document + version, and trigger ingestion workflow.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal (anything other than ``pending``/``processing``). There is no completion webhook.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
      * Ingest Document Handler
      */
     async ingestDocumentRaw(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>> {
@@ -1400,7 +1427,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a file, create document + version, and trigger ingestion workflow.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal (anything other than ``pending``/``processing``). There is no completion webhook.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
      * Ingest Document Handler
      */
     async ingestDocument(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse> {
@@ -1458,6 +1485,10 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
             formParams.append('file', requestParameters['file'] as any);
         }
 
+        if (requestParameters['ingestUntil'] != null) {
+            formParams.append('ingest_until', requestParameters['ingestUntil'] as any);
+        }
+
         if (requestParameters['ingestionMode'] != null) {
             formParams.append('ingestion_mode', requestParameters['ingestionMode'] as any);
         }
@@ -1496,7 +1527,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
      * Ingest Document Version Handler
      */
     async ingestDocumentVersionRaw(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>> {
@@ -1507,7 +1538,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  Returns 201 immediately with the Temporal ``workflow_id``. Ingestion runs in the background — poll ``GET /v1/system-jobs/document_versions/{workflow_id}`` (also given in the ``Location`` header) until ``status`` is terminal.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
      * Ingest Document Version Handler
      */
     async ingestDocumentVersion(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse> {
@@ -1567,6 +1598,10 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
 
         if (requestParameters['pathPartId'] != null) {
             formParams.append('path_part_id', requestParameters['pathPartId'] as any);
+        }
+
+        if (requestParameters['ingestUntil'] != null) {
+            formParams.append('ingest_until', requestParameters['ingestUntil'] as any);
         }
 
         if (requestParameters['ingestionMode'] != null) {

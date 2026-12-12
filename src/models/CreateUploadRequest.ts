@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { IngestUntil } from './IngestUntil';
+import {
+    IngestUntilFromJSON,
+    IngestUntilFromJSONTyped,
+    IngestUntilToJSON,
+    IngestUntilToJSONTyped,
+} from './IngestUntil';
+
 /**
  * Begin a resumable upload.
  * @export
@@ -31,6 +39,10 @@ export interface CreateUploadRequest {
      * Original filename; its extension selects the type + size cap
      */
     filename: string;
+    /**
+     * 
+     */
+    ingestUntil?: IngestUntil;
     /**
      * Declared total size; fast-rejected against the type cap
      */
@@ -52,6 +64,8 @@ export interface CreateUploadRequest {
      */
     idempotencyKey?: string | null;
 }
+
+
 export const CreateUploadRequestPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
@@ -96,6 +110,7 @@ export function CreateUploadRequestFromJSONTyped(json: any, ignoreDiscriminator:
         'parentPathId': json['parent_path_id'],
         'name': json['name'],
         'filename': json['filename'],
+        'ingestUntil': json['ingest_until'] == null ? undefined : IngestUntilFromJSON(json['ingest_until']),
         'sizeBytes': json['size_bytes'],
         'tagIds': json['tag_ids'] == null ? undefined : json['tag_ids'],
         'workflowRunId': json['workflow_run_id'] === undefined ? undefined : json['workflow_run_id'] === null ? null : json['workflow_run_id'],
@@ -118,6 +133,7 @@ export function CreateUploadRequestToJSONTyped(value?: CreateUploadRequest | nul
         'parent_path_id': value['parentPathId'],
         'name': value['name'],
         'filename': value['filename'],
+        'ingest_until': IngestUntilToJSON(value['ingestUntil']),
         'size_bytes': value['sizeBytes'],
         'tag_ids': value['tagIds'],
         'workflow_run_id': value['workflowRunId'],

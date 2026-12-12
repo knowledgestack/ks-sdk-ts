@@ -41,6 +41,13 @@ import {
     ChunkTypeToJSON,
     ChunkTypeToJSONTyped,
 } from './ChunkType';
+import type { IngestUntil } from './IngestUntil';
+import {
+    IngestUntilFromJSON,
+    IngestUntilFromJSONTyped,
+    IngestUntilToJSON,
+    IngestUntilToJSONTyped,
+} from './IngestUntil';
 
 /**
  * Pipeline execution state tracking.
@@ -49,7 +56,11 @@ import {
  */
 export interface PipelineState {
     /**
-     * When ingestion published fully enriched content for workflow use; indexing may still be running. Managed by ingestion.
+     * 
+     */
+    ingestUntil?: IngestUntil;
+    /**
+     * When ingestion published prepared chunks for use. The stopping point determines which preparation stages ran.
      */
     readonly contentReadyAt?: Date | null;
     /**
@@ -146,6 +157,7 @@ export function PipelineStateFromJSONTyped(json: any, ignoreDiscriminator: boole
     }
     return {
         
+        'ingestUntil': json['ingest_until'] == null ? undefined : IngestUntilFromJSON(json['ingest_until']),
         'contentReadyAt': json['content_ready_at'] === undefined ? undefined : json['content_ready_at'] === null ? null : (parseDateTime(json['content_ready_at'])),
         'lastStageRetryAttempt': json['last_stage_retry_attempt'] == null ? undefined : json['last_stage_retry_attempt'],
         'status': PipelineStatusFromJSON(json['status']),
@@ -173,6 +185,7 @@ export function PipelineStateToJSONTyped(value?: Omit<PipelineState, 'contentRea
 
     return {
         
+        'ingest_until': IngestUntilToJSON(value['ingestUntil']),
         'status': PipelineStatusToJSON(value['status']),
         'last_run_timestamp': value['lastRunTimestamp'] == null ? value['lastRunTimestamp'] : serializeDateTime(value['lastRunTimestamp']),
         'last_state_update_timestamp': value['lastStateUpdateTimestamp'] == null ? value['lastStateUpdateTimestamp'] : serializeDateTime(value['lastStateUpdateTimestamp']),
