@@ -130,6 +130,10 @@ export interface CreateEmailMessageV2Response {
      */
     updatedAt: Date;
     /**
+     * When the caller pinned this item. Set on folder contents, search, /folders, /threads and /pins listings; null elsewhere or when unpinned
+     */
+    pinnedAt?: Date | null;
+    /**
      * This message's own words as text, without the conversation it quotes. This is also what retrieval reads. Empty for a mail stored without a body at all.
      */
     content: string;
@@ -225,6 +229,7 @@ export function CreateEmailMessageV2ResponseFromJSONTyped(json: any, ignoreDiscr
         'owner': json['owner'] === undefined ? undefined : json['owner'] === null ? null : UserInfoFromJSON(json['owner']),
         'createdAt': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'updatedAt': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
+        'pinnedAt': json['pinned_at'] === undefined ? undefined : json['pinned_at'] === null ? null : (parseDateTime(json['pinned_at'])),
         'content': json['content'],
         'embeddingStarted': json['embedding_started'] == null ? undefined : json['embedding_started'],
     };
@@ -262,6 +267,7 @@ export function CreateEmailMessageV2ResponseToJSONTyped(value?: Omit<CreateEmail
         'owner': UserInfoToJSON(value['owner']),
         'created_at': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updated_at': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
+        'pinned_at': value['pinnedAt'] == null ? value['pinnedAt'] : serializeDateTime(value['pinnedAt']),
         'content': value['content'],
         'embedding_started': value['embeddingStarted'],
     };

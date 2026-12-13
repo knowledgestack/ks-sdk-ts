@@ -166,6 +166,10 @@ export interface WorkflowDefinitionResponse {
      */
     updatedAt: Date;
     /**
+     * When the caller pinned this item. Set on folder contents, search, /folders, /threads and /pins listings; null elsewhere or when unpinned
+     */
+    pinnedAt?: Date | null;
+    /**
      * Caller's effective rights; null on mutation responses.
      */
     permissions?: ItemPermissions | null;
@@ -259,6 +263,7 @@ export function WorkflowDefinitionResponseFromJSONTyped(json: any, ignoreDiscrim
         'scheduleTimezone': json['schedule_timezone'] === undefined ? undefined : json['schedule_timezone'] === null ? null : json['schedule_timezone'],
         'createdAt': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'updatedAt': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
+        'pinnedAt': json['pinned_at'] === undefined ? undefined : json['pinned_at'] === null ? null : (parseDateTime(json['pinned_at'])),
         'permissions': json['permissions'] === undefined ? undefined : json['permissions'] === null ? null : ItemPermissionsFromJSON(json['permissions']),
     };
 }
@@ -300,6 +305,7 @@ export function WorkflowDefinitionResponseToJSONTyped(value?: WorkflowDefinition
         'schedule_timezone': value['scheduleTimezone'],
         'created_at': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updated_at': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
+        'pinned_at': value['pinnedAt'] == null ? value['pinnedAt'] : serializeDateTime(value['pinnedAt']),
         'permissions': ItemPermissionsToJSON(value['permissions']),
     };
 }

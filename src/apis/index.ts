@@ -31,6 +31,7 @@ export * from './MailCredentialsApi';
 export * from './MemoryApi';
 export * from './PathPartApprovalsApi';
 export * from './PathPartsApi';
+export * from './PinsApi';
 export * from './SectionsApi';
 export * from './SkillsApi';
 export * from './SystemJobsApi';

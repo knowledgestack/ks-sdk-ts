@@ -128,6 +128,10 @@ export interface ListThreadsRequest {
      */
     titleLike?: string | null;
     /**
+     * Include the threads the caller has pinned (default: true); false leaves them out
+     */
+    includePinned?: boolean;
+    /**
      * Number of items per page
      */
     limit?: number;
@@ -313,6 +317,7 @@ export interface ThreadsApiInterface {
      * @param {string} [parentPathPartId] Parent PathPart ID. Omit to list user\&#39;s conversation threads.
      * @param {ThreadOrder} [sortBy] Field to sort threads by (default: CREATED_AT)
      * @param {string} [titleLike] Case-insensitive substring filter on title
+     * @param {boolean} [includePinned] Include the threads the caller has pinned (default: true); false leaves them out
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @param {Date} [createdAfter] Only items created at or after this timestamp (inclusive)
@@ -326,11 +331,12 @@ export interface ThreadsApiInterface {
     listThreadsRequestOpts(requestParameters: ListThreadsRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/.
+     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/. Each thread carries the caller\'s own `pinned_at`.
      * @summary List Threads Handler
      * @param {string} [parentPathPartId] Parent PathPart ID. Omit to list user\&#39;s conversation threads.
      * @param {ThreadOrder} [sortBy] Field to sort threads by (default: CREATED_AT)
      * @param {string} [titleLike] Case-insensitive substring filter on title
+     * @param {boolean} [includePinned] Include the threads the caller has pinned (default: true); false leaves them out
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @param {Date} [createdAfter] Only items created at or after this timestamp (inclusive)
@@ -345,7 +351,7 @@ export interface ThreadsApiInterface {
     listThreadsRaw(requestParameters: ListThreadsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseThreadResponse>>;
 
     /**
-     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/.
+     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/. Each thread carries the caller\'s own `pinned_at`.
      * List Threads Handler
      */
     listThreads(requestParameters: ListThreadsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseThreadResponse>;
@@ -697,6 +703,10 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
             queryParameters['title_like'] = requestParameters['titleLike'];
         }
 
+        if (requestParameters['includePinned'] != null) {
+            queryParameters['include_pinned'] = requestParameters['includePinned'];
+        }
+
         if (requestParameters['limit'] != null) {
             queryParameters['limit'] = requestParameters['limit'];
         }
@@ -747,7 +757,7 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
     }
 
     /**
-     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/.
+     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/. Each thread carries the caller\'s own `pinned_at`.
      * List Threads Handler
      */
     async listThreadsRaw(requestParameters: ListThreadsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseThreadResponse>> {
@@ -758,7 +768,7 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
     }
 
     /**
-     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/.
+     * List threads under a parent path_part.  When parent_path_part_id is omitted, lists the authenticated user\'s conversation threads from /users/{user_id}/threads/. Each thread carries the caller\'s own `pinned_at`.
      * List Threads Handler
      */
     async listThreads(requestParameters: ListThreadsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseThreadResponse> {

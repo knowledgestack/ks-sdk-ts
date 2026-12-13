@@ -105,6 +105,10 @@ export interface FolderResponse {
      */
     tags?: Array<TagResponse> | null;
     /**
+     * When the caller pinned this item. Set on folder contents, search, /folders, /threads and /pins listings; null elsewhere or when unpinned
+     */
+    pinnedAt?: Date | null;
+    /**
      * Caller's effective rights; null on mutation responses.
      */
     permissions?: ItemPermissions | null;
@@ -184,6 +188,7 @@ export function FolderResponseFromJSONTyped(json: any, ignoreDiscriminator: bool
         'createdAt': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'updatedAt': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
         'tags': json['tags'] === undefined ? undefined : json['tags'] === null ? null : ((json['tags'] as Array<any>).map(TagResponseFromJSON)),
+        'pinnedAt': json['pinned_at'] === undefined ? undefined : json['pinned_at'] === null ? null : (parseDateTime(json['pinned_at'])),
         'permissions': json['permissions'] === undefined ? undefined : json['permissions'] === null ? null : ItemPermissionsFromJSON(json['permissions']),
     };
 }
@@ -213,6 +218,7 @@ export function FolderResponseToJSONTyped(value?: FolderResponse | null, ignoreD
         'created_at': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updated_at': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
         'tags': value['tags'] == null ? undefined : ((value['tags'] as Array<any>).map(TagResponseToJSON)),
+        'pinned_at': value['pinnedAt'] == null ? value['pinnedAt'] : serializeDateTime(value['pinnedAt']),
         'permissions': ItemPermissionsToJSON(value['permissions']),
     };
 }

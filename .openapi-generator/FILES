@@ -266,6 +266,7 @@ docs/LeaderboardEntry.md
 docs/LineageEdgeResponse.md
 docs/LineageGraphResponse.md
 docs/LineageNodeResponse.md
+docs/ListedItem.md
 docs/LocationInner.md
 docs/MailCredentialListResponse.md
 docs/MailCredentialOption.md
@@ -301,6 +302,7 @@ docs/PaginatedResponseFolderResponse.md
 docs/PaginatedResponseGroupPermissionResponse.md
 docs/PaginatedResponseGroupResponse.md
 docs/PaginatedResponseInviteResponse.md
+docs/PaginatedResponseListedItem.md
 docs/PaginatedResponseMembershipResponse.md
 docs/PaginatedResponseMemoryEntryResponse.md
 docs/PaginatedResponsePathPartResponse.md
@@ -338,6 +340,8 @@ docs/PermissionAction.md
 docs/PermissionResponse.md
 docs/PhoneValidationResponse.md
 docs/PhoneVerificationRequest.md
+docs/PinnablePartType.md
+docs/PinsApi.md
 docs/PipelineState.md
 docs/PipelineStatus.md
 docs/PixelRegion.md
@@ -579,6 +583,7 @@ src/apis/MailCredentialsApi.ts
 src/apis/MemoryApi.ts
 src/apis/PathPartApprovalsApi.ts
 src/apis/PathPartsApi.ts
+src/apis/PinsApi.ts
 src/apis/SectionsApi.ts
 src/apis/SkillsApi.ts
 src/apis/SystemJobsApi.ts
@@ -834,6 +839,7 @@ src/models/LeaderboardEntry.ts
 src/models/LineageEdgeResponse.ts
 src/models/LineageGraphResponse.ts
 src/models/LineageNodeResponse.ts
+src/models/ListedItem.ts
 src/models/LocationInner.ts
 src/models/MailCredentialListResponse.ts
 src/models/MailCredentialOption.ts
@@ -867,6 +873,7 @@ src/models/PaginatedResponseFolderResponse.ts
 src/models/PaginatedResponseGroupPermissionResponse.ts
 src/models/PaginatedResponseGroupResponse.ts
 src/models/PaginatedResponseInviteResponse.ts
+src/models/PaginatedResponseListedItem.ts
 src/models/PaginatedResponseMembershipResponse.ts
 src/models/PaginatedResponseMemoryEntryResponse.ts
 src/models/PaginatedResponsePathPartResponse.ts
@@ -902,6 +909,7 @@ src/models/PermissionAction.ts
 src/models/PermissionResponse.ts
 src/models/PhoneValidationResponse.ts
 src/models/PhoneVerificationRequest.ts
+src/models/PinnablePartType.ts
 src/models/PipelineState.ts
 src/models/PipelineStatus.ts
 src/models/PixelRegion.ts

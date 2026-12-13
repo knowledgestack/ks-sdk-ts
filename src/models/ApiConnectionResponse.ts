@@ -112,6 +112,10 @@ export interface ApiConnectionResponse {
      */
     owner?: UserInfo | null;
     /**
+     * When the caller pinned this item. Set on folder contents, search, /folders, /threads and /pins listings; null elsewhere or when unpinned
+     */
+    pinnedAt?: Date | null;
+    /**
      * 
      */
     permissions: ItemPermissions;
@@ -202,6 +206,7 @@ export function ApiConnectionResponseFromJSONTyped(json: any, ignoreDiscriminato
         'disclaimerAcceptedBy': json['disclaimer_accepted_by'],
         'approvalState': PathPartApprovalStateFromJSON(json['approval_state']),
         'owner': json['owner'] === undefined ? undefined : json['owner'] === null ? null : UserInfoFromJSON(json['owner']),
+        'pinnedAt': json['pinned_at'] === undefined ? undefined : json['pinned_at'] === null ? null : (parseDateTime(json['pinned_at'])),
         'permissions': ItemPermissionsFromJSON(json['permissions']),
         'createdAt': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'updatedAt': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
@@ -234,6 +239,7 @@ export function ApiConnectionResponseToJSONTyped(value?: ApiConnectionResponse |
         'disclaimer_accepted_by': value['disclaimerAcceptedBy'],
         'approval_state': PathPartApprovalStateToJSON(value['approvalState']),
         'owner': UserInfoToJSON(value['owner']),
+        'pinned_at': value['pinnedAt'] == null ? value['pinnedAt'] : serializeDateTime(value['pinnedAt']),
         'permissions': ItemPermissionsToJSON(value['permissions']),
         'created_at': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updated_at': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),

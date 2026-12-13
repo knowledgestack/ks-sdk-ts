@@ -129,6 +129,10 @@ export interface EmailMessageV2Response {
      * 
      */
     updatedAt: Date;
+    /**
+     * When the caller pinned this item. Set on folder contents, search, /folders, /threads and /pins listings; null elsewhere or when unpinned
+     */
+    pinnedAt?: Date | null;
 }
 
 
@@ -216,6 +220,7 @@ export function EmailMessageV2ResponseFromJSONTyped(json: any, ignoreDiscriminat
         'owner': json['owner'] === undefined ? undefined : json['owner'] === null ? null : UserInfoFromJSON(json['owner']),
         'createdAt': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'updatedAt': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
+        'pinnedAt': json['pinned_at'] === undefined ? undefined : json['pinned_at'] === null ? null : (parseDateTime(json['pinned_at'])),
     };
 }
 
@@ -251,6 +256,7 @@ export function EmailMessageV2ResponseToJSONTyped(value?: Omit<EmailMessageV2Res
         'owner': UserInfoToJSON(value['owner']),
         'created_at': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updated_at': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
+        'pinned_at': value['pinnedAt'] == null ? value['pinnedAt'] : serializeDateTime(value['pinnedAt']),
     };
 }
 

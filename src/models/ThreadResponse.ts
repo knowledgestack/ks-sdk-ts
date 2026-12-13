@@ -29,11 +29,15 @@ import {
 } from './UserInfo';
 
 /**
- * 
+ * Thread response; ``part_type`` is the listed-item discriminator.
  * @export
  * @interface ThreadResponse
  */
 export interface ThreadResponse {
+    /**
+     * Path part type
+     */
+    partType?: ThreadResponsePartTypeEnum;
     /**
      * 
      */
@@ -74,7 +78,21 @@ export interface ThreadResponse {
      * Last update timestamp
      */
     updatedAt: Date;
+    /**
+     * When the caller pinned this item. Set on folder contents, search, /folders, /threads and /pins listings; null elsewhere or when unpinned
+     */
+    pinnedAt?: Date | null;
 }
+
+
+/**
+ * @export
+ */
+export const ThreadResponsePartTypeEnum = {
+    Thread: 'THREAD',
+} as const;
+export type ThreadResponsePartTypeEnum = typeof ThreadResponsePartTypeEnum[keyof typeof ThreadResponsePartTypeEnum];
+
 export const ThreadResponsePropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
@@ -119,6 +137,7 @@ export function ThreadResponseFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     return {
         
+        'partType': json['part_type'] == null ? undefined : json['part_type'],
         'activeTurn': json['active_turn'] === undefined ? undefined : json['active_turn'] === null ? null : ActiveTurnFromJSON(json['active_turn']),
         'id': json['id'],
         'pathPartId': json['path_part_id'],
@@ -129,6 +148,7 @@ export function ThreadResponseFromJSONTyped(json: any, ignoreDiscriminator: bool
         'owner': json['owner'] === undefined ? undefined : json['owner'] === null ? null : UserInfoFromJSON(json['owner']),
         'createdAt': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'updatedAt': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
+        'pinnedAt': json['pinned_at'] === undefined ? undefined : json['pinned_at'] === null ? null : (parseDateTime(json['pinned_at'])),
     };
 }
 
@@ -143,6 +163,7 @@ export function ThreadResponseToJSONTyped(value?: ThreadResponse | null, ignoreD
 
     return {
         
+        'part_type': value['partType'],
         'active_turn': ActiveTurnToJSON(value['activeTurn']),
         'id': value['id'],
         'path_part_id': value['pathPartId'],
@@ -153,6 +174,7 @@ export function ThreadResponseToJSONTyped(value?: ThreadResponse | null, ignoreD
         'owner': UserInfoToJSON(value['owner']),
         'created_at': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updated_at': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
+        'pinned_at': value['pinnedAt'] == null ? value['pinnedAt'] : serializeDateTime(value['pinnedAt']),
     };
 }
 
