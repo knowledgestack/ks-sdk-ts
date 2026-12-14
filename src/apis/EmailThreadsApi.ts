@@ -133,7 +133,7 @@ export interface EmailThreadsApiInterface {
     createEmailThreadRequestOpts(requestParameters: CreateEmailThreadOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.
+     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.  A person\'s new conversation under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its own there.
      * @summary Create Email Thread Handler
      * @param {CreateEmailThreadRequest} createEmailThreadRequest 
      * @param {*} [options] Override http request option.
@@ -143,7 +143,7 @@ export interface EmailThreadsApiInterface {
     createEmailThreadRaw(requestParameters: CreateEmailThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailThreadResponse>>;
 
     /**
-     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.
+     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.  A person\'s new conversation under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its own there.
      * Create Email Thread Handler
      */
     createEmailThread(requestParameters: CreateEmailThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailThreadResponse>;
@@ -157,7 +157,7 @@ export interface EmailThreadsApiInterface {
     deleteEmailThreadRequestOpts(requestParameters: DeleteEmailThreadRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first.
+     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first. A person\'s conversation under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * @summary Delete Email Thread Handler
      * @param {string} threadId 
      * @param {*} [options] Override http request option.
@@ -167,7 +167,7 @@ export interface EmailThreadsApiInterface {
     deleteEmailThreadRaw(requestParameters: DeleteEmailThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first.
+     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first. A person\'s conversation under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Thread Handler
      */
     deleteEmailThread(requestParameters: DeleteEmailThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -303,7 +303,7 @@ export class EmailThreadsApi extends runtime.BaseAPI implements EmailThreadsApiI
     }
 
     /**
-     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.
+     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.  A person\'s new conversation under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its own there.
      * Create Email Thread Handler
      */
     async createEmailThreadRaw(requestParameters: CreateEmailThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailThreadResponse>> {
@@ -314,7 +314,7 @@ export class EmailThreadsApi extends runtime.BaseAPI implements EmailThreadsApiI
     }
 
     /**
-     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.
+     * Ensure a conversation exists under a parent the caller can write to.  Find-or-create, not create: 201 when this call made it, 200 when it was already there. A conversation is identified by the id its provider gives every message (Graph\'s ``conversationId``, Gmail\'s ``threadId``), so the caller syncing a mailbox does not know, and cannot cheaply find out, whether the conversation a new message belongs to was stored on an earlier run. Creating unconditionally would add a fresh thread on every sync that brought one more reply.  The id is only matched against conversations under the same parent, so a conversation two connected mailboxes are both on keeps one thread per mailbox: permissions follow the connector\'s path, and merging the two would hang mail one side cannot read under a thread the other side can.  A person\'s new conversation under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its own there.
      * Create Email Thread Handler
      */
     async createEmailThread(requestParameters: CreateEmailThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailThreadResponse> {
@@ -358,7 +358,7 @@ export class EmailThreadsApi extends runtime.BaseAPI implements EmailThreadsApiI
     }
 
     /**
-     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first.
+     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first. A person\'s conversation under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Thread Handler
      */
     async deleteEmailThreadRaw(requestParameters: DeleteEmailThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -369,7 +369,7 @@ export class EmailThreadsApi extends runtime.BaseAPI implements EmailThreadsApiI
     }
 
     /**
-     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first.
+     * Move a conversation and its messages to trash. Not exposed on the FE.  Returns 409 for a conversation synced from a mailbox; the path system refuses to trash a system-managed subtree anyway, and this says so first. A person\'s conversation under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Thread Handler
      */
     async deleteEmailThread(requestParameters: DeleteEmailThreadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

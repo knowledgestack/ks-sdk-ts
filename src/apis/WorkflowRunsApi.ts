@@ -29,6 +29,11 @@ import {
     HTTPValidationErrorToJSON,
 } from '../models/HTTPValidationError';
 import {
+    type OutputPublication,
+    OutputPublicationFromJSON,
+    OutputPublicationToJSON,
+} from '../models/OutputPublication';
+import {
     type PaginatedResponseWorkflowRunResponse,
     PaginatedResponseWorkflowRunResponseFromJSON,
     PaginatedResponseWorkflowRunResponseToJSON,
@@ -38,6 +43,11 @@ import {
     PathPartApprovalStateFromJSON,
     PathPartApprovalStateToJSON,
 } from '../models/PathPartApprovalState';
+import {
+    type PublishOutputRequest,
+    PublishOutputRequestFromJSON,
+    PublishOutputRequestToJSON,
+} from '../models/PublishOutputRequest';
 import {
     type SetWorkflowRunApprovalRequest,
     SetWorkflowRunApprovalRequestFromJSON,
@@ -200,6 +210,21 @@ export interface ListWorkflowRunsForTenantRequest {
     sortDir?: SortDirection;
 }
 
+export interface PublishWorkflowRunOutputRequest {
+    /**
+     * 
+     */
+    runId: string;
+    /**
+     * 
+     */
+    documentId: string;
+    /**
+     * 
+     */
+    publishOutputRequest: PublishOutputRequest;
+}
+
 export interface ResumeWorkflowRunRequest {
     /**
      * 
@@ -243,6 +268,17 @@ export interface StopWorkflowRunRequest {
     runId: string;
 }
 
+export interface UnpublishWorkflowRunOutputRequest {
+    /**
+     * 
+     */
+    runId: string;
+    /**
+     * 
+     */
+    documentId: string;
+}
+
 export interface UpdateWorkflowRunOperationRequest {
     /**
      * 
@@ -282,7 +318,7 @@ export interface WorkflowRunsApiInterface {
     cloneWorkflowRunRequestOpts(requestParameters: CloneWorkflowRunOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start.
+     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start. It keeps the source\'s ``auto_publish`` while the workflow has a publish folder, and is off otherwise. A workflow that is approved, or in or below an approved folder, takes no clone: 409 ``sealed``, naming the approved item.
      * @summary Clone Workflow Run Handler
      * @param {string} runId 
      * @param {CloneWorkflowRunRequest} cloneWorkflowRunRequest 
@@ -293,7 +329,7 @@ export interface WorkflowRunsApiInterface {
     cloneWorkflowRunRaw(requestParameters: CloneWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>>;
 
     /**
-     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start.
+     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start. It keeps the source\'s ``auto_publish`` while the workflow has a publish folder, and is off otherwise. A workflow that is approved, or in or below an approved folder, takes no clone: 409 ``sealed``, naming the approved item.
      * Clone Workflow Run Handler
      */
     cloneWorkflowRun(requestParameters: CloneWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
@@ -307,7 +343,7 @@ export interface WorkflowRunsApiInterface {
     deleteWorkflowRunRequestOpts(requestParameters: DeleteWorkflowRunRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Move a terminal or draft workflow run, with everything in it, to trash.  Only its triggerer or an OWNER/ADMIN may (403). 409 while the run is ``IN_PROGRESS``. 409 ``sealed`` while an approved folder above it, or its approved workflow, holds the run, naming that item only to a caller who can read the run; the run\'s own approval does not stop it. Outputs with live published copies do not stop it: the copies stay, and a restore brings the run back. Only purging the run from the trash asks what to do with them.
      * @summary Delete Workflow Run Handler
      * @param {string} runId 
      * @param {*} [options] Override http request option.
@@ -317,6 +353,7 @@ export interface WorkflowRunsApiInterface {
     deleteWorkflowRunRaw(requestParameters: DeleteWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
+     * Move a terminal or draft workflow run, with everything in it, to trash.  Only its triggerer or an OWNER/ADMIN may (403). 409 while the run is ``IN_PROGRESS``. 409 ``sealed`` while an approved folder above it, or its approved workflow, holds the run, naming that item only to a caller who can read the run; the run\'s own approval does not stop it. Outputs with live published copies do not stop it: the copies stay, and a restore brings the run back. Only purging the run from the trash asks what to do with them.
      * Delete Workflow Run Handler
      */
     deleteWorkflowRun(requestParameters: DeleteWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -429,6 +466,34 @@ export interface WorkflowRunsApiInterface {
     listWorkflowRunsForTenant(requestParameters: ListWorkflowRunsForTenantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseWorkflowRunResponse>;
 
     /**
+     * Creates request options for publishWorkflowRunOutput without sending the request
+     * @param {string} runId 
+     * @param {string} documentId 
+     * @param {PublishOutputRequest} publishOutputRequest 
+     * @throws {RequiredError}
+     * @memberof WorkflowRunsApiInterface
+     */
+    publishWorkflowRunOutputRequestOpts(requestParameters: PublishWorkflowRunOutputRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Publish a run output into a knowledge-base folder as an independent copy.  Copies the output\'s latest version, with its citations and approval, into ``folder_id`` and starts the copy\'s ingestion, charged as an upload. The run must be ``COMPLETED`` with the output approved, or need no approval. A ``FAILED`` (or stopped) run\'s outputs may be published here only when its workflow needs no approval; they are never published automatically. The copy keeps the output\'s name, numbered if taken (``报告 (2).docx``). It is owned by the output\'s reviewer while they are a tenant member, else by the tenant owner; a copy of an output that needed no approval is owned by its publisher.  The copy is approved and read-only: it takes the output\'s approval, or, for an output that needed no approval, its publisher\'s. While the copy is live the copy seals the output as an approval would: a write to it is refused with 409 ``sealed`` naming the output (\"is published; unpublish it first\"), never the copy, unless the output\'s or its run\'s own approval refuses it first (the approval\'s message), and publishing again is refused (409 ``already_published``). Unapproving the output, its run or the copy moves the copy to the trash and unlinks it, so the output can be edited and published again. Moving the copy to the trash any other way (its folder, or a folder above it) unlinks it too: a restore brings it back as an ordinary document. An output type no ingestion takes is refused first (400 ``bad_request``). A plan with no ingestion left refuses before anything is copied (429 ``quota_exceeded``, 403 ``feature_not_available``); the refusal is recorded on the output\'s ``publication`` unless the output was published before (its copy live, or taken down, moved to the trash or purged since) or its publication holds a failure other than a plan refusal, when it is only returned here. 409 ``conflict`` when concurrent writes took each of the five free names the copy tried; publish again. Requires read on the output and write on the folder, and a person: an agent is refused (403). Approve on the output is not needed; an output that needs approval must be approved first (409 ``approval_required``). ``document_id`` is the output\'s document id.
+     * @summary Publish Workflow Run Output Handler
+     * @param {string} runId 
+     * @param {string} documentId 
+     * @param {PublishOutputRequest} publishOutputRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof WorkflowRunsApiInterface
+     */
+    publishWorkflowRunOutputRaw(requestParameters: PublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OutputPublication>>;
+
+    /**
+     * Publish a run output into a knowledge-base folder as an independent copy.  Copies the output\'s latest version, with its citations and approval, into ``folder_id`` and starts the copy\'s ingestion, charged as an upload. The run must be ``COMPLETED`` with the output approved, or need no approval. A ``FAILED`` (or stopped) run\'s outputs may be published here only when its workflow needs no approval; they are never published automatically. The copy keeps the output\'s name, numbered if taken (``报告 (2).docx``). It is owned by the output\'s reviewer while they are a tenant member, else by the tenant owner; a copy of an output that needed no approval is owned by its publisher.  The copy is approved and read-only: it takes the output\'s approval, or, for an output that needed no approval, its publisher\'s. While the copy is live the copy seals the output as an approval would: a write to it is refused with 409 ``sealed`` naming the output (\"is published; unpublish it first\"), never the copy, unless the output\'s or its run\'s own approval refuses it first (the approval\'s message), and publishing again is refused (409 ``already_published``). Unapproving the output, its run or the copy moves the copy to the trash and unlinks it, so the output can be edited and published again. Moving the copy to the trash any other way (its folder, or a folder above it) unlinks it too: a restore brings it back as an ordinary document. An output type no ingestion takes is refused first (400 ``bad_request``). A plan with no ingestion left refuses before anything is copied (429 ``quota_exceeded``, 403 ``feature_not_available``); the refusal is recorded on the output\'s ``publication`` unless the output was published before (its copy live, or taken down, moved to the trash or purged since) or its publication holds a failure other than a plan refusal, when it is only returned here. 409 ``conflict`` when concurrent writes took each of the five free names the copy tried; publish again. Requires read on the output and write on the folder, and a person: an agent is refused (403). Approve on the output is not needed; an output that needs approval must be approved first (409 ``approval_required``). ``document_id`` is the output\'s document id.
+     * Publish Workflow Run Output Handler
+     */
+    publishWorkflowRunOutput(requestParameters: PublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OutputPublication>;
+
+    /**
      * Creates request options for resumeWorkflowRun without sending the request
      * @param {string} runId 
      * @throws {RequiredError}
@@ -461,7 +526,7 @@ export interface WorkflowRunsApiInterface {
     retryWorkflowRunRequestOpts(requestParameters: RetryWorkflowRunRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
+     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. 409 ``sealed`` if the workflow is approved or sits below an approved folder. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
      * @summary Retry Workflow Run Handler
      * @param {string} runId 
      * @param {*} [options] Override http request option.
@@ -471,7 +536,7 @@ export interface WorkflowRunsApiInterface {
     retryWorkflowRunRaw(requestParameters: RetryWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>>;
 
     /**
-     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
+     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. 409 ``sealed`` if the workflow is approved or sits below an approved folder. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
      * Retry Workflow Run Handler
      */
     retryWorkflowRun(requestParameters: RetryWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
@@ -486,7 +551,7 @@ export interface WorkflowRunsApiInterface {
     setWorkflowRunApprovalRequestOpts(requestParameters: SetWorkflowRunApprovalOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Approve an entire completed run in one call.  Approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. Requires approve access to the run folder and refuses agents (assumed identities) — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
+     * Approve an entire completed run in one call, or take its approval back.  ``approved`` approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. A run that auto-publishes then publishes its outputs, and the response shows each output\'s publication. ``pending`` takes an approved run\'s approval back, and its approved outputs\', moving each live published copy to the trash; it is for OWNER/ADMIN and the run\'s reviewer. A USER caller needs approve access to the run folder (OWNER/ADMIN bypass path permissions). Agents (assumed identities) are refused — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
      * @summary Set Workflow Run Approval Handler
      * @param {string} runId 
      * @param {SetWorkflowRunApprovalRequest} setWorkflowRunApprovalRequest 
@@ -497,7 +562,7 @@ export interface WorkflowRunsApiInterface {
     setWorkflowRunApprovalRaw(requestParameters: SetWorkflowRunApprovalOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>>;
 
     /**
-     * Approve an entire completed run in one call.  Approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. Requires approve access to the run folder and refuses agents (assumed identities) — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
+     * Approve an entire completed run in one call, or take its approval back.  ``approved`` approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. A run that auto-publishes then publishes its outputs, and the response shows each output\'s publication. ``pending`` takes an approved run\'s approval back, and its approved outputs\', moving each live published copy to the trash; it is for OWNER/ADMIN and the run\'s reviewer. A USER caller needs approve access to the run folder (OWNER/ADMIN bypass path permissions). Agents (assumed identities) are refused — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
      * Set Workflow Run Approval Handler
      */
     setWorkflowRunApproval(requestParameters: SetWorkflowRunApprovalOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
@@ -512,7 +577,7 @@ export interface WorkflowRunsApiInterface {
     startWorkflowRunRequestOpts(requestParameters: StartWorkflowRunOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
+     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. A run of a workflow that is approved, or sits below an approved folder → 409 ``sealed``, before anything is charged. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
      * @summary Start Workflow Run Handler
      * @param {string} runId 
      * @param {StartWorkflowRunRequest} [startWorkflowRunRequest] 
@@ -523,7 +588,7 @@ export interface WorkflowRunsApiInterface {
     startWorkflowRunRaw(requestParameters: StartWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>>;
 
     /**
-     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
+     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. A run of a workflow that is approved, or sits below an approved folder → 409 ``sealed``, before anything is charged. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
      * Start Workflow Run Handler
      */
     startWorkflowRun(requestParameters: StartWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
@@ -553,6 +618,32 @@ export interface WorkflowRunsApiInterface {
     stopWorkflowRun(requestParameters: StopWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
 
     /**
+     * Creates request options for unpublishWorkflowRunOutput without sending the request
+     * @param {string} runId 
+     * @param {string} documentId 
+     * @throws {RequiredError}
+     * @memberof WorkflowRunsApiInterface
+     */
+    unpublishWorkflowRunOutputRequestOpts(requestParameters: UnpublishWorkflowRunOutputRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Unpublish a run output: it goes back to approved, or to unpublished.  An output that needs no approval goes back to unpublished. Moves the output\'s live published copy to the trash and unlinks it, as unapproving the copy does, but leaves the output\'s approval in place, so it can be published again (charged again). Unapproving the output, its run or the copy unpublishes too. Needs a person (agents get 403) who can read the output and is OWNER/ADMIN, has approve on the output, or is the copy\'s reviewer (the output\'s approver, or the publisher of an output that needed no approval) or its publisher, who need no approve grant. 404 when the document is not an output of the run; 403 before 409 ``conflict`` when the output has no copy (never published, or its copy was taken down or moved to the trash); 409 ``sealed`` when an approved folder holds the copy. ``document_id`` is the output\'s document id.
+     * @summary Unpublish Workflow Run Output Handler
+     * @param {string} runId 
+     * @param {string} documentId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof WorkflowRunsApiInterface
+     */
+    unpublishWorkflowRunOutputRaw(requestParameters: UnpublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * Unpublish a run output: it goes back to approved, or to unpublished.  An output that needs no approval goes back to unpublished. Moves the output\'s live published copy to the trash and unlinks it, as unapproving the copy does, but leaves the output\'s approval in place, so it can be published again (charged again). Unapproving the output, its run or the copy unpublishes too. Needs a person (agents get 403) who can read the output and is OWNER/ADMIN, has approve on the output, or is the copy\'s reviewer (the output\'s approver, or the publisher of an output that needed no approval) or its publisher, who need no approve grant. 404 when the document is not an output of the run; 403 before 409 ``conflict`` when the output has no copy (never published, or its copy was taken down or moved to the trash); 409 ``sealed`` when an approved folder holds the copy. ``document_id`` is the output\'s document id.
+     * Unpublish Workflow Run Output Handler
+     */
+    unpublishWorkflowRunOutput(requestParameters: UnpublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
      * Creates request options for updateWorkflowRun without sending the request
      * @param {string} runId 
      * @param {UpdateWorkflowRunRequest} updateWorkflowRunRequest 
@@ -562,7 +653,7 @@ export interface WorkflowRunsApiInterface {
     updateWorkflowRunRequestOpts(requestParameters: UpdateWorkflowRunOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Edit a NOT_STARTED run\'s KB scope, name, and / or auto_start.  Both body fields are optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
+     * Edit a draft (NOT_STARTED or PENDING) run\'s KB scope, name, auto_start, user_message or auto_publish.  Every body field is optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
      * @summary Update Workflow Run Handler
      * @param {string} runId 
      * @param {UpdateWorkflowRunRequest} updateWorkflowRunRequest 
@@ -573,7 +664,7 @@ export interface WorkflowRunsApiInterface {
     updateWorkflowRunRaw(requestParameters: UpdateWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>>;
 
     /**
-     * Edit a NOT_STARTED run\'s KB scope, name, and / or auto_start.  Both body fields are optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
+     * Edit a draft (NOT_STARTED or PENDING) run\'s KB scope, name, auto_start, user_message or auto_publish.  Every body field is optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
      * Update Workflow Run Handler
      */
     updateWorkflowRun(requestParameters: UpdateWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
@@ -588,7 +679,7 @@ export interface WorkflowRunsApiInterface {
     workflowRunCallbackRequestOpts(requestParameters: WorkflowRunCallbackOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.
+     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.  A completed run that auto-publishes then publishes its outputs; a repeated callback repeats that, which publishes only what is still unpublished.
      * @summary Workflow Run Callback Handler
      * @param {string} runId 
      * @param {WorkflowRunCallbackRequest} workflowRunCallbackRequest 
@@ -599,7 +690,7 @@ export interface WorkflowRunsApiInterface {
     workflowRunCallbackRaw(requestParameters: WorkflowRunCallbackOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowCallbackResponse>>;
 
     /**
-     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.
+     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.  A completed run that auto-publishes then publishes its outputs; a repeated callback repeats that, which publishes only what is still unpublished.
      * Workflow Run Callback Handler
      */
     workflowRunCallback(requestParameters: WorkflowRunCallbackOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowCallbackResponse>;
@@ -657,7 +748,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start.
+     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start. It keeps the source\'s ``auto_publish`` while the workflow has a publish folder, and is off otherwise. A workflow that is approved, or in or below an approved folder, takes no clone: 409 ``sealed``, naming the approved item.
      * Clone Workflow Run Handler
      */
     async cloneWorkflowRunRaw(requestParameters: CloneWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>> {
@@ -668,7 +759,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start.
+     * Clone a started run into a new NOT_STARTED draft.  ``include_inputs=True`` pins the source\'s snapshotted inputs onto the new run; uploads stay in the source\'s ``inputs/`` and are referenced by path_part_id. No S3 copy. A NOT_STARTED source has no snapshot to pin → 409. The clone is born NOT_STARTED so the user can edit it (PATCH) before pressing Start. It keeps the source\'s ``auto_publish`` while the workflow has a publish folder, and is off otherwise. A workflow that is approved, or in or below an approved folder, takes no clone: 409 ``sealed``, naming the approved item.
      * Clone Workflow Run Handler
      */
     async cloneWorkflowRun(requestParameters: CloneWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse> {
@@ -712,6 +803,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
+     * Move a terminal or draft workflow run, with everything in it, to trash.  Only its triggerer or an OWNER/ADMIN may (403). 409 while the run is ``IN_PROGRESS``. 409 ``sealed`` while an approved folder above it, or its approved workflow, holds the run, naming that item only to a caller who can read the run; the run\'s own approval does not stop it. Outputs with live published copies do not stop it: the copies stay, and a restore brings the run back. Only purging the run from the trash asks what to do with them.
      * Delete Workflow Run Handler
      */
     async deleteWorkflowRunRaw(requestParameters: DeleteWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -722,6 +814,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
+     * Move a terminal or draft workflow run, with everything in it, to trash.  Only its triggerer or an OWNER/ADMIN may (403). 409 while the run is ``IN_PROGRESS``. 409 ``sealed`` while an approved folder above it, or its approved workflow, holds the run, naming that item only to a caller who can read the run; the run\'s own approval does not stop it. Outputs with live published copies do not stop it: the copies stay, and a restore brings the run back. Only purging the run from the trash asks what to do with them.
      * Delete Workflow Run Handler
      */
     async deleteWorkflowRun(requestParameters: DeleteWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -956,6 +1049,79 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
+     * Creates request options for publishWorkflowRunOutput without sending the request
+     */
+    async publishWorkflowRunOutputRequestOpts(requestParameters: PublishWorkflowRunOutputRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['runId'] == null) {
+            throw new runtime.RequiredError(
+                'runId',
+                'Required parameter "runId" was null or undefined when calling publishWorkflowRunOutput().'
+            );
+        }
+
+        if (requestParameters['documentId'] == null) {
+            throw new runtime.RequiredError(
+                'documentId',
+                'Required parameter "documentId" was null or undefined when calling publishWorkflowRunOutput().'
+            );
+        }
+
+        if (requestParameters['publishOutputRequest'] == null) {
+            throw new runtime.RequiredError(
+                'publishOutputRequest',
+                'Required parameter "publishOutputRequest" was null or undefined when calling publishWorkflowRunOutput().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workflow-runs/{run_id}/outputs/{document_id}/publish`;
+        urlPath = urlPath.replace('{run_id}', encodeURIComponent(String(requestParameters['runId'])));
+        urlPath = urlPath.replace('{document_id}', encodeURIComponent(String(requestParameters['documentId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PublishOutputRequestToJSON(requestParameters['publishOutputRequest']),
+        };
+    }
+
+    /**
+     * Publish a run output into a knowledge-base folder as an independent copy.  Copies the output\'s latest version, with its citations and approval, into ``folder_id`` and starts the copy\'s ingestion, charged as an upload. The run must be ``COMPLETED`` with the output approved, or need no approval. A ``FAILED`` (or stopped) run\'s outputs may be published here only when its workflow needs no approval; they are never published automatically. The copy keeps the output\'s name, numbered if taken (``报告 (2).docx``). It is owned by the output\'s reviewer while they are a tenant member, else by the tenant owner; a copy of an output that needed no approval is owned by its publisher.  The copy is approved and read-only: it takes the output\'s approval, or, for an output that needed no approval, its publisher\'s. While the copy is live the copy seals the output as an approval would: a write to it is refused with 409 ``sealed`` naming the output (\"is published; unpublish it first\"), never the copy, unless the output\'s or its run\'s own approval refuses it first (the approval\'s message), and publishing again is refused (409 ``already_published``). Unapproving the output, its run or the copy moves the copy to the trash and unlinks it, so the output can be edited and published again. Moving the copy to the trash any other way (its folder, or a folder above it) unlinks it too: a restore brings it back as an ordinary document. An output type no ingestion takes is refused first (400 ``bad_request``). A plan with no ingestion left refuses before anything is copied (429 ``quota_exceeded``, 403 ``feature_not_available``); the refusal is recorded on the output\'s ``publication`` unless the output was published before (its copy live, or taken down, moved to the trash or purged since) or its publication holds a failure other than a plan refusal, when it is only returned here. 409 ``conflict`` when concurrent writes took each of the five free names the copy tried; publish again. Requires read on the output and write on the folder, and a person: an agent is refused (403). Approve on the output is not needed; an output that needs approval must be approved first (409 ``approval_required``). ``document_id`` is the output\'s document id.
+     * Publish Workflow Run Output Handler
+     */
+    async publishWorkflowRunOutputRaw(requestParameters: PublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OutputPublication>> {
+        const requestOptions = await this.publishWorkflowRunOutputRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => OutputPublicationFromJSON(jsonValue));
+    }
+
+    /**
+     * Publish a run output into a knowledge-base folder as an independent copy.  Copies the output\'s latest version, with its citations and approval, into ``folder_id`` and starts the copy\'s ingestion, charged as an upload. The run must be ``COMPLETED`` with the output approved, or need no approval. A ``FAILED`` (or stopped) run\'s outputs may be published here only when its workflow needs no approval; they are never published automatically. The copy keeps the output\'s name, numbered if taken (``报告 (2).docx``). It is owned by the output\'s reviewer while they are a tenant member, else by the tenant owner; a copy of an output that needed no approval is owned by its publisher.  The copy is approved and read-only: it takes the output\'s approval, or, for an output that needed no approval, its publisher\'s. While the copy is live the copy seals the output as an approval would: a write to it is refused with 409 ``sealed`` naming the output (\"is published; unpublish it first\"), never the copy, unless the output\'s or its run\'s own approval refuses it first (the approval\'s message), and publishing again is refused (409 ``already_published``). Unapproving the output, its run or the copy moves the copy to the trash and unlinks it, so the output can be edited and published again. Moving the copy to the trash any other way (its folder, or a folder above it) unlinks it too: a restore brings it back as an ordinary document. An output type no ingestion takes is refused first (400 ``bad_request``). A plan with no ingestion left refuses before anything is copied (429 ``quota_exceeded``, 403 ``feature_not_available``); the refusal is recorded on the output\'s ``publication`` unless the output was published before (its copy live, or taken down, moved to the trash or purged since) or its publication holds a failure other than a plan refusal, when it is only returned here. 409 ``conflict`` when concurrent writes took each of the five free names the copy tried; publish again. Requires read on the output and write on the folder, and a person: an agent is refused (403). Approve on the output is not needed; an output that needs approval must be approved first (409 ``approval_required``). ``document_id`` is the output\'s document id.
+     * Publish Workflow Run Output Handler
+     */
+    async publishWorkflowRunOutput(requestParameters: PublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OutputPublication> {
+        const response = await this.publishWorkflowRunOutputRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for resumeWorkflowRun without sending the request
      */
     async resumeWorkflowRunRequestOpts(requestParameters: ResumeWorkflowRunRequest): Promise<runtime.RequestOpts> {
@@ -1046,7 +1212,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
+     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. 409 ``sealed`` if the workflow is approved or sits below an approved folder. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
      * Retry Workflow Run Handler
      */
     async retryWorkflowRunRaw(requestParameters: RetryWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>> {
@@ -1057,7 +1223,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
+     * Re-run a FAILED run (including a user-stopped one) from scratch.  Restarts the agent cold: flips ``FAILED -> IN_PROGRESS`` against the run\'s existing snapshot and re-dispatches with empty history. Use ``resume`` to continue from surviving history instead. 409 if the run is not FAILED (NOT_STARTED/PENDING use Start; COMPLETED is cloned); never-started re-arms. 409 ``sealed`` if the workflow is approved or sits below an approved folder. Triggerer or OWNER/ADMIN only.  Runs in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED.
      * Retry Workflow Run Handler
      */
     async retryWorkflowRun(requestParameters: RetryWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse> {
@@ -1111,7 +1277,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Approve an entire completed run in one call.  Approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. Requires approve access to the run folder and refuses agents (assumed identities) — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
+     * Approve an entire completed run in one call, or take its approval back.  ``approved`` approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. A run that auto-publishes then publishes its outputs, and the response shows each output\'s publication. ``pending`` takes an approved run\'s approval back, and its approved outputs\', moving each live published copy to the trash; it is for OWNER/ADMIN and the run\'s reviewer. A USER caller needs approve access to the run folder (OWNER/ADMIN bypass path permissions). Agents (assumed identities) are refused — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
      * Set Workflow Run Approval Handler
      */
     async setWorkflowRunApprovalRaw(requestParameters: SetWorkflowRunApprovalOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>> {
@@ -1122,7 +1288,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Approve an entire completed run in one call.  Approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. Requires approve access to the run folder and refuses agents (assumed identities) — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
+     * Approve an entire completed run in one call, or take its approval back.  ``approved`` approves every output document under ``outputs/`` then the run folder. The run must be ``COMPLETED`` and its definition must have required approval. A run that auto-publishes then publishes its outputs, and the response shows each output\'s publication. ``pending`` takes an approved run\'s approval back, and its approved outputs\', moving each live published copy to the trash; it is for OWNER/ADMIN and the run\'s reviewer. A USER caller needs approve access to the run folder (OWNER/ADMIN bypass path permissions). Agents (assumed identities) are refused — approval is human-in-the-loop. ``run_id`` is the WorkflowRun id.
      * Set Workflow Run Approval Handler
      */
     async setWorkflowRunApproval(requestParameters: SetWorkflowRunApprovalOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse> {
@@ -1169,7 +1335,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
+     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. A run of a workflow that is approved, or sits below an approved folder → 409 ``sealed``, before anything is charged. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
      * Start Workflow Run Handler
      */
     async startWorkflowRunRaw(requestParameters: StartWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>> {
@@ -1180,7 +1346,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
+     * Flip a NOT_STARTED run to IN_PROGRESS and dispatch its agent run.  Idempotent on IN_PROGRESS (returns the row). Terminal states → 409. Inputs still ingesting or in a failed terminal state → 409. A run of a workflow that is approved, or sits below an approved folder → 409 ``sealed``, before anything is charged. The snapshot is built at this point (KB DOCUMENTs resolve to active versions, uploaded DVs are walked from inputs/, KB FOLDERs stay live).  The body is optional; ``user_message`` (when sent) is pinned into the snapshot and shown in the run thread (see ``StartWorkflowRunRequest``).  The run executes in the background — poll ``GET /v1/workflow-runs/{run_id}`` (also given in the ``Location`` header) until ``execution_state`` is COMPLETED or FAILED. There is no completion webhook.
      * Start Workflow Run Handler
      */
     async startWorkflowRun(requestParameters: StartWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse> {
@@ -1244,6 +1410,68 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
+     * Creates request options for unpublishWorkflowRunOutput without sending the request
+     */
+    async unpublishWorkflowRunOutputRequestOpts(requestParameters: UnpublishWorkflowRunOutputRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['runId'] == null) {
+            throw new runtime.RequiredError(
+                'runId',
+                'Required parameter "runId" was null or undefined when calling unpublishWorkflowRunOutput().'
+            );
+        }
+
+        if (requestParameters['documentId'] == null) {
+            throw new runtime.RequiredError(
+                'documentId',
+                'Required parameter "documentId" was null or undefined when calling unpublishWorkflowRunOutput().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workflow-runs/{run_id}/outputs/{document_id}/publish`;
+        urlPath = urlPath.replace('{run_id}', encodeURIComponent(String(requestParameters['runId'])));
+        urlPath = urlPath.replace('{document_id}', encodeURIComponent(String(requestParameters['documentId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Unpublish a run output: it goes back to approved, or to unpublished.  An output that needs no approval goes back to unpublished. Moves the output\'s live published copy to the trash and unlinks it, as unapproving the copy does, but leaves the output\'s approval in place, so it can be published again (charged again). Unapproving the output, its run or the copy unpublishes too. Needs a person (agents get 403) who can read the output and is OWNER/ADMIN, has approve on the output, or is the copy\'s reviewer (the output\'s approver, or the publisher of an output that needed no approval) or its publisher, who need no approve grant. 404 when the document is not an output of the run; 403 before 409 ``conflict`` when the output has no copy (never published, or its copy was taken down or moved to the trash); 409 ``sealed`` when an approved folder holds the copy. ``document_id`` is the output\'s document id.
+     * Unpublish Workflow Run Output Handler
+     */
+    async unpublishWorkflowRunOutputRaw(requestParameters: UnpublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.unpublishWorkflowRunOutputRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Unpublish a run output: it goes back to approved, or to unpublished.  An output that needs no approval goes back to unpublished. Moves the output\'s live published copy to the trash and unlinks it, as unapproving the copy does, but leaves the output\'s approval in place, so it can be published again (charged again). Unapproving the output, its run or the copy unpublishes too. Needs a person (agents get 403) who can read the output and is OWNER/ADMIN, has approve on the output, or is the copy\'s reviewer (the output\'s approver, or the publisher of an output that needed no approval) or its publisher, who need no approve grant. 404 when the document is not an output of the run; 403 before 409 ``conflict`` when the output has no copy (never published, or its copy was taken down or moved to the trash); 409 ``sealed`` when an approved folder holds the copy. ``document_id`` is the output\'s document id.
+     * Unpublish Workflow Run Output Handler
+     */
+    async unpublishWorkflowRunOutput(requestParameters: UnpublishWorkflowRunOutputRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.unpublishWorkflowRunOutputRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Creates request options for updateWorkflowRun without sending the request
      */
     async updateWorkflowRunRequestOpts(requestParameters: UpdateWorkflowRunOperationRequest): Promise<runtime.RequestOpts> {
@@ -1289,7 +1517,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Edit a NOT_STARTED run\'s KB scope, name, and / or auto_start.  Both body fields are optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
+     * Edit a draft (NOT_STARTED or PENDING) run\'s KB scope, name, auto_start, user_message or auto_publish.  Every body field is optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
      * Update Workflow Run Handler
      */
     async updateWorkflowRunRaw(requestParameters: UpdateWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>> {
@@ -1300,7 +1528,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Edit a NOT_STARTED run\'s KB scope, name, and / or auto_start.  Both body fields are optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
+     * Edit a draft (NOT_STARTED or PENDING) run\'s KB scope, name, auto_start, user_message or auto_publish.  Every body field is optional but at least one must be present. The run must be ``NOT_STARTED`` or ``PENDING`` (409 otherwise). Caller must be the triggerer or OWNER/ADMIN (403 otherwise). A name collision with a sibling run under the same definition\'s ``runs/`` folder maps to a 409 via ``IntegrityError`` translation.  Arming ``auto_start`` on a run that is already ``NOT_STARTED`` (its inputs have settled) dispatches it immediately — the run would otherwise never receive an ingestion-completion hook to start it. A ``PENDING`` run is left to auto-advance when its uploads finish.
      * Update Workflow Run Handler
      */
     async updateWorkflowRun(requestParameters: UpdateWorkflowRunOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse> {
@@ -1354,7 +1582,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.
+     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.  A completed run that auto-publishes then publishes its outputs; a repeated callback repeats that, which publishes only what is still unpublished.
      * Workflow Run Callback Handler
      */
     async workflowRunCallbackRaw(requestParameters: WorkflowRunCallbackOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowCallbackResponse>> {
@@ -1365,7 +1593,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.
+     * Terminal-state write seam for the in-process agent runner.  The gating Temporal activities ``mark_run_completed_activity`` and ``mark_run_failed_activity`` authenticate as the triggering user (via ``assume_user``) and POST here. Only the user who triggered the run (or OWNER/ADMIN) may write its terminal state. The handler is idempotent: a callback against an already-terminal row returns ``already_terminal`` and the activity-level retry treats it as a no-op.  On the first terminal transition it emails the run\'s triggering user (``run.user_id``) a completion or failure notification. Only already-loaded columns are captured in-session; recipient/language lookups and the send run post-commit and best-effort, so a rolled-back transaction never notifies and a notification failure never fails the callback.  A completed run that auto-publishes then publishes its outputs; a repeated callback repeats that, which publishes only what is still unpublished.
      * Workflow Run Callback Handler
      */
     async workflowRunCallback(requestParameters: WorkflowRunCallbackOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowCallbackResponse> {

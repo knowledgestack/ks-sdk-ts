@@ -34,6 +34,13 @@ import {
     TagResponseToJSON,
     TagResponseToJSONTyped,
 } from './TagResponse';
+import type { DocumentApproval } from './DocumentApproval';
+import {
+    DocumentApprovalFromJSON,
+    DocumentApprovalFromJSONTyped,
+    DocumentApprovalToJSON,
+    DocumentApprovalToJSONTyped,
+} from './DocumentApproval';
 import type { DocumentType } from './DocumentType';
 import {
     DocumentTypeFromJSON,
@@ -55,6 +62,13 @@ import {
     UserInfoToJSON,
     UserInfoToJSONTyped,
 } from './UserInfo';
+import type { PublicationLink } from './PublicationLink';
+import {
+    PublicationLinkFromJSON,
+    PublicationLinkFromJSONTyped,
+    PublicationLinkToJSON,
+    PublicationLinkToJSONTyped,
+} from './PublicationLink';
 import type { DocumentCheckoutResponse } from './DocumentCheckoutResponse';
 import {
     DocumentCheckoutResponseFromJSON,
@@ -160,6 +174,18 @@ export interface DocumentResponse {
      * Active write-lock state. Null when no checkout is held. Populated on detail endpoints (GET /v1/documents/{id}). Any tenant member with read access may observe this state.
      */
     checkout?: DocumentCheckoutResponse | null;
+    /**
+     * The run output this copy was published from. Populated on detail endpoints (GET /v1/documents/{id}); null elsewhere, when this is not a published copy, or no longer one: taken down, moved to the trash (a restore does not link it again), or its output permanently deleted.
+     */
+    publishedFrom?: PublicationLink | null;
+    /**
+     * The live copy this run output was published as. Populated on detail endpoints (GET /v1/documents/{id}); null elsewhere or when it has no live copy.
+     */
+    publishedTo?: PublicationLink | null;
+    /**
+     * Who last moved this document's approval, and when. Populated on detail endpoints (GET /v1/documents/{id}); null elsewhere or when its approval never changed. A published copy carries its output's.
+     */
+    approval?: DocumentApproval | null;
 }
 
 
@@ -247,6 +273,9 @@ export function DocumentResponseFromJSONTyped(json: any, ignoreDiscriminator: bo
         'pinnedAt': json['pinned_at'] === undefined ? undefined : json['pinned_at'] === null ? null : (parseDateTime(json['pinned_at'])),
         'permissions': json['permissions'] === undefined ? undefined : json['permissions'] === null ? null : ItemPermissionsFromJSON(json['permissions']),
         'checkout': json['checkout'] === undefined ? undefined : json['checkout'] === null ? null : DocumentCheckoutResponseFromJSON(json['checkout']),
+        'publishedFrom': json['published_from'] === undefined ? undefined : json['published_from'] === null ? null : PublicationLinkFromJSON(json['published_from']),
+        'publishedTo': json['published_to'] === undefined ? undefined : json['published_to'] === null ? null : PublicationLinkFromJSON(json['published_to']),
+        'approval': json['approval'] === undefined ? undefined : json['approval'] === null ? null : DocumentApprovalFromJSON(json['approval']),
     };
 }
 
@@ -282,6 +311,9 @@ export function DocumentResponseToJSONTyped(value?: DocumentResponse | null, ign
         'pinned_at': value['pinnedAt'] == null ? value['pinnedAt'] : serializeDateTime(value['pinnedAt']),
         'permissions': ItemPermissionsToJSON(value['permissions']),
         'checkout': DocumentCheckoutResponseToJSON(value['checkout']),
+        'published_from': PublicationLinkToJSON(value['publishedFrom']),
+        'published_to': PublicationLinkToJSON(value['publishedTo']),
+        'approval': DocumentApprovalToJSON(value['approval']),
     };
 }
 

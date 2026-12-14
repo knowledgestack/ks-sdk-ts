@@ -34,6 +34,20 @@ import {
     PathPartApprovalStateToJSON,
     PathPartApprovalStateToJSONTyped,
 } from './PathPartApprovalState';
+import type { OutputPublication } from './OutputPublication';
+import {
+    OutputPublicationFromJSON,
+    OutputPublicationFromJSONTyped,
+    OutputPublicationToJSON,
+    OutputPublicationToJSONTyped,
+} from './OutputPublication';
+import type { OutputStatus } from './OutputStatus';
+import {
+    OutputStatusFromJSON,
+    OutputStatusFromJSONTyped,
+    OutputStatusToJSON,
+    OutputStatusToJSONTyped,
+} from './OutputStatus';
 
 /**
  * One input or output file/reference of a run, actionable in one call.
@@ -81,6 +95,14 @@ export interface WorkflowRunAsset {
      * 
      */
     origin?: InputOrigin;
+    /**
+     * Where an output was published, or why its automatic publish failed. ``null`` when it has no live copy and no failure, and on input assets. The copy's ids are null when the caller cannot read it.
+     */
+    publication?: OutputPublication | null;
+    /**
+     * 
+     */
+    status?: OutputStatus;
 }
 
 
@@ -134,6 +156,8 @@ export function WorkflowRunAssetFromJSONTyped(json: any, ignoreDiscriminator: bo
         'materializedPath': json['materialized_path'],
         'approvalState': PathPartApprovalStateFromJSON(json['approval_state']),
         'origin': json['origin'] == null ? undefined : InputOriginFromJSON(json['origin']),
+        'publication': json['publication'] === undefined ? undefined : json['publication'] === null ? null : OutputPublicationFromJSON(json['publication']),
+        'status': json['status'] == null ? undefined : OutputStatusFromJSON(json['status']),
     };
 }
 
@@ -155,6 +179,8 @@ export function WorkflowRunAssetToJSONTyped(value?: WorkflowRunAsset | null, ign
         'materialized_path': value['materializedPath'],
         'approval_state': PathPartApprovalStateToJSON(value['approvalState']),
         'origin': InputOriginToJSON(value['origin']),
+        'publication': OutputPublicationToJSON(value['publication']),
+        'status': OutputStatusToJSON(value['status']),
     };
 }
 

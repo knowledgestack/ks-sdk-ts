@@ -79,6 +79,14 @@ export interface CreateWorkflowDefinitionRequest {
      * Optional path_part ids of common files (DOCUMENT / FOLDER / DATA_SOURCE / API_CONNECTION) attached to every run of this workflow — e.g. an output template. Merged with each run's own inputs at Start. The caller must be able to read each one.
      */
     commonFilePathPartIds?: Array<string>;
+    /**
+     * FOLDER path_part that run outputs are published into. The caller needs write access to it. The Shared and Private roots (``/shared``, ``/users/{user_id}``) qualify; a folder inside a workflow run, sealed by an approval or otherwise system-managed is refused with 422 ``invalid_publish_destination``, and one in a skill or memory tree with 409 ``managed_path``.
+     */
+    defaultPublishPathPartId?: string | null;
+    /**
+     * Whether runs publish their outputs into ``default_publish_path_part_id`` on their own; each run may override it. Needs ``default_publish_path_part_id``. Omit (or pass null) for the default: on when the definition has a folder and its runs need no approval, off otherwise.
+     */
+    autoPublish?: boolean | null;
 }
 
 
@@ -160,6 +168,8 @@ export function CreateWorkflowDefinitionRequestFromJSONTyped(json: any, ignoreDi
         'isTemplate': json['is_template'] == null ? undefined : json['is_template'],
         'selectedSkillIds': json['selected_skill_ids'] == null ? undefined : json['selected_skill_ids'],
         'commonFilePathPartIds': json['common_file_path_part_ids'] == null ? undefined : json['common_file_path_part_ids'],
+        'defaultPublishPathPartId': json['default_publish_path_part_id'] === undefined ? undefined : json['default_publish_path_part_id'] === null ? null : json['default_publish_path_part_id'],
+        'autoPublish': json['auto_publish'] === undefined ? undefined : json['auto_publish'] === null ? null : json['auto_publish'],
     };
 }
 
@@ -186,6 +196,8 @@ export function CreateWorkflowDefinitionRequestToJSONTyped(value?: CreateWorkflo
         'is_template': value['isTemplate'],
         'selected_skill_ids': value['selectedSkillIds'],
         'common_file_path_part_ids': value['commonFilePathPartIds'],
+        'default_publish_path_part_id': value['defaultPublishPathPartId'],
+        'auto_publish': value['autoPublish'],
     };
 }
 

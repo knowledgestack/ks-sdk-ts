@@ -290,7 +290,7 @@ export interface DataSourcesApiInterface {
     createDataSourceRequestOpts(requestParameters: CreateDataSourceOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name.
+     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name. Under an approved folder, or below one, returns 409 ``sealed`` before any connection is tested.
      * @summary Create Data Source Handler
      * @param {CreateDataSourceRequest} createDataSourceRequest 
      * @param {*} [options] Override http request option.
@@ -300,7 +300,7 @@ export interface DataSourcesApiInterface {
     createDataSourceRaw(requestParameters: CreateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceResponse>>;
 
     /**
-     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name.
+     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name. Under an approved folder, or below one, returns 409 ``sealed`` before any connection is tested.
      * Create Data Source Handler
      */
     createDataSource(requestParameters: CreateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceResponse>;
@@ -314,7 +314,7 @@ export interface DataSourcesApiInterface {
     deleteDataSourceRequestOpts(requestParameters: DeleteDataSourceRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.
+     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check, as a folder there does.
      * @summary Delete Data Source Handler
      * @param {string} dataSourceId 
      * @param {*} [options] Override http request option.
@@ -324,7 +324,7 @@ export interface DataSourcesApiInterface {
     deleteDataSourceRaw(requestParameters: DeleteDataSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.
+     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check, as a folder there does.
      * Delete Data Source Handler
      */
     deleteDataSource(requestParameters: DeleteDataSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -339,7 +339,7 @@ export interface DataSourcesApiInterface {
     deleteDataSourceSchemaRequestOpts(requestParameters: DeleteDataSourceSchemaRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Un-model a schema and the tables under it (hard-delete the namespace).
+     * Un-model a schema and the tables under it (hard-delete the namespace).  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check; as for trash, its own approval does not stop it.
      * @summary Delete Data Source Schema Handler
      * @param {string} dataSourceId 
      * @param {string} schemaId 
@@ -350,7 +350,7 @@ export interface DataSourcesApiInterface {
     deleteDataSourceSchemaRaw(requestParameters: DeleteDataSourceSchemaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Un-model a schema and the tables under it (hard-delete the namespace).
+     * Un-model a schema and the tables under it (hard-delete the namespace).  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check; as for trash, its own approval does not stop it.
      * Delete Data Source Schema Handler
      */
     deleteDataSourceSchema(requestParameters: DeleteDataSourceSchemaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -365,7 +365,7 @@ export interface DataSourcesApiInterface {
     deleteDataSourceTableRequestOpts(requestParameters: DeleteDataSourceTableRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Un-model a single table (hard-delete it) and purge its summary point.
+     * Un-model a single table (hard-delete it) and purge its summary point.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check and before the purge; as for trash, its own approval does not stop it.
      * @summary Delete Data Source Table Handler
      * @param {string} dataSourceId 
      * @param {string} tableId 
@@ -376,7 +376,7 @@ export interface DataSourcesApiInterface {
     deleteDataSourceTableRaw(requestParameters: DeleteDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Un-model a single table (hard-delete it) and purge its summary point.
+     * Un-model a single table (hard-delete it) and purge its summary point.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check and before the purge; as for trash, its own approval does not stop it.
      * Delete Data Source Table Handler
      */
     deleteDataSourceTable(requestParameters: DeleteDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -390,7 +390,7 @@ export interface DataSourcesApiInterface {
     describeDataSourceTablesRequestOpts(requestParameters: DescribeDataSourceTablesRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.
+     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.  Not refused under an approval: it fills a missing summary and restores search points, and a folder re-embed calls it for every connector inside.
      * @summary Describe Data Source Tables Handler
      * @param {string} dataSourceId 
      * @param {*} [options] Override http request option.
@@ -400,7 +400,7 @@ export interface DataSourcesApiInterface {
     describeDataSourceTablesRaw(requestParameters: DescribeDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceDescribeResponse>>;
 
     /**
-     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.
+     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.  Not refused under an approval: it fills a missing summary and restores search points, and a folder re-embed calls it for every connector inside.
      * Describe Data Source Tables Handler
      */
     describeDataSourceTables(requestParameters: DescribeDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceDescribeResponse>;
@@ -489,7 +489,7 @@ export interface DataSourcesApiInterface {
     modelDataSourceTableRequestOpts(requestParameters: ModelDataSourceTableRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.
+     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed``, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * @summary Model Data Source Table Handler
      * @param {string} dataSourceId 
      * @param {ModelTableRequest} modelTableRequest 
@@ -500,7 +500,7 @@ export interface DataSourcesApiInterface {
     modelDataSourceTableRaw(requestParameters: ModelDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceTableResponse>>;
 
     /**
-     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.
+     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed``, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * Model Data Source Table Handler
      */
     modelDataSourceTable(requestParameters: ModelDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceTableResponse>;
@@ -515,7 +515,7 @@ export interface DataSourcesApiInterface {
     modelDataSourceTablesRequestOpts(requestParameters: ModelDataSourceTablesRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.
+     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed`` for the whole batch, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * @summary Model Data Source Tables Handler
      * @param {string} dataSourceId 
      * @param {BulkModelTablesRequest} bulkModelTablesRequest 
@@ -526,7 +526,7 @@ export interface DataSourcesApiInterface {
     modelDataSourceTablesRaw(requestParameters: ModelDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkModelTablesResponse>>;
 
     /**
-     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.
+     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed`` for the whole batch, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * Model Data Source Tables Handler
      */
     modelDataSourceTables(requestParameters: ModelDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkModelTablesResponse>;
@@ -663,7 +663,7 @@ export interface DataSourcesApiInterface {
     updateDataSourceRequestOpts(requestParameters: UpdateDataSourceOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move). A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
+     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move); a move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connector an approved folder holds. A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
      * @summary Update Data Source Handler
      * @param {string} dataSourceId 
      * @param {UpdateDataSourceRequest} updateDataSourceRequest 
@@ -674,7 +674,7 @@ export interface DataSourcesApiInterface {
     updateDataSourceRaw(requestParameters: UpdateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceResponse>>;
 
     /**
-     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move). A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
+     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move); a move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connector an approved folder holds. A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
      * Update Data Source Handler
      */
     updateDataSource(requestParameters: UpdateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceResponse>;
@@ -690,7 +690,7 @@ export interface DataSourcesApiInterface {
     updateDataSourceTableRequestOpts(requestParameters: UpdateDataSourceTableRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Field-modeling: update the table\'s column allowlist.
+     * Field-modeling: update the table\'s column allowlist.  A table that is approved, or in or below an approved folder, returns 409 ``sealed`` after the write check.
      * @summary Update Data Source Table Handler
      * @param {string} dataSourceId 
      * @param {string} tableId 
@@ -702,7 +702,7 @@ export interface DataSourcesApiInterface {
     updateDataSourceTableRaw(requestParameters: UpdateDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceTableResponse>>;
 
     /**
-     * Field-modeling: update the table\'s column allowlist.
+     * Field-modeling: update the table\'s column allowlist.  A table that is approved, or in or below an approved folder, returns 409 ``sealed`` after the write check.
      * Update Data Source Table Handler
      */
     updateDataSourceTable(requestParameters: UpdateDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceTableResponse>;
@@ -752,7 +752,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name.
+     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name. Under an approved folder, or below one, returns 409 ``sealed`` before any connection is tested.
      * Create Data Source Handler
      */
     async createDataSourceRaw(requestParameters: CreateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceResponse>> {
@@ -763,7 +763,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name.
+     * Create a connector under a writable folder; test the connection first.  A mailbox is placed like any other connector and named like one: ``name`` is required for every kind, and on a mailbox it is a label of the caller\'s choosing — the address comes back from the consent and is reported beside it rather than used as the name. Under an approved folder, or below one, returns 409 ``sealed`` before any connection is tested.
      * Create Data Source Handler
      */
     async createDataSource(requestParameters: CreateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceResponse> {
@@ -807,7 +807,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.
+     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check, as a folder there does.
      * Delete Data Source Handler
      */
     async deleteDataSourceRaw(requestParameters: DeleteDataSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -818,7 +818,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.
+     * Move a connector and its schemas/tables to trash.  Soft-delete via the path_part subtree (schemas + tables are children, so they trash with it). Each modeled table\'s summary Qdrant point carries that table\'s path_part, so the set-trashed workflow flips it to trashed too — keeping trashed tables out of the agent\'s table search (best-effort, mirrors the document delete path).  A crawler-fed connector also owns a crawl schedule, which is removed here: left behind, it would keep firing at a connector that is gone. Which kinds own one is ``has_crawl_schedule``, the same question asked when arming it — a mailbox arms its recurrence from the OAuth callback, so keying this on one source type would leave mailbox schedules behind.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check, as a folder there does.
      * Delete Data Source Handler
      */
     async deleteDataSource(requestParameters: DeleteDataSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -869,7 +869,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Un-model a schema and the tables under it (hard-delete the namespace).
+     * Un-model a schema and the tables under it (hard-delete the namespace).  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check; as for trash, its own approval does not stop it.
      * Delete Data Source Schema Handler
      */
     async deleteDataSourceSchemaRaw(requestParameters: DeleteDataSourceSchemaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -880,7 +880,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Un-model a schema and the tables under it (hard-delete the namespace).
+     * Un-model a schema and the tables under it (hard-delete the namespace).  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check; as for trash, its own approval does not stop it.
      * Delete Data Source Schema Handler
      */
     async deleteDataSourceSchema(requestParameters: DeleteDataSourceSchemaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -931,7 +931,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Un-model a single table (hard-delete it) and purge its summary point.
+     * Un-model a single table (hard-delete it) and purge its summary point.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check and before the purge; as for trash, its own approval does not stop it.
      * Delete Data Source Table Handler
      */
     async deleteDataSourceTableRaw(requestParameters: DeleteDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -942,7 +942,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Un-model a single table (hard-delete it) and purge its summary point.
+     * Un-model a single table (hard-delete it) and purge its summary point.  One an approved folder holds, or one below it, returns 409 ``sealed`` after the delete check and before the purge; as for trash, its own approval does not stop it.
      * Delete Data Source Table Handler
      */
     async deleteDataSourceTable(requestParameters: DeleteDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -985,7 +985,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.
+     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.  Not refused under an approval: it fills a missing summary and restores search points, and a folder re-embed calls it for every connector inside.
      * Describe Data Source Tables Handler
      */
     async describeDataSourceTablesRaw(requestParameters: DescribeDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceDescribeResponse>> {
@@ -996,7 +996,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.
+     * Summarize + embed each modeled table so the agent can find it by meaning.  Requires ``can_write`` on the connector. Writes one dense Qdrant point per table (``object_kind=table_description``) so the agent\'s table search surfaces the right table across the corpus, while users never see the summaries in ordinary chunk search. Content-hash gated: a table whose summary + exposed columns are unchanged makes no LLM/embedding call when its point exists. Unchanged content still refreshes the common hierarchy payload. Missing points are re-embedded from stored summaries without regenerating those summaries. Effectively excluded tables skip model/index work.  Not refused under an approval: it fills a missing summary and restores search points, and a folder re-embed calls it for every connector inside.
      * Describe Data Source Tables Handler
      */
     async describeDataSourceTables(requestParameters: DescribeDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceDescribeResponse> {
@@ -1219,7 +1219,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.
+     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed``, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * Model Data Source Table Handler
      */
     async modelDataSourceTableRaw(requestParameters: ModelDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceTableResponse>> {
@@ -1230,7 +1230,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.
+     * Model a table under its (auto-created) Schema PDO; auto-introspect columns.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed``, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * Model Data Source Table Handler
      */
     async modelDataSourceTable(requestParameters: ModelDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceTableResponse> {
@@ -1284,7 +1284,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.
+     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed`` for the whole batch, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * Model Data Source Tables Handler
      */
     async modelDataSourceTablesRaw(requestParameters: ModelDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkModelTablesResponse>> {
@@ -1295,7 +1295,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.
+     * Import several tables across one or more schemas; per-item results.  Schemas are auto find-or-created. Duplicates are pre-checked against the already-modeled tables and earlier items in the same batch (so a conflict never triggers a failed INSERT, which would otherwise roll back the batch\'s prior writes); introspection failures are reported per item. One bad item never aborts the batch.  A connector that is approved, or in or below an approved folder, takes no new table: 409 ``sealed`` for the whole batch, after the write check and before anything is dialed. The connector\'s own sync still models its tables.
      * Model Data Source Tables Handler
      */
     async modelDataSourceTables(requestParameters: ModelDataSourceTablesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkModelTablesResponse> {
@@ -1644,7 +1644,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move). A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
+     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move); a move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connector an approved folder holds. A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
      * Update Data Source Handler
      */
     async updateDataSourceRaw(requestParameters: UpdateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceResponse>> {
@@ -1655,7 +1655,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move). A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
+     * Rename, move, and/or re-credential a connector.  Requires ``can_write`` on the connector (and on the destination folder for a move); a move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connector an approved folder holds. A fresh ``connection_config`` takes that same write access and no tenant role. Fresh ``connection_config`` is re-validated against the DB before persisting (bad creds → 400, consistent with create); creds are never echoed back. ``engine`` is immutable. A fresh ``source_config`` re-arms the crawl schedule, so changing ``cron`` takes effect immediately rather than at the next provisioning.
      * Update Data Source Handler
      */
     async updateDataSource(requestParameters: UpdateDataSourceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceResponse> {
@@ -1717,7 +1717,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Field-modeling: update the table\'s column allowlist.
+     * Field-modeling: update the table\'s column allowlist.  A table that is approved, or in or below an approved folder, returns 409 ``sealed`` after the write check.
      * Update Data Source Table Handler
      */
     async updateDataSourceTableRaw(requestParameters: UpdateDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DataSourceTableResponse>> {
@@ -1728,7 +1728,7 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
-     * Field-modeling: update the table\'s column allowlist.
+     * Field-modeling: update the table\'s column allowlist.  A table that is approved, or in or below an approved folder, returns 409 ``sealed`` after the write check.
      * Update Data Source Table Handler
      */
     async updateDataSourceTable(requestParameters: UpdateDataSourceTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceTableResponse> {

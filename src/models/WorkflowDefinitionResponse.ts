@@ -122,6 +122,14 @@ export interface WorkflowDefinitionResponse {
      */
     commonFilePathPartIds?: Array<string>;
     /**
+     * FOLDER path_part that run outputs are published into; null when none is set, or the folder was purged.
+     */
+    defaultPublishPathPartId?: string | null;
+    /**
+     * Whether a new run publishes its outputs on its own by default. A purged folder leaves it as stored, for a folder set later, but while ``default_publish_path_part_id`` is null runs that omit their own ``auto_publish`` (and scheduled runs) get false. Clients should show it off and disabled while ``default_publish_path_part_id`` is null. A run made before the purge keeps its own value, and each of its outputs records ``DESTINATION_MISSING``.
+     */
+    autoPublish: boolean;
+    /**
      * Source definition this workflow was copied from (a template or any other workflow); null if hand-authored.
      */
     createdFromId: string | null;
@@ -220,6 +228,7 @@ export function instanceOfWorkflowDefinitionResponse(value: object): value is Wo
     if ((!('isActive' in (value as Record<string, any>)) && !('is_active' in (value as Record<string, any>))) || ((value as Record<string, any>)['isActive'] === undefined && (value as Record<string, any>)['is_active'] === undefined)) return false;
     if ((!('approvalRequired' in (value as Record<string, any>)) && !('approval_required' in (value as Record<string, any>))) || ((value as Record<string, any>)['approvalRequired'] === undefined && (value as Record<string, any>)['approval_required'] === undefined)) return false;
     if ((!('isTemplate' in (value as Record<string, any>)) && !('is_template' in (value as Record<string, any>))) || ((value as Record<string, any>)['isTemplate'] === undefined && (value as Record<string, any>)['is_template'] === undefined)) return false;
+    if ((!('autoPublish' in (value as Record<string, any>)) && !('auto_publish' in (value as Record<string, any>))) || ((value as Record<string, any>)['autoPublish'] === undefined && (value as Record<string, any>)['auto_publish'] === undefined)) return false;
     if ((!('createdFromId' in (value as Record<string, any>)) && !('created_from_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['createdFromId'] === undefined && (value as Record<string, any>)['created_from_id'] === undefined)) return false;
     if ((!('approvalState' in (value as Record<string, any>)) && !('approval_state' in (value as Record<string, any>))) || ((value as Record<string, any>)['approvalState'] === undefined && (value as Record<string, any>)['approval_state'] === undefined)) return false;
     if ((!('createdAt' in (value as Record<string, any>)) && !('created_at' in (value as Record<string, any>))) || ((value as Record<string, any>)['createdAt'] === undefined && (value as Record<string, any>)['created_at'] === undefined)) return false;
@@ -252,6 +261,8 @@ export function WorkflowDefinitionResponseFromJSONTyped(json: any, ignoreDiscrim
         'isTemplate': json['is_template'],
         'selectedSkillIds': json['selected_skill_ids'] == null ? undefined : json['selected_skill_ids'],
         'commonFilePathPartIds': json['common_file_path_part_ids'] == null ? undefined : json['common_file_path_part_ids'],
+        'defaultPublishPathPartId': json['default_publish_path_part_id'] === undefined ? undefined : json['default_publish_path_part_id'] === null ? null : json['default_publish_path_part_id'],
+        'autoPublish': json['auto_publish'],
         'createdFromId': json['created_from_id'],
         'copyCount': json['copy_count'] == null ? undefined : json['copy_count'],
         'lastRun': json['last_run'] === undefined ? undefined : json['last_run'] === null ? null : LastRunSummaryFromJSON(json['last_run']),
@@ -294,6 +305,8 @@ export function WorkflowDefinitionResponseToJSONTyped(value?: WorkflowDefinition
         'is_template': value['isTemplate'],
         'selected_skill_ids': value['selectedSkillIds'],
         'common_file_path_part_ids': value['commonFilePathPartIds'],
+        'default_publish_path_part_id': value['defaultPublishPathPartId'],
+        'auto_publish': value['autoPublish'],
         'created_from_id': value['createdFromId'],
         'copy_count': value['copyCount'],
         'last_run': LastRunSummaryToJSON(value['lastRun']),

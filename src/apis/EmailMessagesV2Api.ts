@@ -219,7 +219,7 @@ export interface EmailMessagesV2ApiInterface {
     createEmailMessageV2RequestOpts(requestParameters: CreateEmailMessageV2Request): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Store one mail under a folder or thread the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * @summary Create Email Message V2 Handler
      * @param {string} parentPathPartId 
      * @param {string} externalMessageId The id the source gives this message — Graph\\\&#39;s immutable id, Gmail\\\&#39;s message id — or the rfc822 Message-ID. Not enforced unique: a source that reports the same mail twice gets two rows.
@@ -240,6 +240,7 @@ export interface EmailMessagesV2ApiInterface {
     createEmailMessageV2Raw(requestParameters: CreateEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateEmailMessageV2Response>>;
 
     /**
+     * Store one mail under a folder or thread the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * Create Email Message V2 Handler
      */
     createEmailMessageV2(requestParameters: CreateEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateEmailMessageV2Response>;
@@ -253,7 +254,7 @@ export interface EmailMessagesV2ApiInterface {
     deleteEmailMessageV2RequestOpts(requestParameters: DeleteEmailMessageV2Request): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * @summary Delete Email Message V2 Handler
      * @param {string} messageId 
      * @param {*} [options] Override http request option.
@@ -263,6 +264,7 @@ export interface EmailMessagesV2ApiInterface {
     deleteEmailMessageV2Raw(requestParameters: DeleteEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Message V2 Handler
      */
     deleteEmailMessageV2(requestParameters: DeleteEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -300,7 +302,7 @@ export interface EmailMessagesV2ApiInterface {
     ingestEmailMessageV2RequestOpts(requestParameters: IngestEmailMessageV2Request): Promise<runtime.RequestOpts>;
 
     /**
-     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail.
+     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail. Under an approved folder, or below one, returns 409 ``sealed``.
      * @summary Store one uploaded .msg/.eml as a mail
      * @param {Blob} file A .msg or .eml mail file
      * @param {string} parentPathPartId Parent folder or thread path part id
@@ -311,7 +313,7 @@ export interface EmailMessagesV2ApiInterface {
     ingestEmailMessageV2Raw(requestParameters: IngestEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateEmailMessageV2Response>>;
 
     /**
-     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail.
+     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail. Under an approved folder, or below one, returns 409 ``sealed``.
      * Store one uploaded .msg/.eml as a mail
      */
     ingestEmailMessageV2(requestParameters: IngestEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateEmailMessageV2Response>;
@@ -507,6 +509,7 @@ export class EmailMessagesV2Api extends runtime.BaseAPI implements EmailMessages
     }
 
     /**
+     * Store one mail under a folder or thread the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * Create Email Message V2 Handler
      */
     async createEmailMessageV2Raw(requestParameters: CreateEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateEmailMessageV2Response>> {
@@ -517,6 +520,7 @@ export class EmailMessagesV2Api extends runtime.BaseAPI implements EmailMessages
     }
 
     /**
+     * Store one mail under a folder or thread the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * Create Email Message V2 Handler
      */
     async createEmailMessageV2(requestParameters: CreateEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateEmailMessageV2Response> {
@@ -560,6 +564,7 @@ export class EmailMessagesV2Api extends runtime.BaseAPI implements EmailMessages
     }
 
     /**
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Message V2 Handler
      */
     async deleteEmailMessageV2Raw(requestParameters: DeleteEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -570,6 +575,7 @@ export class EmailMessagesV2Api extends runtime.BaseAPI implements EmailMessages
     }
 
     /**
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Message V2 Handler
      */
     async deleteEmailMessageV2(requestParameters: DeleteEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -696,7 +702,7 @@ export class EmailMessagesV2Api extends runtime.BaseAPI implements EmailMessages
     }
 
     /**
-     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail.
+     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail. Under an approved folder, or below one, returns 409 ``sealed``.
      * Store one uploaded .msg/.eml as a mail
      */
     async ingestEmailMessageV2Raw(requestParameters: IngestEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateEmailMessageV2Response>> {
@@ -707,7 +713,7 @@ export class EmailMessagesV2Api extends runtime.BaseAPI implements EmailMessages
     }
 
     /**
-     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail.
+     * Parse one mail file and store it, through the same path as a posted one.  The file is read into memory — one mail is bounded by ``MAX_UPLOAD_BYTES`` — and a file the parser cannot read is refused here rather than stored as an attachment under some other mail. Under an approved folder, or below one, returns 409 ``sealed``.
      * Store one uploaded .msg/.eml as a mail
      */
     async ingestEmailMessageV2(requestParameters: IngestEmailMessageV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateEmailMessageV2Response> {

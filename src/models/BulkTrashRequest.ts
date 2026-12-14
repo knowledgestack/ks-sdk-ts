@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { PublishedCopiesChoice } from './PublishedCopiesChoice';
+import {
+    PublishedCopiesChoiceFromJSON,
+    PublishedCopiesChoiceFromJSONTyped,
+    PublishedCopiesChoiceToJSON,
+    PublishedCopiesChoiceToJSONTyped,
+} from './PublishedCopiesChoice';
+
 /**
  * Restore or permanently delete the selected trashed objects by PDO id.
  * @export
@@ -23,7 +31,13 @@ export interface BulkTrashRequest {
      * 
      */
     objectIds?: Array<string>;
+    /**
+     * 
+     */
+    publishedCopies?: PublishedCopiesChoice;
 }
+
+
 export const BulkTrashRequestPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
@@ -62,6 +76,7 @@ export function BulkTrashRequestFromJSONTyped(json: any, ignoreDiscriminator: bo
     return {
         
         'objectIds': json['object_ids'] == null ? undefined : json['object_ids'],
+        'publishedCopies': json['published_copies'] == null ? undefined : PublishedCopiesChoiceFromJSON(json['published_copies']),
     };
 }
 
@@ -77,6 +92,7 @@ export function BulkTrashRequestToJSONTyped(value?: BulkTrashRequest | null, ign
     return {
         
         'object_ids': value['objectIds'],
+        'published_copies': PublishedCopiesChoiceToJSON(value['publishedCopies']),
     };
 }
 

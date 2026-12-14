@@ -31,11 +31,13 @@ export const BulkFailureReason = {
     Sealed: 'sealed',
     CheckedOut: 'checked_out',
     NameConflict: 'name_conflict',
+    RunBoundary: 'run_boundary',
     InProgressWorkflow: 'in_progress_workflow',
     PermissionLimit: 'permission_limit',
     AlreadyIngested: 'already_ingested',
     UnsupportedDocumentType: 'unsupported_document_type',
     Superseded: 'superseded',
+    HasPublishedCopy: 'has_published_copy',
 } as const;
 export type BulkFailureReason = typeof BulkFailureReason[keyof typeof BulkFailureReason];
 

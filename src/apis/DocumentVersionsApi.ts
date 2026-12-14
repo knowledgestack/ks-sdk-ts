@@ -74,6 +74,11 @@ import {
     PaginatedResponseAnnotatedUnionSectionContentItemChunkContentItemDiscriminatorToJSON,
 } from '../models/PaginatedResponseAnnotatedUnionSectionContentItemChunkContentItemDiscriminator';
 import {
+    type PaginatedResponseCitedDocumentResponse,
+    PaginatedResponseCitedDocumentResponseFromJSON,
+    PaginatedResponseCitedDocumentResponseToJSON,
+} from '../models/PaginatedResponseCitedDocumentResponse';
+import {
     type PaginatedResponseDocumentVersionResponse,
     PaginatedResponseDocumentVersionResponseFromJSON,
     PaginatedResponseDocumentVersionResponseToJSON,
@@ -188,6 +193,21 @@ export interface GetDocumentVersionDiffRequest {
     fromVersionId?: string | null;
 }
 
+export interface ListCitedDocumentsRequest {
+    /**
+     * 
+     */
+    versionId: string;
+    /**
+     * Number of items per page
+     */
+    limit?: number;
+    /**
+     * Number of items to skip
+     */
+    offset?: number;
+}
+
 export interface ListDocumentVersionsRequest {
     /**
      * Document ID to list versions for
@@ -259,7 +279,7 @@ export interface DocumentVersionsApiInterface {
     attachCitedAssetRequestOpts(requestParameters: AttachCitedAssetRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Requires write access to the version.
+     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Each attach stores a new object and deletes the cited copy it replaces. Requires write access to the version; refused with 409 while the document is approved, since its citations are what was approved.
      * @summary Attach Cited Asset Handler
      * @param {string} versionId DocumentVersion ID
      * @param {Blob} file 
@@ -270,7 +290,7 @@ export interface DocumentVersionsApiInterface {
     attachCitedAssetRaw(requestParameters: AttachCitedAssetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Requires write access to the version.
+     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Each attach stores a new object and deletes the cited copy it replaces. Requires write access to the version; refused with 409 while the document is approved, since its citations are what was approved.
      * Attach Cited Asset Handler
      */
     attachCitedAsset(requestParameters: AttachCitedAssetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -483,6 +503,34 @@ export interface DocumentVersionsApiInterface {
     getDocumentVersionDiff(requestParameters: GetDocumentVersionDiffRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<VersionDiffResponse>;
 
     /**
+     * Creates request options for listCitedDocuments without sending the request
+     * @param {string} versionId 
+     * @param {number} [limit] Number of items per page
+     * @param {number} [offset] Number of items to skip
+     * @throws {RequiredError}
+     * @memberof DocumentVersionsApiInterface
+     */
+    listCitedDocumentsRequestOpts(requestParameters: ListCitedDocumentsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * List the documents this version cites, most cited first, then by name.  Answers \"what was this written from, and is it still current?\". Each cited document the caller may open appears once under its current name and path, with whether it has been replaced (``newer_version_available``) or a cited passage edited (``cited_text_edited``) since. Trashed and unreadable sources are left out of both ``items`` and ``total``; the version\'s citations still show them masked.
+     * @summary List Cited Documents Handler
+     * @param {string} versionId 
+     * @param {number} [limit] Number of items per page
+     * @param {number} [offset] Number of items to skip
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DocumentVersionsApiInterface
+     */
+    listCitedDocumentsRaw(requestParameters: ListCitedDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseCitedDocumentResponse>>;
+
+    /**
+     * List the documents this version cites, most cited first, then by name.  Answers \"what was this written from, and is it still current?\". Each cited document the caller may open appears once under its current name and path, with whether it has been replaced (``newer_version_available``) or a cited passage edited (``cited_text_edited``) since. Trashed and unreadable sources are left out of both ``items`` and ``total``; the version\'s citations still show them masked.
+     * List Cited Documents Handler
+     */
+    listCitedDocuments(requestParameters: ListCitedDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseCitedDocumentResponse>;
+
+    /**
      * Creates request options for listDocumentVersions without sending the request
      * @param {string} documentId Document ID to list versions for
      * @param {DocumentVersionOrder} [sortBy] Field to sort versions by (default: VERSION)
@@ -621,7 +669,7 @@ export class DocumentVersionsApi extends runtime.BaseAPI implements DocumentVers
     }
 
     /**
-     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Requires write access to the version.
+     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Each attach stores a new object and deletes the cited copy it replaces. Requires write access to the version; refused with 409 while the document is approved, since its citations are what was approved.
      * Attach Cited Asset Handler
      */
     async attachCitedAssetRaw(requestParameters: AttachCitedAssetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -632,7 +680,7 @@ export class DocumentVersionsApi extends runtime.BaseAPI implements DocumentVers
     }
 
     /**
-     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Requires write access to the version.
+     * Store the agent\'s cited copy of a version\'s source as its cited_source_s3 sibling.  The clean ``source_s3`` is untouched — chunking, the FE viewer, and downloads keep using it and render citations from ``citation_anchors``. The cited copy (KS Citation comments intact) is read only by the agent edit round-trip (``ks_download_to_sandbox``) so a follow-up chat re-extracts anchors instead of losing them. Each attach stores a new object and deletes the cited copy it replaces. Requires write access to the version; refused with 409 while the document is approved, since its citations are what was approved.
      * Attach Cited Asset Handler
      */
     async attachCitedAsset(requestParameters: AttachCitedAssetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -1112,6 +1160,69 @@ export class DocumentVersionsApi extends runtime.BaseAPI implements DocumentVers
      */
     async getDocumentVersionDiff(requestParameters: GetDocumentVersionDiffRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<VersionDiffResponse> {
         const response = await this.getDocumentVersionDiffRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listCitedDocuments without sending the request
+     */
+    async listCitedDocumentsRequestOpts(requestParameters: ListCitedDocumentsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['versionId'] == null) {
+            throw new runtime.RequiredError(
+                'versionId',
+                'Required parameter "versionId" was null or undefined when calling listCitedDocuments().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/document_versions/{version_id}/cited_documents`;
+        urlPath = urlPath.replace('{version_id}', encodeURIComponent(String(requestParameters['versionId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List the documents this version cites, most cited first, then by name.  Answers \"what was this written from, and is it still current?\". Each cited document the caller may open appears once under its current name and path, with whether it has been replaced (``newer_version_available``) or a cited passage edited (``cited_text_edited``) since. Trashed and unreadable sources are left out of both ``items`` and ``total``; the version\'s citations still show them masked.
+     * List Cited Documents Handler
+     */
+    async listCitedDocumentsRaw(requestParameters: ListCitedDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseCitedDocumentResponse>> {
+        const requestOptions = await this.listCitedDocumentsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PaginatedResponseCitedDocumentResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * List the documents this version cites, most cited first, then by name.  Answers \"what was this written from, and is it still current?\". Each cited document the caller may open appears once under its current name and path, with whether it has been replaced (``newer_version_available``) or a cited passage edited (``cited_text_edited``) since. Trashed and unreadable sources are left out of both ``items`` and ``total``; the version\'s citations still show them masked.
+     * List Cited Documents Handler
+     */
+    async listCitedDocuments(requestParameters: ListCitedDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseCitedDocumentResponse> {
+        const response = await this.listCitedDocumentsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

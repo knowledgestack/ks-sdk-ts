@@ -49,6 +49,11 @@ import {
     PathOrderToJSON,
 } from '../models/PathOrder';
 import {
+    type PublishedCopiesChoice,
+    PublishedCopiesChoiceFromJSON,
+    PublishedCopiesChoiceToJSON,
+} from '../models/PublishedCopiesChoice';
+import {
     type SortDirection,
     SortDirectionFromJSON,
     SortDirectionToJSON,
@@ -132,6 +137,10 @@ export interface PermanentlyDeleteTrashItemRequest {
      * Trashed PathPart ID
      */
     pathPartId: string;
+    /**
+     * What a permanent delete does with the live published copies of the run outputs it removes: 'keep' leaves them in the knowledge base as they are, without their link to the run; 'delete' moves them to the trash as the caller. Needed only when there are any: without it the request is refused with 409 'has_published_copy', whose 'published_copies' lists them.
+     */
+    publishedCopies?: PublishedCopiesChoice;
 }
 
 export interface RestoreTrashItemRequest {
@@ -157,7 +166,7 @@ export interface TrashApiInterface {
     bulkPermanentlyDeleteTrashRequestOpts(requestParameters: BulkPermanentlyDeleteTrashRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``; the rest are hard-deleted and their Qdrant points purged.
+     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``. One holding run outputs with live published copies outside it is purged when ``published_copies`` says what to do with them (``keep`` or ``delete``, as on the single purge); without it, it lands as ``has_published_copy`` with the copies listed in its ``published_copies``. When ``delete`` cannot move a copy to the trash it lands as ``forbidden``, ``sealed`` or ``checked_out``. The rest are hard-deleted and their Qdrant points purged.
      * @summary Bulk Permanently Delete Trash Handler
      * @param {BulkTrashRequest} bulkTrashRequest 
      * @param {*} [options] Override http request option.
@@ -167,7 +176,7 @@ export interface TrashApiInterface {
     bulkPermanentlyDeleteTrashRaw(requestParameters: BulkPermanentlyDeleteTrashRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkOperationResponse>>;
 
     /**
-     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``; the rest are hard-deleted and their Qdrant points purged.
+     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``. One holding run outputs with live published copies outside it is purged when ``published_copies`` says what to do with them (``keep`` or ``delete``, as on the single purge); without it, it lands as ``has_published_copy`` with the copies listed in its ``published_copies``. When ``delete`` cannot move a copy to the trash it lands as ``forbidden``, ``sealed`` or ``checked_out``. The rest are hard-deleted and their Qdrant points purged.
      * Bulk Permanently Delete Trash Handler
      */
     bulkPermanentlyDeleteTrash(requestParameters: BulkPermanentlyDeleteTrashRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkOperationResponse>;
@@ -267,15 +276,17 @@ export interface TrashApiInterface {
     /**
      * Creates request options for permanentlyDeleteTrashItem without sending the request
      * @param {string} pathPartId Trashed PathPart ID
+     * @param {PublishedCopiesChoice} [publishedCopies] What a permanent delete does with the live published copies of the run outputs it removes: \&#39;keep\&#39; leaves them in the knowledge base as they are, without their link to the run; \&#39;delete\&#39; moves them to the trash as the caller. Needed only when there are any: without it the request is refused with 409 \&#39;has_published_copy\&#39;, whose \&#39;published_copies\&#39; lists them.
      * @throws {RequiredError}
      * @memberof TrashApiInterface
      */
     permanentlyDeleteTrashItemRequestOpts(requestParameters: PermanentlyDeleteTrashItemRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Permanently delete a top-level trash item.
+     * Permanently delete a top-level trash item.  When run outputs inside it have live published copies outside it, the caller chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base without their link to the run, ``delete`` moves them to the trash too. Without a choice: 409 ``has_published_copy``, whose ``published_copies`` lists each copy the caller can open (where it is and its output) and counts the rest. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (403, 409 ``sealed``, or 409 ``conflict`` for another person\'s checkout) and nothing is deleted. A copy already in the trash never asks.
      * @summary Permanently Delete Trash Item Handler
      * @param {string} pathPartId Trashed PathPart ID
+     * @param {PublishedCopiesChoice} [publishedCopies] What a permanent delete does with the live published copies of the run outputs it removes: \&#39;keep\&#39; leaves them in the knowledge base as they are, without their link to the run; \&#39;delete\&#39; moves them to the trash as the caller. Needed only when there are any: without it the request is refused with 409 \&#39;has_published_copy\&#39;, whose \&#39;published_copies\&#39; lists them.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof TrashApiInterface
@@ -283,7 +294,7 @@ export interface TrashApiInterface {
     permanentlyDeleteTrashItemRaw(requestParameters: PermanentlyDeleteTrashItemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Permanently delete a top-level trash item.
+     * Permanently delete a top-level trash item.  When run outputs inside it have live published copies outside it, the caller chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base without their link to the run, ``delete`` moves them to the trash too. Without a choice: 409 ``has_published_copy``, whose ``published_copies`` lists each copy the caller can open (where it is and its output) and counts the rest. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (403, 409 ``sealed``, or 409 ``conflict`` for another person\'s checkout) and nothing is deleted. A copy already in the trash never asks.
      * Permanently Delete Trash Item Handler
      */
     permanentlyDeleteTrashItem(requestParameters: PermanentlyDeleteTrashItemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -357,7 +368,7 @@ export class TrashApi extends runtime.BaseAPI implements TrashApiInterface {
     }
 
     /**
-     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``; the rest are hard-deleted and their Qdrant points purged.
+     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``. One holding run outputs with live published copies outside it is purged when ``published_copies`` says what to do with them (``keep`` or ``delete``, as on the single purge); without it, it lands as ``has_published_copy`` with the copies listed in its ``published_copies``. When ``delete`` cannot move a copy to the trash it lands as ``forbidden``, ``sealed`` or ``checked_out``. The rest are hard-deleted and their Qdrant points purged.
      * Bulk Permanently Delete Trash Handler
      */
     async bulkPermanentlyDeleteTrashRaw(requestParameters: BulkPermanentlyDeleteTrashRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkOperationResponse>> {
@@ -368,7 +379,7 @@ export class TrashApi extends runtime.BaseAPI implements TrashApiInterface {
     }
 
     /**
-     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``; the rest are hard-deleted and their Qdrant points purged.
+     * Permanently delete the selected trashed objects (by PDO id), per item.  An object not visible in the caller\'s trash scope lands in ``failed`` as ``not_found``. One holding run outputs with live published copies outside it is purged when ``published_copies`` says what to do with them (``keep`` or ``delete``, as on the single purge); without it, it lands as ``has_published_copy`` with the copies listed in its ``published_copies``. When ``delete`` cannot move a copy to the trash it lands as ``forbidden``, ``sealed`` or ``checked_out``. The rest are hard-deleted and their Qdrant points purged.
      * Bulk Permanently Delete Trash Handler
      */
     async bulkPermanentlyDeleteTrash(requestParameters: BulkPermanentlyDeleteTrashRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkOperationResponse> {
@@ -592,6 +603,10 @@ export class TrashApi extends runtime.BaseAPI implements TrashApiInterface {
 
         const queryParameters: any = {};
 
+        if (requestParameters['publishedCopies'] != null) {
+            queryParameters['published_copies'] = requestParameters['publishedCopies'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -615,7 +630,7 @@ export class TrashApi extends runtime.BaseAPI implements TrashApiInterface {
     }
 
     /**
-     * Permanently delete a top-level trash item.
+     * Permanently delete a top-level trash item.  When run outputs inside it have live published copies outside it, the caller chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base without their link to the run, ``delete`` moves them to the trash too. Without a choice: 409 ``has_published_copy``, whose ``published_copies`` lists each copy the caller can open (where it is and its output) and counts the rest. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (403, 409 ``sealed``, or 409 ``conflict`` for another person\'s checkout) and nothing is deleted. A copy already in the trash never asks.
      * Permanently Delete Trash Item Handler
      */
     async permanentlyDeleteTrashItemRaw(requestParameters: PermanentlyDeleteTrashItemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -626,7 +641,7 @@ export class TrashApi extends runtime.BaseAPI implements TrashApiInterface {
     }
 
     /**
-     * Permanently delete a top-level trash item.
+     * Permanently delete a top-level trash item.  When run outputs inside it have live published copies outside it, the caller chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base without their link to the run, ``delete`` moves them to the trash too. Without a choice: 409 ``has_published_copy``, whose ``published_copies`` lists each copy the caller can open (where it is and its output) and counts the rest. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (403, 409 ``sealed``, or 409 ``conflict`` for another person\'s checkout) and nothing is deleted. A copy already in the trash never asks.
      * Permanently Delete Trash Item Handler
      */
     async permanentlyDeleteTrashItem(requestParameters: PermanentlyDeleteTrashItemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

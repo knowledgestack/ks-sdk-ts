@@ -199,7 +199,7 @@ export interface EmailMessagesApiInterface {
     createEmailMessageRequestOpts(requestParameters: CreateEmailMessageRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Store one mail under a conversation or folder the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * @summary Create Email Message Handler
      * @param {string} parentPathPartId 
      * @param {string} externalMessageId The id the source gives this message — Graph\\\&#39;s immutable id, Gmail\\\&#39;s message id. Not the RFC 5322 Message-ID header. Unique per tenant: a re-POST is refused with 409.
@@ -219,6 +219,7 @@ export interface EmailMessagesApiInterface {
     createEmailMessageRaw(requestParameters: CreateEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateEmailMessageResponse>>;
 
     /**
+     * Store one mail under a conversation or folder the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * Create Email Message Handler
      */
     createEmailMessage(requestParameters: CreateEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateEmailMessageResponse>;
@@ -232,7 +233,7 @@ export interface EmailMessagesApiInterface {
     deleteEmailMessageRequestOpts(requestParameters: DeleteEmailMessageRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * @summary Delete Email Message Handler
      * @param {string} messageId 
      * @param {*} [options] Override http request option.
@@ -242,6 +243,7 @@ export interface EmailMessagesApiInterface {
     deleteEmailMessageRaw(requestParameters: DeleteEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Message Handler
      */
     deleteEmailMessage(requestParameters: DeleteEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -472,6 +474,7 @@ export class EmailMessagesApi extends runtime.BaseAPI implements EmailMessagesAp
     }
 
     /**
+     * Store one mail under a conversation or folder the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * Create Email Message Handler
      */
     async createEmailMessageRaw(requestParameters: CreateEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateEmailMessageResponse>> {
@@ -482,6 +485,7 @@ export class EmailMessagesApi extends runtime.BaseAPI implements EmailMessagesAp
     }
 
     /**
+     * Store one mail under a conversation or folder the caller can write to.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; a mailbox sync still files its mail there.
      * Create Email Message Handler
      */
     async createEmailMessage(requestParameters: CreateEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateEmailMessageResponse> {
@@ -525,6 +529,7 @@ export class EmailMessagesApi extends runtime.BaseAPI implements EmailMessagesAp
     }
 
     /**
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Message Handler
      */
     async deleteEmailMessageRaw(requestParameters: DeleteEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -535,6 +540,7 @@ export class EmailMessagesApi extends runtime.BaseAPI implements EmailMessagesAp
     }
 
     /**
+     * Move a mail and its attachments to trash.  A person\'s mail under an approved folder, or below one, returns 409 ``sealed``; the mailbox sync\'s own removals do not come through here.
      * Delete Email Message Handler
      */
     async deleteEmailMessage(requestParameters: DeleteEmailMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

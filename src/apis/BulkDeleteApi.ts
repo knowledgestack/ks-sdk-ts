@@ -57,7 +57,7 @@ export interface BulkDeleteApiInterface {
     bulkDeleteRequestOpts(requestParameters: BulkDeleteOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. Over the selection cap returns ``400``.
+     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. A run output whose published copy is live, or the copy itself (it is approved), fails with ``sealed`` when selected on its own. A copy under a selected folder is trashed with it and unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore does not link it again. Only a purge asks about a live copy of an output it removes.  Over the selection cap returns ``400``.
      * @summary Bulk Delete Handler
      * @param {BulkDeleteRequest} bulkDeleteRequest 
      * @param {*} [options] Override http request option.
@@ -67,7 +67,7 @@ export interface BulkDeleteApiInterface {
     bulkDeleteRaw(requestParameters: BulkDeleteOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkOperationResponse>>;
 
     /**
-     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. Over the selection cap returns ``400``.
+     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. A run output whose published copy is live, or the copy itself (it is approved), fails with ``sealed`` when selected on its own. A copy under a selected folder is trashed with it and unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore does not link it again. Only a purge asks about a live copy of an output it removes.  Over the selection cap returns ``400``.
      * Bulk Delete Handler
      */
     bulkDelete(requestParameters: BulkDeleteOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkOperationResponse>;
@@ -117,7 +117,7 @@ export class BulkDeleteApi extends runtime.BaseAPI implements BulkDeleteApiInter
     }
 
     /**
-     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. Over the selection cap returns ``400``.
+     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. A run output whose published copy is live, or the copy itself (it is approved), fails with ``sealed`` when selected on its own. A copy under a selected folder is trashed with it and unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore does not link it again. Only a purge asks about a live copy of an output it removes.  Over the selection cap returns ``400``.
      * Bulk Delete Handler
      */
     async bulkDeleteRaw(requestParameters: BulkDeleteOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkOperationResponse>> {
@@ -128,7 +128,7 @@ export class BulkDeleteApi extends runtime.BaseAPI implements BulkDeleteApiInter
     }
 
     /**
-     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. Over the selection cap returns ``400``.
+     * Move the selected folders and documents to Trash, reporting per item.  Each id is soft-deleted in its own transaction: items the caller may not delete, that are approval-sealed, held by another user, contain an in-progress run, or sit inside another selected folder land in ``failed`` with a reason while the rest succeed. A run output whose published copy is live, or the copy itself (it is approved), fails with ``sealed`` when selected on its own. A copy under a selected folder is trashed with it and unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore does not link it again. Only a purge asks about a live copy of an output it removes.  Over the selection cap returns ``400``.
      * Bulk Delete Handler
      */
     async bulkDelete(requestParameters: BulkDeleteOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkOperationResponse> {

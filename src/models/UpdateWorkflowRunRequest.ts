@@ -40,6 +40,10 @@ export interface UpdateWorkflowRunRequest {
      * Set the note applied when this run auto-starts (see ``CreateWorkflowRunRequest.user_message``). ``null`` leaves the stored message unchanged; send an empty string to clear it.
      */
     userMessage?: string | null;
+    /**
+     * Turn auto-publish on or off for this draft (see ``CreateWorkflowRunRequest.auto_publish``). ``null`` leaves it unchanged. Turning it on needs the workflow's ``default_publish_path_part_id`` (422); restating the run's current value is never refused.
+     */
+    autoPublish?: boolean | null;
 }
 export const UpdateWorkflowRunRequestPropertyValidationAttributesMap: {
     [property: string]: {
@@ -96,6 +100,7 @@ export function UpdateWorkflowRunRequestFromJSONTyped(json: any, ignoreDiscrimin
         'name': json['name'] === undefined ? undefined : json['name'] === null ? null : json['name'],
         'autoStart': json['auto_start'] === undefined ? undefined : json['auto_start'] === null ? null : json['auto_start'],
         'userMessage': json['user_message'] === undefined ? undefined : json['user_message'] === null ? null : json['user_message'],
+        'autoPublish': json['auto_publish'] === undefined ? undefined : json['auto_publish'] === null ? null : json['auto_publish'],
     };
 }
 
@@ -114,6 +119,7 @@ export function UpdateWorkflowRunRequestToJSONTyped(value?: UpdateWorkflowRunReq
         'name': value['name'],
         'auto_start': value['autoStart'],
         'user_message': value['userMessage'],
+        'auto_publish': value['autoPublish'],
     };
 }
 

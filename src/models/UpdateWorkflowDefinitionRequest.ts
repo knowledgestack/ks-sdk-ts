@@ -75,6 +75,14 @@ export interface UpdateWorkflowDefinitionRequest {
      * Common files attached to every run (DOCUMENT / FOLDER / DATA_SOURCE / API_CONNECTION path_part ids). Like ``instruction_path_part_id``, this is the exception to PUT semantics: null (or omit) retains the stored list; pass [] to clear; pass a list to replace it wholesale. The caller must be able to read each one.
      */
     commonFilePathPartIds?: Array<string> | null;
+    /**
+     * FOLDER path_part that run outputs are published into. Omit to keep the stored folder; pass null to clear it. A new folder is checked as on create.
+     */
+    defaultPublishPathPartId?: string | null;
+    /**
+     * Whether runs publish their outputs on their own. Omit (or pass null) to keep the stored setting, or, on an update that sets a folder while none is stored and auto-publish is off (never set, cleared or purged), to take the default: on when runs need no approval. Refused with 422 when the workflow would auto-publish without a folder.
+     */
+    autoPublish?: boolean | null;
 }
 
 
@@ -156,6 +164,8 @@ export function UpdateWorkflowDefinitionRequestFromJSONTyped(json: any, ignoreDi
         'approvalRequired': json['approval_required'],
         'selectedSkillIds': json['selected_skill_ids'] === undefined ? undefined : json['selected_skill_ids'] === null ? null : json['selected_skill_ids'],
         'commonFilePathPartIds': json['common_file_path_part_ids'] === undefined ? undefined : json['common_file_path_part_ids'] === null ? null : json['common_file_path_part_ids'],
+        'defaultPublishPathPartId': json['default_publish_path_part_id'] === undefined ? undefined : json['default_publish_path_part_id'] === null ? null : json['default_publish_path_part_id'],
+        'autoPublish': json['auto_publish'] === undefined ? undefined : json['auto_publish'] === null ? null : json['auto_publish'],
     };
 }
 
@@ -182,6 +192,8 @@ export function UpdateWorkflowDefinitionRequestToJSONTyped(value?: UpdateWorkflo
         'approval_required': value['approvalRequired'],
         'selected_skill_ids': value['selectedSkillIds'],
         'common_file_path_part_ids': value['commonFilePathPartIds'],
+        'default_publish_path_part_id': value['defaultPublishPathPartId'],
+        'auto_publish': value['autoPublish'],
     };
 }
 

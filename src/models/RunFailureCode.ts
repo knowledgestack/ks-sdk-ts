@@ -27,6 +27,7 @@ export const RunFailureCode = {
     UsageLimit: 'USAGE_LIMIT',
     InputUnreadable: 'INPUT_UNREADABLE',
     Stopped: 'STOPPED',
+    Sealed: 'SEALED',
     Internal: 'INTERNAL',
 } as const;
 export type RunFailureCode = typeof RunFailureCode[keyof typeof RunFailureCode];

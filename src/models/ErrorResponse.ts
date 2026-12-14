@@ -20,6 +20,13 @@ import {
     SeatsErrorToJSON,
     SeatsErrorToJSONTyped,
 } from './SeatsError';
+import type { PublishedCopies } from './PublishedCopies';
+import {
+    PublishedCopiesFromJSON,
+    PublishedCopiesFromJSONTyped,
+    PublishedCopiesToJSON,
+    PublishedCopiesToJSONTyped,
+} from './PublishedCopies';
 import type { ScheduledChange } from './ScheduledChange';
 import {
     ScheduledChangeFromJSON,
@@ -27,6 +34,13 @@ import {
     ScheduledChangeToJSON,
     ScheduledChangeToJSONTyped,
 } from './ScheduledChange';
+import type { SealedBy } from './SealedBy';
+import {
+    SealedByFromJSON,
+    SealedByFromJSONTyped,
+    SealedByToJSON,
+    SealedByToJSONTyped,
+} from './SealedBy';
 import type { EntitlementError } from './EntitlementError';
 import {
     EntitlementErrorFromJSON,
@@ -65,6 +79,14 @@ export interface ErrorResponse {
      * Set on 'subscription_change_scheduled': the change it waits for.
      */
     scheduledChange?: ScheduledChange | null;
+    /**
+     * Set on 'sealed': the approved item to unapprove first, or the published run output to unpublish. Absent when the sealing folder is one the caller cannot open.
+     */
+    sealedBy?: SealedBy | null;
+    /**
+     * Set on 'has_published_copy': the live published copies the permanent delete would cut loose. Send the request again with published_copies=keep or delete.
+     */
+    publishedCopies?: PublishedCopies | null;
 }
 
 
@@ -81,6 +103,7 @@ export const ErrorResponseCodeEnum = {
     NoWorkspace: 'no_workspace',
     NotFound: 'not_found',
     Conflict: 'conflict',
+    Sealed: 'sealed',
     TenantDeactivated: 'tenant_deactivated',
     OnlyWorkspace: 'only_workspace',
     ConsentRefused: 'consent_refused',
@@ -88,8 +111,18 @@ export const ErrorResponseCodeEnum = {
     WrongAccount: 'wrong_account',
     MailboxInUse: 'mailbox_in_use',
     RunBusy: 'run_busy',
+    RunBoundaryMoveRefused: 'run_boundary_move_refused',
+    ConnectorInRunRefused: 'connector_in_run_refused',
     WorkflowAttemptStopped: 'workflow_attempt_stopped',
     ManagedPath: 'managed_path',
+    AlreadyPublished: 'already_published',
+    ApprovalRequired: 'approval_required',
+    RunNotCompleted: 'run_not_completed',
+    XlsxRecalcPending: 'xlsx_recalc_pending',
+    SourceChanged: 'source_changed',
+    SourceUnavailable: 'source_unavailable',
+    HasPublishedCopy: 'has_published_copy',
+    InputIsDraft: 'input_is_draft',
     NoSubscription: 'no_subscription',
     LiveSubscription: 'live_subscription',
     PlanUnchanged: 'plan_unchanged',
@@ -108,6 +141,7 @@ export const ErrorResponseCodeEnum = {
     PayloadTooLarge: 'payload_too_large',
     UnsupportedMediaType: 'unsupported_media_type',
     UnprocessableEntity: 'unprocessable_entity',
+    InvalidPublishDestination: 'invalid_publish_destination',
     RepoHeadMoved: 'repo_head_moved',
     RepoNotFastForward: 'repo_not_fast_forward',
     RepoRunMismatch: 'repo_run_mismatch',
@@ -171,6 +205,8 @@ export function ErrorResponseFromJSONTyped(json: any, ignoreDiscriminator: boole
         'entitlement': json['entitlement'] === undefined ? undefined : json['entitlement'] === null ? null : EntitlementErrorFromJSON(json['entitlement']),
         'seats': json['seats'] === undefined ? undefined : json['seats'] === null ? null : SeatsErrorFromJSON(json['seats']),
         'scheduledChange': json['scheduled_change'] === undefined ? undefined : json['scheduled_change'] === null ? null : ScheduledChangeFromJSON(json['scheduled_change']),
+        'sealedBy': json['sealed_by'] === undefined ? undefined : json['sealed_by'] === null ? null : SealedByFromJSON(json['sealed_by']),
+        'publishedCopies': json['published_copies'] === undefined ? undefined : json['published_copies'] === null ? null : PublishedCopiesFromJSON(json['published_copies']),
     };
 }
 
@@ -191,6 +227,8 @@ export function ErrorResponseToJSONTyped(value?: ErrorResponse | null, ignoreDis
         'entitlement': EntitlementErrorToJSON(value['entitlement']),
         'seats': SeatsErrorToJSON(value['seats']),
         'scheduled_change': ScheduledChangeToJSON(value['scheduledChange']),
+        'sealed_by': SealedByToJSON(value['sealedBy']),
+        'published_copies': PublishedCopiesToJSON(value['publishedCopies']),
     };
 }
 

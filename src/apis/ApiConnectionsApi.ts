@@ -150,7 +150,7 @@ export interface ApiConnectionsApiInterface {
     createApiConnectionRequestOpts(requestParameters: CreateApiConnectionOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Create a connection under a writable folder (Admin/Owner; egress on).
+     * Create a connection under a writable folder (Admin/Owner; egress on).  Under an approved folder, or below one, returns 409 ``sealed``.
      * @summary Create Api Connection Handler
      * @param {CreateApiConnectionRequest} createApiConnectionRequest 
      * @param {*} [options] Override http request option.
@@ -160,7 +160,7 @@ export interface ApiConnectionsApiInterface {
     createApiConnectionRaw(requestParameters: CreateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiConnectionResponse>>;
 
     /**
-     * Create a connection under a writable folder (Admin/Owner; egress on).
+     * Create a connection under a writable folder (Admin/Owner; egress on).  Under an approved folder, or below one, returns 409 ``sealed``.
      * Create Api Connection Handler
      */
     createApiConnection(requestParameters: CreateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiConnectionResponse>;
@@ -174,7 +174,7 @@ export interface ApiConnectionsApiInterface {
     deleteApiConnectionRequestOpts(requestParameters: DeleteApiConnectionRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Move a connection to trash; requires ``can_delete``.
+     * Move a connection to trash; requires ``can_delete``.  One an approved folder holds, or one below it, returns 409 ``sealed``, as a folder there does.
      * @summary Delete Api Connection Handler
      * @param {string} connectionId 
      * @param {*} [options] Override http request option.
@@ -184,7 +184,7 @@ export interface ApiConnectionsApiInterface {
     deleteApiConnectionRaw(requestParameters: DeleteApiConnectionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Move a connection to trash; requires ``can_delete``.
+     * Move a connection to trash; requires ``can_delete``.  One an approved folder holds, or one below it, returns 409 ``sealed``, as a folder there does.
      * Delete Api Connection Handler
      */
     deleteApiConnection(requestParameters: DeleteApiConnectionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -249,7 +249,7 @@ export interface ApiConnectionsApiInterface {
     updateApiConnectionRequestOpts(requestParameters: UpdateApiConnectionOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Update a connection; changing its egress envelope needs Admin/Owner.
+     * Update a connection; changing its egress envelope needs Admin/Owner.  A move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connection an approved folder holds.
      * @summary Update Api Connection Handler
      * @param {string} connectionId 
      * @param {UpdateApiConnectionRequest} updateApiConnectionRequest 
@@ -260,7 +260,7 @@ export interface ApiConnectionsApiInterface {
     updateApiConnectionRaw(requestParameters: UpdateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiConnectionResponse>>;
 
     /**
-     * Update a connection; changing its egress envelope needs Admin/Owner.
+     * Update a connection; changing its egress envelope needs Admin/Owner.  A move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connection an approved folder holds.
      * Update Api Connection Handler
      */
     updateApiConnection(requestParameters: UpdateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiConnectionResponse>;
@@ -375,7 +375,7 @@ export class ApiConnectionsApi extends runtime.BaseAPI implements ApiConnections
     }
 
     /**
-     * Create a connection under a writable folder (Admin/Owner; egress on).
+     * Create a connection under a writable folder (Admin/Owner; egress on).  Under an approved folder, or below one, returns 409 ``sealed``.
      * Create Api Connection Handler
      */
     async createApiConnectionRaw(requestParameters: CreateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiConnectionResponse>> {
@@ -386,7 +386,7 @@ export class ApiConnectionsApi extends runtime.BaseAPI implements ApiConnections
     }
 
     /**
-     * Create a connection under a writable folder (Admin/Owner; egress on).
+     * Create a connection under a writable folder (Admin/Owner; egress on).  Under an approved folder, or below one, returns 409 ``sealed``.
      * Create Api Connection Handler
      */
     async createApiConnection(requestParameters: CreateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiConnectionResponse> {
@@ -430,7 +430,7 @@ export class ApiConnectionsApi extends runtime.BaseAPI implements ApiConnections
     }
 
     /**
-     * Move a connection to trash; requires ``can_delete``.
+     * Move a connection to trash; requires ``can_delete``.  One an approved folder holds, or one below it, returns 409 ``sealed``, as a folder there does.
      * Delete Api Connection Handler
      */
     async deleteApiConnectionRaw(requestParameters: DeleteApiConnectionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -441,7 +441,7 @@ export class ApiConnectionsApi extends runtime.BaseAPI implements ApiConnections
     }
 
     /**
-     * Move a connection to trash; requires ``can_delete``.
+     * Move a connection to trash; requires ``can_delete``.  One an approved folder holds, or one below it, returns 409 ``sealed``, as a folder there does.
      * Delete Api Connection Handler
      */
     async deleteApiConnection(requestParameters: DeleteApiConnectionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -614,7 +614,7 @@ export class ApiConnectionsApi extends runtime.BaseAPI implements ApiConnections
     }
 
     /**
-     * Update a connection; changing its egress envelope needs Admin/Owner.
+     * Update a connection; changing its egress envelope needs Admin/Owner.  A move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connection an approved folder holds.
      * Update Api Connection Handler
      */
     async updateApiConnectionRaw(requestParameters: UpdateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiConnectionResponse>> {
@@ -625,7 +625,7 @@ export class ApiConnectionsApi extends runtime.BaseAPI implements ApiConnections
     }
 
     /**
-     * Update a connection; changing its egress envelope needs Admin/Owner.
+     * Update a connection; changing its egress envelope needs Admin/Owner.  A move into an approved folder, or below one, returns 409 ``sealed``, and so does renaming or moving out a connection an approved folder holds.
      * Update Api Connection Handler
      */
     async updateApiConnection(requestParameters: UpdateApiConnectionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiConnectionResponse> {

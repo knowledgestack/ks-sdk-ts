@@ -34,7 +34,8 @@ import {
  * ``kind`` is namespaced ``domain.action`` (e.g. ``workflow.approval``,
  * ``document.created``). ``payload`` is the domain-specific structured
  * JSON associated with the event, stored verbatim and never rewritten —
- * the human-readable resolution lives alongside it in ``references``.
+ * the human-readable resolution lives alongside it in ``references``. A
+ * before/after diff is served with ``UNSERVED_DIFF_KEYS`` redacted.
  * @export
  * @interface EventResponse
  */

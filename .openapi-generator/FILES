@@ -76,7 +76,10 @@ docs/ChunkSearchRequest.md
 docs/ChunkType.md
 docs/ChunksApi.md
 docs/Citation.md
+docs/CitationSourceState.md
 docs/CitedChunk.md
+docs/CitedDocumentResponse.md
+docs/CitingDocumentResponse.md
 docs/ClearVersionContentsResponse.md
 docs/CloneWorkflowRunRequest.md
 docs/ColumnConfig.md
@@ -143,6 +146,7 @@ docs/DirectorySyncResponse.md
 docs/DisplayNameFormat.md
 docs/DissolveSectionResponse.md
 docs/DocEditPart.md
+docs/DocumentApproval.md
 docs/DocumentBlockChange.md
 docs/DocumentCheckoutApi.md
 docs/DocumentCheckoutResponse.md
@@ -289,8 +293,12 @@ docs/NonFilesystemReferenceType.md
 docs/OnboardingState.md
 docs/OnboardingStateUpdate.md
 docs/OnboardingStep.md
+docs/OutputPublication.md
+docs/OutputStatus.md
 docs/PaginatedResponseAnnotatedUnionFolderResponseDocumentResponseWorkflowDefinitionResponseWorkflowRunResponseDat.md
 docs/PaginatedResponseAnnotatedUnionSectionContentItemChunkContentItemDiscriminator.md
+docs/PaginatedResponseCitedDocumentResponse.md
+docs/PaginatedResponseCitingDocumentResponse.md
 docs/PaginatedResponseDocumentResponse.md
 docs/PaginatedResponseDocumentVersionResponse.md
 docs/PaginatedResponseEmailMessageResponse.md
@@ -353,6 +361,12 @@ docs/PlanResponse.md
 docs/Polygon.md
 docs/PolygonReference.md
 docs/ProposeMemoryChunkRequest.md
+docs/PublicationLink.md
+docs/PublishFailureCode.md
+docs/PublishOutputRequest.md
+docs/PublishedCopies.md
+docs/PublishedCopiesChoice.md
+docs/PublishedCopy.md
 docs/RateLimit.md
 docs/RateLimitUsage.md
 docs/ReasoningPart.md
@@ -387,6 +401,7 @@ docs/SaveTurnResponsesRequest.md
 docs/ScheduleCadence.md
 docs/ScheduledChange.md
 docs/ScoredChunkResponse.md
+docs/SealedBy.md
 docs/SearchItemsResponse.md
 docs/SearchSkillsRequest.md
 docs/SearchSkillsResponse.md
@@ -663,7 +678,10 @@ src/models/ChunkResponse.ts
 src/models/ChunkSearchRequest.ts
 src/models/ChunkType.ts
 src/models/Citation.ts
+src/models/CitationSourceState.ts
 src/models/CitedChunk.ts
+src/models/CitedDocumentResponse.ts
+src/models/CitingDocumentResponse.ts
 src/models/ClearVersionContentsResponse.ts
 src/models/CloneWorkflowRunRequest.ts
 src/models/ColumnConfig.ts
@@ -727,6 +745,7 @@ src/models/DirectorySyncResponse.ts
 src/models/DisplayNameFormat.ts
 src/models/DissolveSectionResponse.ts
 src/models/DocEditPart.ts
+src/models/DocumentApproval.ts
 src/models/DocumentBlockChange.ts
 src/models/DocumentCheckoutResponse.ts
 src/models/DocumentDiff.ts
@@ -860,8 +879,12 @@ src/models/NonFilesystemReferenceType.ts
 src/models/OnboardingState.ts
 src/models/OnboardingStateUpdate.ts
 src/models/OnboardingStep.ts
+src/models/OutputPublication.ts
+src/models/OutputStatus.ts
 src/models/PaginatedResponseAnnotatedUnionFolderResponseDocumentResponseWorkflowDefinitionResponseWorkflowRunResponseDat.ts
 src/models/PaginatedResponseAnnotatedUnionSectionContentItemChunkContentItemDiscriminator.ts
+src/models/PaginatedResponseCitedDocumentResponse.ts
+src/models/PaginatedResponseCitingDocumentResponse.ts
 src/models/PaginatedResponseDocumentResponse.ts
 src/models/PaginatedResponseDocumentVersionResponse.ts
 src/models/PaginatedResponseEmailMessageResponse.ts
@@ -921,6 +944,12 @@ src/models/PlanResponse.ts
 src/models/Polygon.ts
 src/models/PolygonReference.ts
 src/models/ProposeMemoryChunkRequest.ts
+src/models/PublicationLink.ts
+src/models/PublishFailureCode.ts
+src/models/PublishOutputRequest.ts
+src/models/PublishedCopies.ts
+src/models/PublishedCopiesChoice.ts
+src/models/PublishedCopy.ts
 src/models/RateLimit.ts
 src/models/RateLimitUsage.ts
 src/models/ReasoningPart.ts
@@ -955,6 +984,7 @@ src/models/SaveTurnResponsesRequest.ts
 src/models/ScheduleCadence.ts
 src/models/ScheduledChange.ts
 src/models/ScoredChunkResponse.ts
+src/models/SealedBy.ts
 src/models/SearchItemsResponse.ts
 src/models/SearchSkillsRequest.ts
 src/models/SearchSkillsResponse.ts

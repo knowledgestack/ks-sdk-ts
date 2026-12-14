@@ -271,6 +271,10 @@ export interface SearchItemsRequest {
      */
     parentPathPartId?: string | null;
     /**
+     * The workflow run searching. A run's inputs and outputs are found only by a search that names the run or is scoped inside it; their published copies are found by every search.
+     */
+    runPathPartId?: string | null;
+    /**
      * Number of items per page
      */
     limit?: number;
@@ -339,7 +343,7 @@ export interface FoldersApiInterface {
     createFolderRequestOpts(requestParameters: CreateFolderOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list.
+     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list. Nothing new goes into an approved folder or below it (409 ``sealed``).
      * @summary Create Folder Handler
      * @param {CreateFolderRequest} createFolderRequest 
      * @param {*} [options] Override http request option.
@@ -349,7 +353,7 @@ export interface FoldersApiInterface {
     createFolderRaw(requestParameters: CreateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FolderResponse>>;
 
     /**
-     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list.
+     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list. Nothing new goes into an approved folder or below it (409 ``sealed``).
      * Create Folder Handler
      */
     createFolder(requestParameters: CreateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FolderResponse>;
@@ -363,7 +367,7 @@ export interface FoldersApiInterface {
     deleteFolderRequestOpts(requestParameters: DeleteFolderRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Move a folder and all its contents to trash.
+     * Move a folder and all its contents to trash.  A run output inside with a live published copy outside does not stop it: the copy stays, and a restore brings the output back. Only purging the folder from the trash asks what to do with such copies. A published copy inside is unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.  409 ``sealed`` while an approved folder above it seals the folder; the folder\'s own approval does not stop trashing it.
      * @summary Delete Folder Handler
      * @param {string} folderId 
      * @param {*} [options] Override http request option.
@@ -373,7 +377,7 @@ export interface FoldersApiInterface {
     deleteFolderRaw(requestParameters: DeleteFolderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Move a folder and all its contents to trash.
+     * Move a folder and all its contents to trash.  A run output inside with a live published copy outside does not stop it: the copy stays, and a restore brings the output back. Only purging the folder from the trash asks what to do with such copies. A published copy inside is unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.  409 ``sealed`` while an approved folder above it seals the folder; the folder\'s own approval does not stop trashing it.
      * Delete Folder Handler
      */
     deleteFolder(requestParameters: DeleteFolderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -534,6 +538,7 @@ export interface FoldersApiInterface {
      * @param {SearchSortOrder} [sortOrder] Sort order for results (default: RELEVANCE)
      * @param {boolean} [withTags] Include tags in the response (default: false)
      * @param {string} [parentPathPartId] Scope search to descendants of this folder\&#39;s path part
+     * @param {string} [runPathPartId] The workflow run searching. A run\&#39;s inputs and outputs are found only by a search that names the run or is scoped inside it; their published copies are found by every search.
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @param {Array<DocumentType>} [documentType] Only documents of these types; repeat the parameter to select several (default: every type, every item kind)
@@ -557,6 +562,7 @@ export interface FoldersApiInterface {
      * @param {SearchSortOrder} [sortOrder] Sort order for results (default: RELEVANCE)
      * @param {boolean} [withTags] Include tags in the response (default: false)
      * @param {string} [parentPathPartId] Scope search to descendants of this folder\&#39;s path part
+     * @param {string} [runPathPartId] The workflow run searching. A run\&#39;s inputs and outputs are found only by a search that names the run or is scoped inside it; their published copies are found by every search.
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @param {Array<DocumentType>} [documentType] Only documents of these types; repeat the parameter to select several (default: every type, every item kind)
@@ -589,7 +595,7 @@ export interface FoldersApiInterface {
     updateFolderRequestOpts(requestParameters: UpdateFolderOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A rename or move returns 409 ``sealed`` while an approved folder above it seals the folder, and a move to a different parent also while the folder is approved itself or the destination is in an approved folder; ``sealed_by`` names the approved folder. Toggling Qdrant exclusion is not sealed.
      * @summary Update Folder Handler
      * @param {string} folderId 
      * @param {UpdateFolderRequest} updateFolderRequest 
@@ -600,7 +606,7 @@ export interface FoldersApiInterface {
     updateFolderRaw(requestParameters: UpdateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FolderResponse>>;
 
     /**
-     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A rename or move returns 409 ``sealed`` while an approved folder above it seals the folder, and a move to a different parent also while the folder is approved itself or the destination is in an approved folder; ``sealed_by`` names the approved folder. Toggling Qdrant exclusion is not sealed.
      * Update Folder Handler
      */
     updateFolder(requestParameters: UpdateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FolderResponse>;
@@ -650,7 +656,7 @@ export class FoldersApi extends runtime.BaseAPI implements FoldersApiInterface {
     }
 
     /**
-     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list.
+     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list. Nothing new goes into an approved folder or below it (409 ``sealed``).
      * Create Folder Handler
      */
     async createFolderRaw(requestParameters: CreateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FolderResponse>> {
@@ -661,7 +667,7 @@ export class FoldersApi extends runtime.BaseAPI implements FoldersApiInterface {
     }
 
     /**
-     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list.
+     * Create a new folder.  The folder is created as a child of the specified parent folder. It is automatically added to the end of the parent\'s children list. Nothing new goes into an approved folder or below it (409 ``sealed``).
      * Create Folder Handler
      */
     async createFolder(requestParameters: CreateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FolderResponse> {
@@ -705,7 +711,7 @@ export class FoldersApi extends runtime.BaseAPI implements FoldersApiInterface {
     }
 
     /**
-     * Move a folder and all its contents to trash.
+     * Move a folder and all its contents to trash.  A run output inside with a live published copy outside does not stop it: the copy stays, and a restore brings the output back. Only purging the folder from the trash asks what to do with such copies. A published copy inside is unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.  409 ``sealed`` while an approved folder above it seals the folder; the folder\'s own approval does not stop trashing it.
      * Delete Folder Handler
      */
     async deleteFolderRaw(requestParameters: DeleteFolderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -716,7 +722,7 @@ export class FoldersApi extends runtime.BaseAPI implements FoldersApiInterface {
     }
 
     /**
-     * Move a folder and all its contents to trash.
+     * Move a folder and all its contents to trash.  A run output inside with a live published copy outside does not stop it: the copy stays, and a restore brings the output back. Only purging the folder from the trash asks what to do with such copies. A published copy inside is unlinked from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.  409 ``sealed`` while an approved folder above it seals the folder; the folder\'s own approval does not stop trashing it.
      * Delete Folder Handler
      */
     async deleteFolder(requestParameters: DeleteFolderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -1085,6 +1091,10 @@ export class FoldersApi extends runtime.BaseAPI implements FoldersApiInterface {
             queryParameters['parent_path_part_id'] = requestParameters['parentPathPartId'];
         }
 
+        if (requestParameters['runPathPartId'] != null) {
+            queryParameters['run_path_part_id'] = requestParameters['runPathPartId'];
+        }
+
         if (requestParameters['limit'] != null) {
             queryParameters['limit'] = requestParameters['limit'];
         }
@@ -1212,7 +1222,7 @@ export class FoldersApi extends runtime.BaseAPI implements FoldersApiInterface {
     }
 
     /**
-     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A rename or move returns 409 ``sealed`` while an approved folder above it seals the folder, and a move to a different parent also while the folder is approved itself or the destination is in an approved folder; ``sealed_by`` names the approved folder. Toggling Qdrant exclusion is not sealed.
      * Update Folder Handler
      */
     async updateFolderRaw(requestParameters: UpdateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FolderResponse>> {
@@ -1223,7 +1233,7 @@ export class FoldersApi extends runtime.BaseAPI implements FoldersApiInterface {
     }
 
     /**
-     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a folder (rename, move, and/or toggle Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To toggle Qdrant exclusion for this folder and its descendants: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A rename or move returns 409 ``sealed`` while an approved folder above it seals the folder, and a move to a different parent also while the folder is approved itself or the destination is in an approved folder; ``sealed_by`` names the approved folder. Toggling Qdrant exclusion is not sealed.
      * Update Folder Handler
      */
     async updateFolder(requestParameters: UpdateFolderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FolderResponse> {

@@ -114,6 +114,10 @@ export interface CreateWorkflowRunRequest {
      * JSON array of SKILL PDO UUIDs to force-load into this run ON TOP of the definition\'s prefill — the run\'s skills are the definition\'s list plus these additions. Each must be a SKILL the caller can read (else 400/403). Optional; omit to run with just the definition\'s skills.
      */
     selectedSkillIds?: string | null;
+    /**
+     * Whether the run publishes its outputs into the workflow\'s ``default_publish_path_part_id`` on its own. Omit to use the workflow\'s ``auto_publish``, off while it has no folder (never set, or purged); an explicit true needs that folder (422).
+     */
+    autoPublish?: boolean | null;
 }
 
 export interface DeleteWorkflowDefinitionRequest {
@@ -266,7 +270,7 @@ export interface WorkflowDefinitionsApiInterface {
     createWorkflowDefinitionRequestOpts(requestParameters: CreateWorkflowDefinitionOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Create a workflow under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * @summary Create Workflow Definition Handler
      * @param {CreateWorkflowDefinitionRequest} createWorkflowDefinitionRequest 
      * @param {*} [options] Override http request option.
@@ -276,6 +280,7 @@ export interface WorkflowDefinitionsApiInterface {
     createWorkflowDefinitionRaw(requestParameters: CreateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDefinitionResponse>>;
 
     /**
+     * Create a workflow under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * Create Workflow Definition Handler
      */
     createWorkflowDefinition(requestParameters: CreateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDefinitionResponse>;
@@ -290,13 +295,14 @@ export interface WorkflowDefinitionsApiInterface {
      * @param {string} [userMessage] Optional note carried to the auto-start dispatch (the equivalent of the Start endpoint\\\&#39;s &#x60;&#x60;user_message&#x60;&#x60; for a self-starting run). Applied only when &#x60;&#x60;auto_start&#x60;&#x60; fires.
      * @param {string} [name] Optional display name for the run. Omit to default to the run\\\&#39;s UUID; rename later via PATCH. Must be unique among sibling runs under this definition\\\&#39;s &#x60;&#x60;runs/&#x60;&#x60; folder — a collision returns 409.
      * @param {string} [selectedSkillIds] JSON array of SKILL PDO UUIDs to force-load into this run ON TOP of the definition\\\&#39;s prefill — the run\\\&#39;s skills are the definition\\\&#39;s list plus these additions. Each must be a SKILL the caller can read (else 400/403). Optional; omit to run with just the definition\\\&#39;s skills.
+     * @param {boolean} [autoPublish] Whether the run publishes its outputs into the workflow\\\&#39;s &#x60;&#x60;default_publish_path_part_id&#x60;&#x60; on its own. Omit to use the workflow\\\&#39;s &#x60;&#x60;auto_publish&#x60;&#x60;, off while it has no folder (never set, or purged); an explicit true needs that folder (422).
      * @throws {RequiredError}
      * @memberof WorkflowDefinitionsApiInterface
      */
     createWorkflowRunRequestOpts(requestParameters: CreateWorkflowRunRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.
+     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.  A workflow that is approved, or in or below an approved folder, takes no new run: 409 ``sealed``, naming the approved item, after the replay of an idempotent create.
      * @summary Create Workflow Run Handler
      * @param {string} definitionId 
      * @param {Array<Blob>} [files] DEPRECATED — do not send files here. Carrying file bytes on run creation makes the call block on synchronous S3 upload (the ~30s \\\&#39;Create run\\\&#39; wait). Instead create an empty draft (omit this field), then upload each file to the run\\\&#39;s &#x60;&#x60;inputs/&#x60;&#x60; folder via &#x60;&#x60;POST /v1/documents/ingest&#x60;&#x60; with &#x60;&#x60;path_part_id&#x60;&#x60; set to the run\\\&#39;s &#x60;&#x60;inputs_path_part_id&#x60;&#x60;; that path ingests asynchronously and auto-syncs the run\\\&#39;s state. This field will be removed once the FE has migrated.
@@ -306,6 +312,7 @@ export interface WorkflowDefinitionsApiInterface {
      * @param {string} [userMessage] Optional note carried to the auto-start dispatch (the equivalent of the Start endpoint\\\&#39;s &#x60;&#x60;user_message&#x60;&#x60; for a self-starting run). Applied only when &#x60;&#x60;auto_start&#x60;&#x60; fires.
      * @param {string} [name] Optional display name for the run. Omit to default to the run\\\&#39;s UUID; rename later via PATCH. Must be unique among sibling runs under this definition\\\&#39;s &#x60;&#x60;runs/&#x60;&#x60; folder — a collision returns 409.
      * @param {string} [selectedSkillIds] JSON array of SKILL PDO UUIDs to force-load into this run ON TOP of the definition\\\&#39;s prefill — the run\\\&#39;s skills are the definition\\\&#39;s list plus these additions. Each must be a SKILL the caller can read (else 400/403). Optional; omit to run with just the definition\\\&#39;s skills.
+     * @param {boolean} [autoPublish] Whether the run publishes its outputs into the workflow\\\&#39;s &#x60;&#x60;default_publish_path_part_id&#x60;&#x60; on its own. Omit to use the workflow\\\&#39;s &#x60;&#x60;auto_publish&#x60;&#x60;, off while it has no folder (never set, or purged); an explicit true needs that folder (422).
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WorkflowDefinitionsApiInterface
@@ -313,7 +320,7 @@ export interface WorkflowDefinitionsApiInterface {
     createWorkflowRunRaw(requestParameters: CreateWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>>;
 
     /**
-     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.
+     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.  A workflow that is approved, or in or below an approved folder, takes no new run: 409 ``sealed``, naming the approved item, after the replay of an idempotent create.
      * Create Workflow Run Handler
      */
     createWorkflowRun(requestParameters: CreateWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
@@ -327,7 +334,7 @@ export interface WorkflowDefinitionsApiInterface {
     deleteWorkflowDefinitionRequestOpts(requestParameters: DeleteWorkflowDefinitionRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Move a workflow definition and its runs to trash.  409 while one of its runs is ``IN_PROGRESS``. Run outputs with live published copies do not stop it: the copies stay, and a restore brings the workflow back. Only purging it from the trash asks what to do with them.
      * @summary Delete Workflow Definition Handler
      * @param {string} definitionId 
      * @param {*} [options] Override http request option.
@@ -337,6 +344,7 @@ export interface WorkflowDefinitionsApiInterface {
     deleteWorkflowDefinitionRaw(requestParameters: DeleteWorkflowDefinitionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
+     * Move a workflow definition and its runs to trash.  409 while one of its runs is ``IN_PROGRESS``. Run outputs with live published copies do not stop it: the copies stay, and a restore brings the workflow back. Only purging it from the trash asks what to do with them.
      * Delete Workflow Definition Handler
      */
     deleteWorkflowDefinition(requestParameters: DeleteWorkflowDefinitionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -374,7 +382,7 @@ export interface WorkflowDefinitionsApiInterface {
     instantiateWorkflowTemplateRequestOpts(requestParameters: InstantiateWorkflowTemplateOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * 
+     * Copy a workflow, or create one from a template, under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * @summary Instantiate Workflow Template Handler
      * @param {string} templateId 
      * @param {InstantiateWorkflowTemplateRequest} instantiateWorkflowTemplateRequest 
@@ -385,6 +393,7 @@ export interface WorkflowDefinitionsApiInterface {
     instantiateWorkflowTemplateRaw(requestParameters: InstantiateWorkflowTemplateOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDefinitionResponse>>;
 
     /**
+     * Copy a workflow, or create one from a template, under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * Instantiate Workflow Template Handler
      */
     instantiateWorkflowTemplate(requestParameters: InstantiateWorkflowTemplateOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDefinitionResponse>;
@@ -487,7 +496,7 @@ export interface WorkflowDefinitionsApiInterface {
     updateWorkflowDefinitionRequestOpts(requestParameters: UpdateWorkflowDefinitionOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
+     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS, and with 409 ``sealed`` into an approved folder or below one. Renaming or moving a workflow that is approved, or sits in an approved folder, also returns 409 ``sealed``. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
      * @summary Update Workflow Definition Handler
      * @param {string} definitionId 
      * @param {UpdateWorkflowDefinitionRequest} updateWorkflowDefinitionRequest 
@@ -498,7 +507,7 @@ export interface WorkflowDefinitionsApiInterface {
     updateWorkflowDefinitionRaw(requestParameters: UpdateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDefinitionResponse>>;
 
     /**
-     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
+     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS, and with 409 ``sealed`` into an approved folder or below one. Renaming or moving a workflow that is approved, or sits in an approved folder, also returns 409 ``sealed``. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
      * Update Workflow Definition Handler
      */
     updateWorkflowDefinition(requestParameters: UpdateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDefinitionResponse>;
@@ -548,6 +557,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
+     * Create a workflow under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * Create Workflow Definition Handler
      */
     async createWorkflowDefinitionRaw(requestParameters: CreateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDefinitionResponse>> {
@@ -558,6 +568,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
+     * Create a workflow under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * Create Workflow Definition Handler
      */
     async createWorkflowDefinition(requestParameters: CreateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDefinitionResponse> {
@@ -634,6 +645,10 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
             formParams.append('selected_skill_ids', requestParameters['selectedSkillIds'] as any);
         }
 
+        if (requestParameters['autoPublish'] != null) {
+            formParams.append('auto_publish', requestParameters['autoPublish'] as any);
+        }
+
 
         let urlPath = `/v1/workflow-definitions/{definition_id}/runs`;
         urlPath = urlPath.replace('{definition_id}', encodeURIComponent(String(requestParameters['definitionId'])));
@@ -648,7 +663,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
-     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.
+     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.  A workflow that is approved, or in or below an approved folder, takes no new run: 409 ``sealed``, naming the approved item, after the replay of an idempotent create.
      * Create Workflow Run Handler
      */
     async createWorkflowRunRaw(requestParameters: CreateWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>> {
@@ -659,7 +674,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
-     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.
+     * Create a NOT_STARTED run draft, optionally seeded with KB references.  All three fields are optional: an empty request creates an empty draft instantly (the two-step flow — the FE then uploads files into the run\'s ``inputs/`` folder and/or PATCHes ``input_scope`` before Start). Each ``input_scope`` entry is resolved per its part_type: a DOCUMENT is pinned to its active ``DOCUMENT_VERSION``; a FOLDER is pinned by reference only and read live by the runner.  ``files`` is DEPRECATED — see the field description. When supplied, uploads are still ingested under ``runs/<id>/inputs/`` so callers mid-migration keep working, but the call blocks on synchronous S3 upload.  A workflow that is approved, or in or below an approved folder, takes no new run: 409 ``sealed``, naming the approved item, after the replay of an idempotent create.
      * Create Workflow Run Handler
      */
     async createWorkflowRun(requestParameters: CreateWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse> {
@@ -703,6 +718,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
+     * Move a workflow definition and its runs to trash.  409 while one of its runs is ``IN_PROGRESS``. Run outputs with live published copies do not stop it: the copies stay, and a restore brings the workflow back. Only purging it from the trash asks what to do with them.
      * Delete Workflow Definition Handler
      */
     async deleteWorkflowDefinitionRaw(requestParameters: DeleteWorkflowDefinitionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -713,6 +729,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
+     * Move a workflow definition and its runs to trash.  409 while one of its runs is ``IN_PROGRESS``. Run outputs with live published copies do not stop it: the copies stay, and a restore brings the workflow back. Only purging it from the trash asks what to do with them.
      * Delete Workflow Definition Handler
      */
     async deleteWorkflowDefinition(requestParameters: DeleteWorkflowDefinitionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -818,6 +835,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
+     * Copy a workflow, or create one from a template, under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * Instantiate Workflow Template Handler
      */
     async instantiateWorkflowTemplateRaw(requestParameters: InstantiateWorkflowTemplateOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDefinitionResponse>> {
@@ -828,6 +846,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
+     * Copy a workflow, or create one from a template, under a writable folder.  Under an approved folder, or below one, returns 409 ``sealed``.
      * Instantiate Workflow Template Handler
      */
     async instantiateWorkflowTemplate(requestParameters: InstantiateWorkflowTemplateOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDefinitionResponse> {
@@ -1067,7 +1086,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
-     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
+     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS, and with 409 ``sealed`` into an approved folder or below one. Renaming or moving a workflow that is approved, or sits in an approved folder, also returns 409 ``sealed``. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
      * Update Workflow Definition Handler
      */
     async updateWorkflowDefinitionRaw(requestParameters: UpdateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDefinitionResponse>> {
@@ -1078,7 +1097,7 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
     }
 
     /**
-     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
+     * Update a workflow definition (PUT semantics).  To move: provide ``parent_path_part_id``. Rejected with 409 while a run is IN_PROGRESS, and with 409 ``sealed`` into an approved folder or below one. Renaming or moving a workflow that is approved, or sits in an approved folder, also returns 409 ``sealed``. The FOR UPDATE load serializes the move against run start, which takes the same definition-row lock.
      * Update Workflow Definition Handler
      */
     async updateWorkflowDefinition(requestParameters: UpdateWorkflowDefinitionOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDefinitionResponse> {

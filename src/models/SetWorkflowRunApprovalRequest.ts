@@ -16,9 +16,12 @@ import { mapValues } from '../runtime';
 /**
  * Body for ``POST /v1/workflow-runs/{run_id}/approval``.
  * 
- * Approves an entire completed run in one call — every output document
- * under ``outputs/`` plus the run folder itself. ``reason`` is an
- * optional reviewer note persisted on each approval audit row.
+ * ``approved`` approves an entire completed run in one call — every output
+ * document under ``outputs/`` plus the run folder itself. ``pending`` takes
+ * an approved run's approval back, with its approved outputs', and moves
+ * each live published copy to the trash and unlinks it. ``reason`` is an
+ * optional reviewer note persisted on each approval audit row or unapproval
+ * event.
  * @export
  * @interface SetWorkflowRunApprovalRequest
  */
@@ -39,6 +42,7 @@ export interface SetWorkflowRunApprovalRequest {
  */
 export const SetWorkflowRunApprovalRequestStateEnum = {
     Approved: 'approved',
+    Pending: 'pending',
 } as const;
 export type SetWorkflowRunApprovalRequestStateEnum = typeof SetWorkflowRunApprovalRequestStateEnum[keyof typeof SetWorkflowRunApprovalRequestStateEnum];
 
@@ -71,8 +75,6 @@ export const SetWorkflowRunApprovalRequestPropertyValidationAttributesMap: {
  */
 export function instanceOfSetWorkflowRunApprovalRequest(value: object): value is SetWorkflowRunApprovalRequest {
     if (!('state' in value) || value['state'] === undefined) return false;
-    if (value['state'] !== 'approved') return false;
-    
     return true;
 }
 

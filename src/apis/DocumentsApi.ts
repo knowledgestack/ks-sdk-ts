@@ -94,6 +94,11 @@ import {
     IngestionModeToJSON,
 } from '../models/IngestionMode';
 import {
+    type PaginatedResponseCitingDocumentResponse,
+    PaginatedResponseCitingDocumentResponseFromJSON,
+    PaginatedResponseCitingDocumentResponseToJSON,
+} from '../models/PaginatedResponseCitingDocumentResponse';
+import {
     type PaginatedResponseDocumentResponse,
     PaginatedResponseDocumentResponseFromJSON,
     PaginatedResponseDocumentResponseToJSON,
@@ -306,6 +311,21 @@ export interface IngestZipRequest {
     tagIds?: Array<string>;
 }
 
+export interface ListCitingDocumentsRequest {
+    /**
+     * 
+     */
+    documentId: string;
+    /**
+     * Number of items per page
+     */
+    limit?: number;
+    /**
+     * Number of items to skip
+     */
+    offset?: number;
+}
+
 export interface ListDocumentsRequest {
     /**
      * Parent PathPart ID (defaults to root)
@@ -438,7 +458,7 @@ export interface DocumentsApiInterface {
     completeDocumentUploadRequestOpts(requestParameters: CompleteDocumentUploadRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Assemble the uploaded parts, create the document, and start ingestion.
+     * Assemble the uploaded parts, create the document, and start ingestion.  A stored-only file returns ``workflow_id=null`` and no ``Location`` header. A folder approved since the upload opened returns 409 ``sealed`` before the parts are assembled, so the upload can still be completed after an unapproval, or aborted.
      * @summary Complete Document Upload Handler
      * @param {CompleteUploadRequest} completeUploadRequest 
      * @param {*} [options] Override http request option.
@@ -448,7 +468,7 @@ export interface DocumentsApiInterface {
     completeDocumentUploadRaw(requestParameters: CompleteDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>>;
 
     /**
-     * Assemble the uploaded parts, create the document, and start ingestion.
+     * Assemble the uploaded parts, create the document, and start ingestion.  A stored-only file returns ``workflow_id=null`` and no ``Location`` header. A folder approved since the upload opened returns 409 ``sealed`` before the parts are assembled, so the upload can still be completed after an unapproval, or aborted.
      * Complete Document Upload Handler
      */
     completeDocumentUpload(requestParameters: CompleteDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse>;
@@ -462,7 +482,7 @@ export interface DocumentsApiInterface {
     createDocumentRequestOpts(requestParameters: CreateDocumentOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created.
+     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created. Into an approved folder, or below one, returns 409 ``sealed``; in a workflow run waiting for approval, the document waits for approval too.
      * @summary Create Document Handler
      * @param {CreateDocumentRequest} createDocumentRequest 
      * @param {*} [options] Override http request option.
@@ -472,7 +492,7 @@ export interface DocumentsApiInterface {
     createDocumentRaw(requestParameters: CreateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DocumentResponse>>;
 
     /**
-     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created.
+     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created. Into an approved folder, or below one, returns 409 ``sealed``; in a workflow run waiting for approval, the document waits for approval too.
      * Create Document Handler
      */
     createDocument(requestParameters: CreateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DocumentResponse>;
@@ -486,7 +506,7 @@ export interface DocumentsApiInterface {
     createDocumentUploadRequestOpts(requestParameters: CreateDocumentUploadRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed.
+     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed. Into an approved folder, or below one, returns 409 ``sealed`` here, before any part is sent, and again at ``complete`` if it was approved meanwhile. A retry whose ``idempotency_key`` matches a document that landed before the approval is let through, and ``complete`` replays that document.
      * @summary Create Document Upload Handler
      * @param {CreateUploadRequest} createUploadRequest 
      * @param {*} [options] Override http request option.
@@ -496,7 +516,7 @@ export interface DocumentsApiInterface {
     createDocumentUploadRaw(requestParameters: CreateDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateUploadResponse>>;
 
     /**
-     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed.
+     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed. Into an approved folder, or below one, returns 409 ``sealed`` here, before any part is sent, and again at ``complete`` if it was approved meanwhile. A retry whose ``idempotency_key`` matches a document that landed before the approval is let through, and ``complete`` replays that document.
      * Create Document Upload Handler
      */
     createDocumentUpload(requestParameters: CreateDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateUploadResponse>;
@@ -510,7 +530,7 @@ export interface DocumentsApiInterface {
     deleteDocumentRequestOpts(requestParameters: DeleteDocumentRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").
+     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  A published copy is approved, and a run output whose published copy is live is sealed by it, so both answer 409 ``sealed`` here: unpublish the output, or unapprove it or the copy, first. Trashing a folder above a copy unlinks it from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.
      * @summary Delete Document Handler
      * @param {string} documentId 
      * @param {*} [options] Override http request option.
@@ -520,7 +540,7 @@ export interface DocumentsApiInterface {
     deleteDocumentRaw(requestParameters: DeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").
+     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  A published copy is approved, and a run output whose published copy is live is sealed by it, so both answer 409 ``sealed`` here: unpublish the output, or unapprove it or the copy, first. Trashing a folder above a copy unlinks it from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.
      * Delete Document Handler
      */
     deleteDocument(requestParameters: DeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -620,7 +640,7 @@ export interface DocumentsApiInterface {
     ingestDocumentRequestOpts(requestParameters: IngestDocumentRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``. Into an approved folder, or below one, returns 409 ``sealed`` before anything is stored; ``sealed_by`` names it.
      * @summary Ingest Document Handler
      * @param {Blob} file 
      * @param {string} pathPartId Parent path part ID (must be a FOLDER type)
@@ -641,7 +661,7 @@ export interface DocumentsApiInterface {
     ingestDocumentRaw(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>>;
 
     /**
-     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``. Into an approved folder, or below one, returns 409 ``sealed`` before anything is stored; ``sealed_by`` names it.
      * Ingest Document Handler
      */
     ingestDocument(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse>;
@@ -699,7 +719,7 @@ export interface DocumentsApiInterface {
     ingestZipRequestOpts(requestParameters: IngestZipRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there.
+     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there. Into an approved folder, or below one, returns 409 ``sealed`` before any folder is created.
      * @summary Ingest Zip Handler
      * @param {Blob} file 
      * @param {string} pathPartId Parent path part ID (must be a FOLDER type)
@@ -713,10 +733,38 @@ export interface DocumentsApiInterface {
     ingestZipRaw(requestParameters: IngestZipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestZipResponse>>;
 
     /**
-     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there.
+     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there. Into an approved folder, or below one, returns 409 ``sealed`` before any folder is created.
      * Ingest Zip Handler
      */
     ingestZip(requestParameters: IngestZipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestZipResponse>;
+
+    /**
+     * Creates request options for listCitingDocuments without sending the request
+     * @param {string} documentId 
+     * @param {number} [limit] Number of items per page
+     * @param {number} [offset] Number of items to skip
+     * @throws {RequiredError}
+     * @memberof DocumentsApiInterface
+     */
+    listCitingDocumentsRequestOpts(requestParameters: ListCitingDocumentsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * List the documents whose citations name this one, newest citation first.  Answers \"what was written from this document?\". Every version of a citing document counts; ``current_version_cites`` says whether its active version still does, since a re-upload outside the agent records no citations. Like search, it lists only documents in ``/shared`` and the caller\'s own folder that they may read, for every role. Documents outside that, trashed documents, the document itself and documents inside a workflow run are left out of both ``items`` and ``total``. Only agent-written documents record citations.
+     * @summary List Citing Documents Handler
+     * @param {string} documentId 
+     * @param {number} [limit] Number of items per page
+     * @param {number} [offset] Number of items to skip
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DocumentsApiInterface
+     */
+    listCitingDocumentsRaw(requestParameters: ListCitingDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseCitingDocumentResponse>>;
+
+    /**
+     * List the documents whose citations name this one, newest citation first.  Answers \"what was written from this document?\". Every version of a citing document counts; ``current_version_cites`` says whether its active version still does, since a re-upload outside the agent records no citations. Like search, it lists only documents in ``/shared`` and the caller\'s own folder that they may read, for every role. Documents outside that, trashed documents, the document itself and documents inside a workflow run are left out of both ``items`` and ``total``. Only agent-written documents record citations.
+     * List Citing Documents Handler
+     */
+    listCitingDocuments(requestParameters: ListCitingDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseCitingDocumentResponse>;
 
     /**
      * Creates request options for listDocuments without sending the request
@@ -802,7 +850,7 @@ export interface DocumentsApiInterface {
     updateDocumentRequestOpts(requestParameters: UpdateDocumentOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A move into an approved folder, or below one, returns 409 ``sealed``; ``sealed_by`` names the approved folder.
      * @summary Update Document Handler
      * @param {string} documentId 
      * @param {UpdateDocumentRequest} updateDocumentRequest 
@@ -813,7 +861,7 @@ export interface DocumentsApiInterface {
     updateDocumentRaw(requestParameters: UpdateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DocumentResponse>>;
 
     /**
-     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A move into an approved folder, or below one, returns 409 ``sealed``; ``sealed_by`` names the approved folder.
      * Update Document Handler
      */
     updateDocument(requestParameters: UpdateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DocumentResponse>;
@@ -948,7 +996,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Assemble the uploaded parts, create the document, and start ingestion.
+     * Assemble the uploaded parts, create the document, and start ingestion.  A stored-only file returns ``workflow_id=null`` and no ``Location`` header. A folder approved since the upload opened returns 409 ``sealed`` before the parts are assembled, so the upload can still be completed after an unapproval, or aborted.
      * Complete Document Upload Handler
      */
     async completeDocumentUploadRaw(requestParameters: CompleteDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>> {
@@ -959,7 +1007,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Assemble the uploaded parts, create the document, and start ingestion.
+     * Assemble the uploaded parts, create the document, and start ingestion.  A stored-only file returns ``workflow_id=null`` and no ``Location`` header. A folder approved since the upload opened returns 409 ``sealed`` before the parts are assembled, so the upload can still be completed after an unapproval, or aborted.
      * Complete Document Upload Handler
      */
     async completeDocumentUpload(requestParameters: CompleteDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse> {
@@ -1005,7 +1053,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created.
+     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created. Into an approved folder, or below one, returns 409 ``sealed``; in a workflow run waiting for approval, the document waits for approval too.
      * Create Document Handler
      */
     async createDocumentRaw(requestParameters: CreateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DocumentResponse>> {
@@ -1016,7 +1064,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created.
+     * Create a new document with initial v0 version.  The document is created as a child of the specified parent folder. An initial version (v0) is automatically created. Into an approved folder, or below one, returns 409 ``sealed``; in a workflow run waiting for approval, the document waits for approval too.
      * Create Document Handler
      */
     async createDocument(requestParameters: CreateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DocumentResponse> {
@@ -1062,7 +1110,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed.
+     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed. Into an approved folder, or below one, returns 409 ``sealed`` here, before any part is sent, and again at ``complete`` if it was approved meanwhile. A retry whose ``idempotency_key`` matches a document that landed before the approval is let through, and ``complete`` replays that document.
      * Create Document Upload Handler
      */
     async createDocumentUploadRaw(requestParameters: CreateDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateUploadResponse>> {
@@ -1073,7 +1121,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed.
+     * Begin a resumable multipart upload for a large file (audio/video/…).  Returns an opaque ``upload_token``. Stream the file as parts to ``PUT /v1/documents/uploads/parts/{part_number}`` (every part except the last at least 5 MiB), then ``POST /v1/documents/uploads/complete``. A dropped part is re-sent alone — ``GET /v1/documents/uploads/parts`` reports what landed. Into an approved folder, or below one, returns 409 ``sealed`` here, before any part is sent, and again at ``complete`` if it was approved meanwhile. A retry whose ``idempotency_key`` matches a document that landed before the approval is let through, and ``complete`` replays that document.
      * Create Document Upload Handler
      */
     async createDocumentUpload(requestParameters: CreateDocumentUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateUploadResponse> {
@@ -1117,7 +1165,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").
+     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  A published copy is approved, and a run output whose published copy is live is sealed by it, so both answer 409 ``sealed`` here: unpublish the output, or unapprove it or the copy, first. Trashing a folder above a copy unlinks it from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.
      * Delete Document Handler
      */
     async deleteDocumentRaw(requestParameters: DeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1128,7 +1176,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").
+     * Move a document and all its contents to trash.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  A published copy is approved, and a run output whose published copy is live is sealed by it, so both answer 409 ``sealed`` here: unpublish the output, or unapprove it or the copy, first. Trashing a folder above a copy unlinks it from its run output, as unpublishing does: Publish is available on the output again, and a restore brings the copy back as an ordinary approved document, not linked again.
      * Delete Document Handler
      */
     async deleteDocument(requestParameters: DeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -1416,7 +1464,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``. Into an approved folder, or below one, returns 409 ``sealed`` before anything is stored; ``sealed_by`` names it.
      * Ingest Document Handler
      */
     async ingestDocumentRaw(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>> {
@@ -1427,7 +1475,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``.
+     * Store a file as a new document and version.  A stored-only file returns 201 with ``workflow_id=null`` when it is ready for download. For asynchronous uploads, poll the ingestion status URL in ``Location``. Into an approved folder, or below one, returns 409 ``sealed`` before anything is stored; ``sealed_by`` names it.
      * Ingest Document Handler
      */
     async ingestDocument(requestParameters: IngestDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse> {
@@ -1625,7 +1673,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there.
+     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there. Into an approved folder, or below one, returns 409 ``sealed`` before any folder is created.
      * Ingest Zip Handler
      */
     async ingestZipRaw(requestParameters: IngestZipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestZipResponse>> {
@@ -1636,11 +1684,74 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there.
+     * Upload a ZIP archive; ingest each member asynchronously via a fan-out.  The whole archive nests under a single FOLDER named after the ZIP file (``report.zip`` -> ``report/``), with the ZIP\'s directory structure mirrored beneath it as FOLDER PathParts — all created synchronously. Returns 202 with the fan-out ``workflow_id`` (poll ``GET /v1/system-jobs/zip-ingestions/{workflow_id}`` for per-member outcomes). ``skipped`` carries OS artifacts (skipped) and the members rejected up front (nested archive, empty, over the size cap) as errors; with nothing left to ingest no workflow starts and ``workflow_id`` is null.  Whole-archive failures (not a ZIP, zip-bomb, >500 files) return 400 before any DB writes; a re-upload whose ZIP-named folder already exists returns 409. Failures of accepted members (for example an unsupported file type) surface in the polled workflow results, not in this response. Each member reuses the single-file ingest path, so run-enrollment and completion events fire per member there. Into an approved folder, or below one, returns 409 ``sealed`` before any folder is created.
      * Ingest Zip Handler
      */
     async ingestZip(requestParameters: IngestZipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestZipResponse> {
         const response = await this.ingestZipRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listCitingDocuments without sending the request
+     */
+    async listCitingDocumentsRequestOpts(requestParameters: ListCitingDocumentsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['documentId'] == null) {
+            throw new runtime.RequiredError(
+                'documentId',
+                'Required parameter "documentId" was null or undefined when calling listCitingDocuments().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/documents/{document_id}/citing_documents`;
+        urlPath = urlPath.replace('{document_id}', encodeURIComponent(String(requestParameters['documentId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List the documents whose citations name this one, newest citation first.  Answers \"what was written from this document?\". Every version of a citing document counts; ``current_version_cites`` says whether its active version still does, since a re-upload outside the agent records no citations. Like search, it lists only documents in ``/shared`` and the caller\'s own folder that they may read, for every role. Documents outside that, trashed documents, the document itself and documents inside a workflow run are left out of both ``items`` and ``total``. Only agent-written documents record citations.
+     * List Citing Documents Handler
+     */
+    async listCitingDocumentsRaw(requestParameters: ListCitingDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponseCitingDocumentResponse>> {
+        const requestOptions = await this.listCitingDocumentsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PaginatedResponseCitingDocumentResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * List the documents whose citations name this one, newest citation first.  Answers \"what was written from this document?\". Every version of a citing document counts; ``current_version_cites`` says whether its active version still does, since a re-upload outside the agent records no citations. Like search, it lists only documents in ``/shared`` and the caller\'s own folder that they may read, for every role. Documents outside that, trashed documents, the document itself and documents inside a workflow run are left out of both ``items`` and ``total``. Only agent-written documents record citations.
+     * List Citing Documents Handler
+     */
+    async listCitingDocuments(requestParameters: ListCitingDocumentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponseCitingDocumentResponse> {
+        const response = await this.listCitingDocumentsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1844,7 +1955,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A move into an approved folder, or below one, returns 409 ``sealed``; ``sealed_by`` names the approved folder.
      * Update Document Handler
      */
     async updateDocumentRaw(requestParameters: UpdateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DocumentResponse>> {
@@ -1855,7 +1966,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.
+     * Update a document (rename, move, change active version, Qdrant exclusion).  To rename: provide `name` field. To move: provide `parent_path_part_id` field. To change active version: provide `active_version_id` field. To toggle Qdrant exclusion: provide `exclude_from_qdrant` field. Any combination can be sent in a single request.  A move into an approved folder, or below one, returns 409 ``sealed``; ``sealed_by`` names the approved folder.
      * Update Document Handler
      */
     async updateDocument(requestParameters: UpdateDocumentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DocumentResponse> {

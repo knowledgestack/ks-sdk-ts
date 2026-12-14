@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { PublishedCopies } from './PublishedCopies';
+import {
+    PublishedCopiesFromJSON,
+    PublishedCopiesFromJSONTyped,
+    PublishedCopiesToJSON,
+    PublishedCopiesToJSONTyped,
+} from './PublishedCopies';
 import type { BulkFailureReason } from './BulkFailureReason';
 import {
     BulkFailureReasonFromJSON,
@@ -35,6 +42,10 @@ export interface BulkItemFailure {
      * 
      */
     reason: BulkFailureReason;
+    /**
+     * Present only on 'has_published_copy': the live published copies purging the item would cut loose. Send it again with published_copies.
+     */
+    publishedCopies?: PublishedCopies | null;
 }
 
 
@@ -79,6 +90,7 @@ export function BulkItemFailureFromJSONTyped(json: any, ignoreDiscriminator: boo
         
         'id': json['id'],
         'reason': BulkFailureReasonFromJSON(json['reason']),
+        'publishedCopies': json['published_copies'] === undefined ? undefined : json['published_copies'] === null ? null : PublishedCopiesFromJSON(json['published_copies']),
     };
 }
 
@@ -95,6 +107,7 @@ export function BulkItemFailureToJSONTyped(value?: BulkItemFailure | null, ignor
         
         'id': value['id'],
         'reason': BulkFailureReasonToJSON(value['reason']),
+        'published_copies': PublishedCopiesToJSON(value['publishedCopies']),
     };
 }
 

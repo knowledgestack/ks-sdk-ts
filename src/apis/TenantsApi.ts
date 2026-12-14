@@ -39,6 +39,11 @@ import {
     PaginatedResponseTenantUserResponseToJSON,
 } from '../models/PaginatedResponseTenantUserResponse';
 import {
+    type PublishedCopiesChoice,
+    PublishedCopiesChoiceFromJSON,
+    PublishedCopiesChoiceToJSON,
+} from '../models/PublishedCopiesChoice';
+import {
     type SortDirection,
     SortDirectionFromJSON,
     SortDirectionToJSON,
@@ -133,6 +138,10 @@ export interface DeleteTenantUserRequest {
      * 
      */
     userId: string;
+    /**
+     * What a permanent delete does with the live published copies of the run outputs it removes: 'keep' leaves them in the knowledge base as they are, without their link to the run; 'delete' moves them to the trash as the caller. Needed only when there are any: without it the request is refused with 409 'has_published_copy', whose 'published_copies' lists them.
+     */
+    publishedCopies?: PublishedCopiesChoice;
 }
 
 export interface GetTenantRequest {
@@ -356,16 +365,18 @@ export interface TenantsApiInterface {
      * Creates request options for deleteTenantUser without sending the request
      * @param {string} tenantId 
      * @param {string} userId 
+     * @param {PublishedCopiesChoice} [publishedCopies] What a permanent delete does with the live published copies of the run outputs it removes: \&#39;keep\&#39; leaves them in the knowledge base as they are, without their link to the run; \&#39;delete\&#39; moves them to the trash as the caller. Needed only when there are any: without it the request is refused with 409 \&#39;has_published_copy\&#39;, whose \&#39;published_copies\&#39; lists them.
      * @throws {RequiredError}
      * @memberof TenantsApiInterface
      */
     deleteTenantUserRequestOpts(requestParameters: DeleteTenantUserRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync.
+     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync. Removal purges the user\'s personal space. When runs there have outputs with live published copies outside it, the admin chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base, ``delete`` moves them to the trash. Without a choice: 409 ``has_published_copy``, listing every copy (where it is and its output); nothing changes. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (409 ``sealed`` for an approved folder above it) and nothing changes.
      * @summary Delete Tenant User Handler
      * @param {string} tenantId 
      * @param {string} userId 
+     * @param {PublishedCopiesChoice} [publishedCopies] What a permanent delete does with the live published copies of the run outputs it removes: \&#39;keep\&#39; leaves them in the knowledge base as they are, without their link to the run; \&#39;delete\&#39; moves them to the trash as the caller. Needed only when there are any: without it the request is refused with 409 \&#39;has_published_copy\&#39;, whose \&#39;published_copies\&#39; lists them.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof TenantsApiInterface
@@ -373,7 +384,7 @@ export interface TenantsApiInterface {
     deleteTenantUserRaw(requestParameters: DeleteTenantUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync.
+     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync. Removal purges the user\'s personal space. When runs there have outputs with live published copies outside it, the admin chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base, ``delete`` moves them to the trash. Without a choice: 409 ``has_published_copy``, listing every copy (where it is and its output); nothing changes. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (409 ``sealed`` for an approved folder above it) and nothing changes.
      * Delete Tenant User Handler
      */
     deleteTenantUser(requestParameters: DeleteTenantUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -862,6 +873,10 @@ export class TenantsApi extends runtime.BaseAPI implements TenantsApiInterface {
 
         const queryParameters: any = {};
 
+        if (requestParameters['publishedCopies'] != null) {
+            queryParameters['published_copies'] = requestParameters['publishedCopies'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -886,7 +901,7 @@ export class TenantsApi extends runtime.BaseAPI implements TenantsApiInterface {
     }
 
     /**
-     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync.
+     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync. Removal purges the user\'s personal space. When runs there have outputs with live published copies outside it, the admin chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base, ``delete`` moves them to the trash. Without a choice: 409 ``has_published_copy``, listing every copy (where it is and its output); nothing changes. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (409 ``sealed`` for an approved folder above it) and nothing changes.
      * Delete Tenant User Handler
      */
     async deleteTenantUserRaw(requestParameters: DeleteTenantUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -897,7 +912,7 @@ export class TenantsApi extends runtime.BaseAPI implements TenantsApiInterface {
     }
 
     /**
-     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync.
+     * Remove a user from a tenant (hard delete).  Only non-directory-synced users can be removed. Directory-synced users must be managed via directory sync. Removal purges the user\'s personal space. When runs there have outputs with live published copies outside it, the admin chooses with ``published_copies``: ``keep`` leaves the copies in the knowledge base, ``delete`` moves them to the trash. Without a choice: 409 ``has_published_copy``, listing every copy (where it is and its output); nothing changes. When ``delete`` cannot move a copy to the trash, the request fails with that copy\'s error (409 ``sealed`` for an approved folder above it) and nothing changes.
      * Delete Tenant User Handler
      */
     async deleteTenantUser(requestParameters: DeleteTenantUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

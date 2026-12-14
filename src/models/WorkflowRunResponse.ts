@@ -41,6 +41,13 @@ import {
     WorkflowRunSnapshotToJSON,
     WorkflowRunSnapshotToJSONTyped,
 } from './WorkflowRunSnapshot';
+import type { PublishFailureCode } from './PublishFailureCode';
+import {
+    PublishFailureCodeFromJSON,
+    PublishFailureCodeFromJSONTyped,
+    PublishFailureCodeToJSON,
+    PublishFailureCodeToJSONTyped,
+} from './PublishFailureCode';
 import type { WorkflowExecutionState } from './WorkflowExecutionState';
 import {
     WorkflowExecutionStateFromJSON,
@@ -166,6 +173,14 @@ export interface WorkflowRunResponse {
      */
     autoStartUserMessage?: string | null;
     /**
+     * Whether the run publishes its outputs into the workflow's ``default_publish_path_part_id`` on its own.
+     */
+    autoPublish: boolean;
+    /**
+     * 
+     */
+    autoPublishWarning?: PublishFailureCode;
+    /**
      * 
      */
     inputs: RunFolder;
@@ -255,6 +270,7 @@ export function instanceOfWorkflowRunResponse(value: object): value is WorkflowR
     if ((!('runSnapshot' in (value as Record<string, any>)) && !('run_snapshot' in (value as Record<string, any>))) || ((value as Record<string, any>)['runSnapshot'] === undefined && (value as Record<string, any>)['run_snapshot'] === undefined)) return false;
     if (!('error' in value) || value['error'] === undefined) return false;
     if ((!('autoStart' in (value as Record<string, any>)) && !('auto_start' in (value as Record<string, any>))) || ((value as Record<string, any>)['autoStart'] === undefined && (value as Record<string, any>)['auto_start'] === undefined)) return false;
+    if ((!('autoPublish' in (value as Record<string, any>)) && !('auto_publish' in (value as Record<string, any>))) || ((value as Record<string, any>)['autoPublish'] === undefined && (value as Record<string, any>)['auto_publish'] === undefined)) return false;
     if (!('inputs' in value) || value['inputs'] === undefined) return false;
     if (!('outputs' in value) || value['outputs'] === undefined) return false;
     if (!('discussions' in value) || value['discussions'] === undefined) return false;
@@ -291,6 +307,8 @@ export function WorkflowRunResponseFromJSONTyped(json: any, ignoreDiscriminator:
         'failureCode': json['failure_code'] == null ? undefined : RunFailureCodeFromJSON(json['failure_code']),
         'autoStart': json['auto_start'],
         'autoStartUserMessage': json['auto_start_user_message'] === undefined ? undefined : json['auto_start_user_message'] === null ? null : json['auto_start_user_message'],
+        'autoPublish': json['auto_publish'],
+        'autoPublishWarning': json['auto_publish_warning'] == null ? undefined : PublishFailureCodeFromJSON(json['auto_publish_warning']),
         'inputs': RunFolderFromJSON(json['inputs']),
         'outputs': RunFolderFromJSON(json['outputs']),
         'discussions': RunFolderRefFromJSON(json['discussions']),
@@ -333,6 +351,8 @@ export function WorkflowRunResponseToJSONTyped(value?: WorkflowRunResponse | nul
         'failure_code': RunFailureCodeToJSON(value['failureCode']),
         'auto_start': value['autoStart'],
         'auto_start_user_message': value['autoStartUserMessage'],
+        'auto_publish': value['autoPublish'],
+        'auto_publish_warning': PublishFailureCodeToJSON(value['autoPublishWarning']),
         'inputs': RunFolderToJSON(value['inputs']),
         'outputs': RunFolderToJSON(value['outputs']),
         'discussions': RunFolderRefToJSON(value['discussions']),
