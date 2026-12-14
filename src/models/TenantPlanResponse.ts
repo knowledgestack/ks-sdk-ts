@@ -65,11 +65,11 @@ export interface TenantPlanResponse {
     /**
      * The plan that takes over after `valid_until`: the same plan when nothing changes, another for a scheduled change (in force once its period is billed), free when the subscription or trial ends.
      */
-    nextPlanId?: string | null;
+    nextPlanId: string;
     /**
      * The next plan's name.
      */
-    nextPlanName?: string | null;
+    nextPlanName: string;
     /**
      * True when a billing subscription sets this plan: change it with the provider, not here.
      */
@@ -106,6 +106,8 @@ export function instanceOfTenantPlanResponse(value: object): value is TenantPlan
     if ((!('numSeats' in (value as Record<string, any>)) && !('num_seats' in (value as Record<string, any>))) || ((value as Record<string, any>)['numSeats'] === undefined && (value as Record<string, any>)['num_seats'] === undefined)) return false;
     if ((!('validFrom' in (value as Record<string, any>)) && !('valid_from' in (value as Record<string, any>))) || ((value as Record<string, any>)['validFrom'] === undefined && (value as Record<string, any>)['valid_from'] === undefined)) return false;
     if ((!('validUntil' in (value as Record<string, any>)) && !('valid_until' in (value as Record<string, any>))) || ((value as Record<string, any>)['validUntil'] === undefined && (value as Record<string, any>)['valid_until'] === undefined)) return false;
+    if ((!('nextPlanId' in (value as Record<string, any>)) && !('next_plan_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['nextPlanId'] === undefined && (value as Record<string, any>)['next_plan_id'] === undefined)) return false;
+    if ((!('nextPlanName' in (value as Record<string, any>)) && !('next_plan_name' in (value as Record<string, any>))) || ((value as Record<string, any>)['nextPlanName'] === undefined && (value as Record<string, any>)['next_plan_name'] === undefined)) return false;
     if (!('billed' in value) || value['billed'] === undefined) return false;
     return true;
 }
@@ -127,8 +129,8 @@ export function TenantPlanResponseFromJSONTyped(json: any, ignoreDiscriminator: 
         'numSeats': json['num_seats'],
         'validFrom': (json['valid_from'] == null ? json['valid_from'] : parseDateTime(json['valid_from'])),
         'validUntil': (json['valid_until'] == null ? json['valid_until'] : parseDateTime(json['valid_until'])),
-        'nextPlanId': json['next_plan_id'] === undefined ? undefined : json['next_plan_id'] === null ? null : json['next_plan_id'],
-        'nextPlanName': json['next_plan_name'] === undefined ? undefined : json['next_plan_name'] === null ? null : json['next_plan_name'],
+        'nextPlanId': json['next_plan_id'],
+        'nextPlanName': json['next_plan_name'],
         'billed': json['billed'],
     };
 }
