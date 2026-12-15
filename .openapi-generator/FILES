@@ -334,6 +334,7 @@ docs/LineageEdgeResponse.md
 docs/LineageGraphResponse.md
 docs/LineageNodeResponse.md
 docs/ListedItem.md
+docs/LocalizedTextResponse.md
 docs/LocationInner.md
 docs/MailCredentialListResponse.md
 docs/MailCredentialOption.md
@@ -341,6 +342,7 @@ docs/MailCredentialResponse.md
 docs/MailCredentialsApi.md
 docs/MailEmbedState.md
 docs/MailIngestionState.md
+docs/MarkAllNotificationsReadResponse.md
 docs/MembershipResponse.md
 docs/MemoryApi.md
 docs/MemoryBodyResponse.md
@@ -353,6 +355,15 @@ docs/ModelTableRequest.md
 docs/ModelTableResult.md
 docs/NetworkClass.md
 docs/NonFilesystemReferenceType.md
+docs/NotificationCategoryResponse.md
+docs/NotificationChannelResponse.md
+docs/NotificationPreferenceResponse.md
+docs/NotificationPreferenceUpdate.md
+docs/NotificationPreferencesResponse.md
+docs/NotificationResponse.md
+docs/NotificationSubjectResponse.md
+docs/NotificationTypeResponse.md
+docs/NotificationsApi.md
 docs/OnboardingState.md
 docs/OnboardingStateUpdate.md
 docs/OnboardingStep.md
@@ -376,6 +387,7 @@ docs/PaginatedResponseInviteResponse.md
 docs/PaginatedResponseListedItem.md
 docs/PaginatedResponseMembershipResponse.md
 docs/PaginatedResponseMemoryEntryResponse.md
+docs/PaginatedResponseNotificationResponse.md
 docs/PaginatedResponsePathPartResponse.md
 docs/PaginatedResponsePendingMemoryChunkResponse.md
 docs/PaginatedResponsePermissionResponse.md
@@ -569,6 +581,7 @@ docs/TrashItemDetailResponse.md
 docs/TrashItemResponse.md
 docs/TurnResponseWrite.md
 docs/UnfinishedMail.md
+docs/UnreadNotificationCountResponse.md
 docs/UpdateApiConnectionRequest.md
 docs/UpdateChunkContentRequest.md
 docs/UpdateChunkMetadataRequest.md
@@ -581,6 +594,7 @@ docs/UpdateGroupPermissionRequest.md
 docs/UpdateGroupRequest.md
 docs/UpdateInviteRequest.md
 docs/UpdateMailCredentialRequest.md
+docs/UpdateNotificationPreferencesRequest.md
 docs/UpdatePermissionRequest.md
 docs/UpdateSectionRequest.md
 docs/UpdateSkillRequest.md
@@ -669,6 +683,7 @@ src/apis/FoldersApi.ts
 src/apis/InvitesApi.ts
 src/apis/MailCredentialsApi.ts
 src/apis/MemoryApi.ts
+src/apis/NotificationsApi.ts
 src/apis/PathPartApprovalsApi.ts
 src/apis/PathPartsApi.ts
 src/apis/PinsApi.ts
@@ -994,12 +1009,14 @@ src/models/LineageEdgeResponse.ts
 src/models/LineageGraphResponse.ts
 src/models/LineageNodeResponse.ts
 src/models/ListedItem.ts
+src/models/LocalizedTextResponse.ts
 src/models/LocationInner.ts
 src/models/MailCredentialListResponse.ts
 src/models/MailCredentialOption.ts
 src/models/MailCredentialResponse.ts
 src/models/MailEmbedState.ts
 src/models/MailIngestionState.ts
+src/models/MarkAllNotificationsReadResponse.ts
 src/models/MembershipResponse.ts
 src/models/MemoryBodyResponse.ts
 src/models/MemoryEntryResponse.ts
@@ -1011,6 +1028,14 @@ src/models/ModelTableRequest.ts
 src/models/ModelTableResult.ts
 src/models/NetworkClass.ts
 src/models/NonFilesystemReferenceType.ts
+src/models/NotificationCategoryResponse.ts
+src/models/NotificationChannelResponse.ts
+src/models/NotificationPreferenceResponse.ts
+src/models/NotificationPreferenceUpdate.ts
+src/models/NotificationPreferencesResponse.ts
+src/models/NotificationResponse.ts
+src/models/NotificationSubjectResponse.ts
+src/models/NotificationTypeResponse.ts
 src/models/OnboardingState.ts
 src/models/OnboardingStateUpdate.ts
 src/models/OnboardingStep.ts
@@ -1034,6 +1059,7 @@ src/models/PaginatedResponseInviteResponse.ts
 src/models/PaginatedResponseListedItem.ts
 src/models/PaginatedResponseMembershipResponse.ts
 src/models/PaginatedResponseMemoryEntryResponse.ts
+src/models/PaginatedResponseNotificationResponse.ts
 src/models/PaginatedResponsePathPartResponse.ts
 src/models/PaginatedResponsePendingMemoryChunkResponse.ts
 src/models/PaginatedResponsePermissionResponse.ts
@@ -1214,6 +1240,7 @@ src/models/TrashItemDetailResponse.ts
 src/models/TrashItemResponse.ts
 src/models/TurnResponseWrite.ts
 src/models/UnfinishedMail.ts
+src/models/UnreadNotificationCountResponse.ts
 src/models/UpdateApiConnectionRequest.ts
 src/models/UpdateChunkContentRequest.ts
 src/models/UpdateChunkMetadataRequest.ts
@@ -1226,6 +1253,7 @@ src/models/UpdateGroupPermissionRequest.ts
 src/models/UpdateGroupRequest.ts
 src/models/UpdateInviteRequest.ts
 src/models/UpdateMailCredentialRequest.ts
+src/models/UpdateNotificationPreferencesRequest.ts
 src/models/UpdatePermissionRequest.ts
 src/models/UpdateSectionRequest.ts
 src/models/UpdateSkillRequest.ts

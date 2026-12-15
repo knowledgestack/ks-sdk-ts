@@ -30,6 +30,7 @@ export * from './FoldersApi';
 export * from './InvitesApi';
 export * from './MailCredentialsApi';
 export * from './MemoryApi';
+export * from './NotificationsApi';
 export * from './PathPartApprovalsApi';
 export * from './PathPartsApi';
 export * from './PinsApi';
