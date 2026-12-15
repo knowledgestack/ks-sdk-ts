@@ -179,7 +179,7 @@ export interface ListTenantUsersRequest {
      */
     role?: TenantUserRole;
     /**
-     * Case-insensitive substring filter on first/last name
+     * Case-insensitive substring of the name: the first or last name alone, or both in either order ('Anna Smith', 'Smith Anna', '王芳')
      */
     usernameLike?: string | null;
     /**
@@ -466,7 +466,7 @@ export interface TenantsApiInterface {
      * @param {string} tenantId 
      * @param {TenantUserOrder} [sortBy] Field to sort members by (default: active-first)
      * @param {TenantUserRole} [role] Filter to members with this role
-     * @param {string} [usernameLike] Case-insensitive substring filter on first/last name
+     * @param {string} [usernameLike] Case-insensitive substring of the name: the first or last name alone, or both in either order (\&#39;Anna Smith\&#39;, \&#39;Smith Anna\&#39;, \&#39;王芳\&#39;)
      * @param {boolean} [activeOnly] Exclude deactivated members
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
@@ -482,7 +482,7 @@ export interface TenantsApiInterface {
      * @param {string} tenantId 
      * @param {TenantUserOrder} [sortBy] Field to sort members by (default: active-first)
      * @param {TenantUserRole} [role] Filter to members with this role
-     * @param {string} [usernameLike] Case-insensitive substring filter on first/last name
+     * @param {string} [usernameLike] Case-insensitive substring of the name: the first or last name alone, or both in either order (\&#39;Anna Smith\&#39;, \&#39;Smith Anna\&#39;, \&#39;王芳\&#39;)
      * @param {boolean} [activeOnly] Exclude deactivated members
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip

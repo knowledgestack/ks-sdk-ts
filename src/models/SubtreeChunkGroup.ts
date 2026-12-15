@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * Hierarchy payload shared by chunk, table and skill points in a subtree.
+ * Hierarchy payload shared by chunk, table, skill and dashboard points in a subtree.
  * 
  * The legacy name and chunk_ids field are retained for existing clients.
  * @export
@@ -26,7 +26,7 @@ export interface SubtreeChunkGroup {
      */
     chunkIds: Array<string>;
     /**
-     * Qdrant point IDs: the PDO UUIDs of chunks, tables and skills. Use chunk_ids when absent in a legacy response.
+     * Qdrant point IDs: the PDO UUIDs of chunks, tables, skills and dashboards. Use chunk_ids when absent in a legacy response.
      */
     pointIds?: Array<string>;
     /**

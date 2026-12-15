@@ -84,6 +84,11 @@ import {
     HTTPValidationErrorToJSON,
 } from '../models/HTTPValidationError';
 import {
+    type LandSpreadsheetTableRequest,
+    LandSpreadsheetTableRequestFromJSON,
+    LandSpreadsheetTableRequestToJSON,
+} from '../models/LandSpreadsheetTableRequest';
+import {
     type ModelTableRequest,
     ModelTableRequestFromJSON,
     ModelTableRequestToJSON,
@@ -98,6 +103,11 @@ import {
     SearchTablesResponseFromJSON,
     SearchTablesResponseToJSON,
 } from '../models/SearchTablesResponse';
+import {
+    type SpreadsheetTableResponse,
+    SpreadsheetTableResponseFromJSON,
+    SpreadsheetTableResponseToJSON,
+} from '../models/SpreadsheetTableResponse';
 import {
     type TestConnectionRequest,
     TestConnectionRequestFromJSON,
@@ -180,6 +190,20 @@ export interface GetDataSourceCatalogRequest {
     schema?: string | null;
 }
 
+export interface GetSpreadsheetTableRequest {
+    /**
+     * The landed table's id
+     */
+    tableId: string;
+}
+
+export interface LandSpreadsheetTableOperationRequest {
+    /**
+     * 
+     */
+    landSpreadsheetTableRequest: LandSpreadsheetTableRequest;
+}
+
 export interface ListDataSourceSchemasRequest {
     /**
      * 
@@ -218,6 +242,13 @@ export interface QueryDataSourceRequest {
      * 
      */
     dataSourceQueryRequest: DataSourceQueryRequest;
+}
+
+export interface RefreshSpreadsheetTableRequest {
+    /**
+     * The landed table's id
+     */
+    tableId: string;
 }
 
 export interface SearchDataSourceTablesRequest {
@@ -456,6 +487,54 @@ export interface DataSourcesApiInterface {
     getDataSourceCatalog(requestParameters: GetDataSourceCatalogRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceCatalogResponse>;
 
     /**
+     * Creates request options for getSpreadsheetTable without sending the request
+     * @param {string} tableId The landed table\&#39;s id
+     * @throws {RequiredError}
+     * @memberof DataSourcesApiInterface
+     */
+    getSpreadsheetTableRequestOpts(requestParameters: GetSpreadsheetTableRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * A landed table\'s recipe and whether its rows are current.  Needs read access to the source document.
+     * @summary Get Spreadsheet Table Handler
+     * @param {string} tableId The landed table\&#39;s id
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DataSourcesApiInterface
+     */
+    getSpreadsheetTableRaw(requestParameters: GetSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpreadsheetTableResponse>>;
+
+    /**
+     * A landed table\'s recipe and whether its rows are current.  Needs read access to the source document.
+     * Get Spreadsheet Table Handler
+     */
+    getSpreadsheetTable(requestParameters: GetSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpreadsheetTableResponse>;
+
+    /**
+     * Creates request options for landSpreadsheetTable without sending the request
+     * @param {LandSpreadsheetTableRequest} landSpreadsheetTableRequest 
+     * @throws {RequiredError}
+     * @memberof DataSourcesApiInterface
+     */
+    landSpreadsheetTableRequestOpts(requestParameters: LandSpreadsheetTableOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Propose a recipe for a sheet; the server lands its rows as a table.  Needs read access to the document and write access to its folder. The table is modeled at once, in the folder\'s SPREADSHEET data source, and its rows are loaded in the background: poll ``get_spreadsheet_table`` until ``current`` is true, or ``status`` is STALE (the file does not fit, with the reason) or FAILED (the landing gave up; refresh to try again). Where the tenant application database is not configured it answers 500 with ``service_configuration_error`` and names the setting. A file inside a workflow run is refused with 409 ``connector_in_run_refused``: land a copy outside the run. A folder or a data source that is approved, or in an approved folder, takes no new table: 409 ``sealed``. Both before anything is modeled.
+     * @summary Land Spreadsheet Table Handler
+     * @param {LandSpreadsheetTableRequest} landSpreadsheetTableRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DataSourcesApiInterface
+     */
+    landSpreadsheetTableRaw(requestParameters: LandSpreadsheetTableOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpreadsheetTableResponse>>;
+
+    /**
+     * Propose a recipe for a sheet; the server lands its rows as a table.  Needs read access to the document and write access to its folder. The table is modeled at once, in the folder\'s SPREADSHEET data source, and its rows are loaded in the background: poll ``get_spreadsheet_table`` until ``current`` is true, or ``status`` is STALE (the file does not fit, with the reason) or FAILED (the landing gave up; refresh to try again). Where the tenant application database is not configured it answers 500 with ``service_configuration_error`` and names the setting. A file inside a workflow run is refused with 409 ``connector_in_run_refused``: land a copy outside the run. A folder or a data source that is approved, or in an approved folder, takes no new table: 409 ``sealed``. Both before anything is modeled.
+     * Land Spreadsheet Table Handler
+     */
+    landSpreadsheetTable(requestParameters: LandSpreadsheetTableOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpreadsheetTableResponse>;
+
+    /**
      * Creates request options for listDataSourceSchemas without sending the request
      * @param {string} dataSourceId 
      * @throws {RequiredError}
@@ -556,6 +635,30 @@ export interface DataSourcesApiInterface {
      * Query Data Source Handler
      */
     queryDataSource(requestParameters: QueryDataSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceQueryResponse>;
+
+    /**
+     * Creates request options for refreshSpreadsheetTable without sending the request
+     * @param {string} tableId The landed table\&#39;s id
+     * @throws {RequiredError}
+     * @memberof DataSourcesApiInterface
+     */
+    refreshSpreadsheetTableRequestOpts(requestParameters: RefreshSpreadsheetTableRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Land the table again from the document\'s active version.  A new version re-lands its tables by itself; this is for a table that is not current and is not becoming so (``status`` FAILED, or PENDING with nothing running). Needs what proposing the table needs: read access to the source document and write access to its folder. While a landing of the table is running the request starts nothing and joins that landing.
+     * @summary Refresh Spreadsheet Table Handler
+     * @param {string} tableId The landed table\&#39;s id
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DataSourcesApiInterface
+     */
+    refreshSpreadsheetTableRaw(requestParameters: RefreshSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpreadsheetTableResponse>>;
+
+    /**
+     * Land the table again from the document\'s active version.  A new version re-lands its tables by itself; this is for a table that is not current and is not becoming so (``status`` FAILED, or PENDING with nothing running). Needs what proposing the table needs: read access to the source document and write access to its folder. While a landing of the table is running the request starts nothing and joins that landing.
+     * Refresh Spreadsheet Table Handler
+     */
+    refreshSpreadsheetTable(requestParameters: RefreshSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpreadsheetTableResponse>;
 
     /**
      * Creates request options for searchDataSourceTables without sending the request
@@ -1119,6 +1222,118 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
     }
 
     /**
+     * Creates request options for getSpreadsheetTable without sending the request
+     */
+    async getSpreadsheetTableRequestOpts(requestParameters: GetSpreadsheetTableRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['tableId'] == null) {
+            throw new runtime.RequiredError(
+                'tableId',
+                'Required parameter "tableId" was null or undefined when calling getSpreadsheetTable().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/data-sources/spreadsheet-tables/{table_id}`;
+        urlPath = urlPath.replace('{table_id}', encodeURIComponent(String(requestParameters['tableId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * A landed table\'s recipe and whether its rows are current.  Needs read access to the source document.
+     * Get Spreadsheet Table Handler
+     */
+    async getSpreadsheetTableRaw(requestParameters: GetSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpreadsheetTableResponse>> {
+        const requestOptions = await this.getSpreadsheetTableRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SpreadsheetTableResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * A landed table\'s recipe and whether its rows are current.  Needs read access to the source document.
+     * Get Spreadsheet Table Handler
+     */
+    async getSpreadsheetTable(requestParameters: GetSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpreadsheetTableResponse> {
+        const response = await this.getSpreadsheetTableRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for landSpreadsheetTable without sending the request
+     */
+    async landSpreadsheetTableRequestOpts(requestParameters: LandSpreadsheetTableOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['landSpreadsheetTableRequest'] == null) {
+            throw new runtime.RequiredError(
+                'landSpreadsheetTableRequest',
+                'Required parameter "landSpreadsheetTableRequest" was null or undefined when calling landSpreadsheetTable().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/data-sources/spreadsheet-tables`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: LandSpreadsheetTableRequestToJSON(requestParameters['landSpreadsheetTableRequest']),
+        };
+    }
+
+    /**
+     * Propose a recipe for a sheet; the server lands its rows as a table.  Needs read access to the document and write access to its folder. The table is modeled at once, in the folder\'s SPREADSHEET data source, and its rows are loaded in the background: poll ``get_spreadsheet_table`` until ``current`` is true, or ``status`` is STALE (the file does not fit, with the reason) or FAILED (the landing gave up; refresh to try again). Where the tenant application database is not configured it answers 500 with ``service_configuration_error`` and names the setting. A file inside a workflow run is refused with 409 ``connector_in_run_refused``: land a copy outside the run. A folder or a data source that is approved, or in an approved folder, takes no new table: 409 ``sealed``. Both before anything is modeled.
+     * Land Spreadsheet Table Handler
+     */
+    async landSpreadsheetTableRaw(requestParameters: LandSpreadsheetTableOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpreadsheetTableResponse>> {
+        const requestOptions = await this.landSpreadsheetTableRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SpreadsheetTableResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Propose a recipe for a sheet; the server lands its rows as a table.  Needs read access to the document and write access to its folder. The table is modeled at once, in the folder\'s SPREADSHEET data source, and its rows are loaded in the background: poll ``get_spreadsheet_table`` until ``current`` is true, or ``status`` is STALE (the file does not fit, with the reason) or FAILED (the landing gave up; refresh to try again). Where the tenant application database is not configured it answers 500 with ``service_configuration_error`` and names the setting. A file inside a workflow run is refused with 409 ``connector_in_run_refused``: land a copy outside the run. A folder or a data source that is approved, or in an approved folder, takes no new table: 409 ``sealed``. Both before anything is modeled.
+     * Land Spreadsheet Table Handler
+     */
+    async landSpreadsheetTable(requestParameters: LandSpreadsheetTableOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpreadsheetTableResponse> {
+        const response = await this.landSpreadsheetTableRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for listDataSourceSchemas without sending the request
      */
     async listDataSourceSchemasRequestOpts(requestParameters: ListDataSourceSchemasRequest): Promise<runtime.RequestOpts> {
@@ -1365,6 +1580,61 @@ export class DataSourcesApi extends runtime.BaseAPI implements DataSourcesApiInt
      */
     async queryDataSource(requestParameters: QueryDataSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DataSourceQueryResponse> {
         const response = await this.queryDataSourceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for refreshSpreadsheetTable without sending the request
+     */
+    async refreshSpreadsheetTableRequestOpts(requestParameters: RefreshSpreadsheetTableRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['tableId'] == null) {
+            throw new runtime.RequiredError(
+                'tableId',
+                'Required parameter "tableId" was null or undefined when calling refreshSpreadsheetTable().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/data-sources/spreadsheet-tables/{table_id}/refresh`;
+        urlPath = urlPath.replace('{table_id}', encodeURIComponent(String(requestParameters['tableId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Land the table again from the document\'s active version.  A new version re-lands its tables by itself; this is for a table that is not current and is not becoming so (``status`` FAILED, or PENDING with nothing running). Needs what proposing the table needs: read access to the source document and write access to its folder. While a landing of the table is running the request starts nothing and joins that landing.
+     * Refresh Spreadsheet Table Handler
+     */
+    async refreshSpreadsheetTableRaw(requestParameters: RefreshSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpreadsheetTableResponse>> {
+        const requestOptions = await this.refreshSpreadsheetTableRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SpreadsheetTableResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Land the table again from the document\'s active version.  A new version re-lands its tables by itself; this is for a table that is not current and is not becoming so (``status`` FAILED, or PENDING with nothing running). Needs what proposing the table needs: read access to the source document and write access to its folder. While a landing of the table is running the request starts nothing and joins that landing.
+     * Refresh Spreadsheet Table Handler
+     */
+    async refreshSpreadsheetTable(requestParameters: RefreshSpreadsheetTableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpreadsheetTableResponse> {
+        const response = await this.refreshSpreadsheetTableRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

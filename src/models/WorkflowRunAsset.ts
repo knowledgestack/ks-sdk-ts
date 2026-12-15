@@ -20,6 +20,13 @@ import {
     PartTypeToJSON,
     PartTypeToJSONTyped,
 } from './PartType';
+import type { DocumentType } from './DocumentType';
+import {
+    DocumentTypeFromJSON,
+    DocumentTypeFromJSONTyped,
+    DocumentTypeToJSON,
+    DocumentTypeToJSONTyped,
+} from './DocumentType';
 import type { InputOrigin } from './InputOrigin';
 import {
     InputOriginFromJSON,
@@ -55,7 +62,8 @@ import {
  * ``id`` is the PDO id (``path_part.metadata_obj_id``); ``path_part_id`` is
  * the underlying path part (kept for approval-state / path-part lookups).
  * Route on ``part_type`` to pick the API that takes ``id``: ``DOCUMENT`` →
- * download_document / bulk-download (active version); ``DOCUMENT_VERSION`` →
+ * download_document / bulk-download (active version), or get_dashboard when
+ * its ``document_type`` is ``DASHBOARD``; ``DOCUMENT_VERSION`` →
  * download_document_version (a version-pinned input, e.g. a cloned run's
  * inputs); ``FOLDER`` / ``DATA_SOURCE`` / ``API_CONNECTION`` → list/query via
  * that type's endpoint. Output assets are always ``DOCUMENT``.
@@ -83,6 +91,10 @@ export interface WorkflowRunAsset {
      * 
      */
     partType: PartType;
+    /**
+     * 
+     */
+    documentType?: DocumentType;
     /**
      * 
      */
@@ -153,6 +165,7 @@ export function WorkflowRunAssetFromJSONTyped(json: any, ignoreDiscriminator: bo
         'pathPartId': json['path_part_id'],
         'name': json['name'],
         'partType': PartTypeFromJSON(json['part_type']),
+        'documentType': json['document_type'] == null ? undefined : DocumentTypeFromJSON(json['document_type']),
         'materializedPath': json['materialized_path'],
         'approvalState': PathPartApprovalStateFromJSON(json['approval_state']),
         'origin': json['origin'] == null ? undefined : InputOriginFromJSON(json['origin']),
@@ -176,6 +189,7 @@ export function WorkflowRunAssetToJSONTyped(value?: WorkflowRunAsset | null, ign
         'path_part_id': value['pathPartId'],
         'name': value['name'],
         'part_type': PartTypeToJSON(value['partType']),
+        'document_type': DocumentTypeToJSON(value['documentType']),
         'materialized_path': value['materializedPath'],
         'approval_state': PathPartApprovalStateToJSON(value['approvalState']),
         'origin': InputOriginToJSON(value['origin']),

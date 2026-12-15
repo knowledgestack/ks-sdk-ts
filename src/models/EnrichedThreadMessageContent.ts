@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { EnrichedDashboardTileCitation } from './EnrichedDashboardTileCitation';
+import {
+    EnrichedDashboardTileCitationFromJSON,
+    EnrichedDashboardTileCitationFromJSONTyped,
+    EnrichedDashboardTileCitationToJSON,
+    EnrichedDashboardTileCitationToJSONTyped,
+} from './EnrichedDashboardTileCitation';
 import type { ResolvedReferenceOutput } from './ResolvedReferenceOutput';
 import {
     ResolvedReferenceOutputFromJSON,
@@ -54,6 +61,10 @@ export interface EnrichedThreadMessageContent {
      * Resolved inline references attached to this message
      */
     references?: Array<ResolvedReferenceOutput> | null;
+    /**
+     * Dashboard tiles the message cites, each as it was when queried. Only those whose dashboard the reader can read; the text carries a [dashboard:<receipt_id>] marker for each
+     */
+    dashboardCitations?: Array<EnrichedDashboardTileCitation> | null;
 }
 export const EnrichedThreadMessageContentPropertyValidationAttributesMap: {
     [property: string]: {
@@ -98,6 +109,7 @@ export function EnrichedThreadMessageContentFromJSONTyped(json: any, ignoreDiscr
         'isError': json['is_error'] === undefined ? undefined : json['is_error'] === null ? null : json['is_error'],
         'citations': json['citations'] === undefined ? undefined : json['citations'] === null ? null : ((json['citations'] as Array<any>).map(EnrichedCitationFromJSON)),
         'references': json['references'] === undefined ? undefined : json['references'] === null ? null : ((json['references'] as Array<any>).map(ResolvedReferenceOutputFromJSON)),
+        'dashboardCitations': json['dashboard_citations'] === undefined ? undefined : json['dashboard_citations'] === null ? null : ((json['dashboard_citations'] as Array<any>).map(EnrichedDashboardTileCitationFromJSON)),
     };
 }
 
@@ -117,6 +129,7 @@ export function EnrichedThreadMessageContentToJSONTyped(value?: EnrichedThreadMe
         'is_error': value['isError'],
         'citations': value['citations'] == null ? undefined : ((value['citations'] as Array<any>).map(EnrichedCitationToJSON)),
         'references': value['references'] == null ? undefined : ((value['references'] as Array<any>).map(ResolvedReferenceOutputToJSON)),
+        'dashboard_citations': value['dashboardCitations'] == null ? undefined : ((value['dashboardCitations'] as Array<any>).map(EnrichedDashboardTileCitationToJSON)),
     };
 }
 

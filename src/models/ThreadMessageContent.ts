@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { DashboardTileCitation } from './DashboardTileCitation';
+import {
+    DashboardTileCitationFromJSON,
+    DashboardTileCitationFromJSONTyped,
+    DashboardTileCitationToJSON,
+    DashboardTileCitationToJSONTyped,
+} from './DashboardTileCitation';
 import type { Citation } from './Citation';
 import {
     CitationFromJSON,
@@ -58,6 +65,10 @@ export interface ThreadMessageContent {
      * Resolved inline references attached to this message
      */
     references?: Array<ResolvedReferenceInput> | null;
+    /**
+     * Dashboard tiles the message cites, one per [dashboard:...] marker
+     */
+    dashboardCitations?: Array<DashboardTileCitation> | null;
 }
 export const ThreadMessageContentPropertyValidationAttributesMap: {
     [property: string]: {
@@ -103,6 +114,7 @@ export function ThreadMessageContentFromJSONTyped(json: any, ignoreDiscriminator
         'isInterrupted': json['is_interrupted'] === undefined ? undefined : json['is_interrupted'] === null ? null : json['is_interrupted'],
         'citations': json['citations'] === undefined ? undefined : json['citations'] === null ? null : ((json['citations'] as Array<any>).map(CitationFromJSON)),
         'references': json['references'] === undefined ? undefined : json['references'] === null ? null : ((json['references'] as Array<any>).map(ResolvedReferenceInputFromJSON)),
+        'dashboardCitations': json['dashboard_citations'] === undefined ? undefined : json['dashboard_citations'] === null ? null : ((json['dashboard_citations'] as Array<any>).map(DashboardTileCitationFromJSON)),
     };
 }
 
@@ -123,6 +135,7 @@ export function ThreadMessageContentToJSONTyped(value?: ThreadMessageContent | n
         'is_interrupted': value['isInterrupted'],
         'citations': value['citations'] == null ? undefined : ((value['citations'] as Array<any>).map(CitationToJSON)),
         'references': value['references'] == null ? undefined : ((value['references'] as Array<any>).map(ResolvedReferenceInputToJSON)),
+        'dashboard_citations': value['dashboardCitations'] == null ? undefined : ((value['dashboardCitations'] as Array<any>).map(DashboardTileCitationToJSON)),
     };
 }
 

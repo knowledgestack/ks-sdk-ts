@@ -13,6 +13,7 @@ export * from './BulkDownloadApi';
 export * from './BulkMoveApi';
 export * from './ChunkLineagesApi';
 export * from './ChunksApi';
+export * from './DashboardsApi';
 export * from './DataSourcesApi';
 export * from './DefaultApi';
 export * from './DiagnosticsApi';

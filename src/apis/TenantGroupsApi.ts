@@ -163,7 +163,7 @@ export interface ListGroupMembersRequest {
      */
     sortBy?: GroupMemberOrder;
     /**
-     * Case-insensitive substring filter on member name
+     * Case-insensitive substring of the name: the first or last name alone, or both in either order ('Anna Smith', 'Smith Anna', '王芳')
      */
     usernameLike?: string | null;
     /**
@@ -464,7 +464,7 @@ export interface TenantGroupsApiInterface {
      * Creates request options for listGroupMembers without sending the request
      * @param {string} groupId 
      * @param {GroupMemberOrder} [sortBy] Field to sort members by (default: ADDED_AT)
-     * @param {string} [usernameLike] Case-insensitive substring filter on member name
+     * @param {string} [usernameLike] Case-insensitive substring of the name: the first or last name alone, or both in either order (\&#39;Anna Smith\&#39;, \&#39;Smith Anna\&#39;, \&#39;王芳\&#39;)
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @param {SortDirection} [sortDir] Sort direction (ASC or DESC); overrides the field\&#39;s natural default. Every sort field supports both directions.
@@ -478,7 +478,7 @@ export interface TenantGroupsApiInterface {
      * @summary List Group Members Handler
      * @param {string} groupId 
      * @param {GroupMemberOrder} [sortBy] Field to sort members by (default: ADDED_AT)
-     * @param {string} [usernameLike] Case-insensitive substring filter on member name
+     * @param {string} [usernameLike] Case-insensitive substring of the name: the first or last name alone, or both in either order (\&#39;Anna Smith\&#39;, \&#39;Smith Anna\&#39;, \&#39;王芳\&#39;)
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @param {SortDirection} [sortDir] Sort direction (ASC or DESC); overrides the field\&#39;s natural default. Every sort field supports both directions.

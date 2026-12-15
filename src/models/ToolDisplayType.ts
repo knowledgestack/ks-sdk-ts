@@ -36,6 +36,7 @@ export const ToolDisplayType = {
     ApiResponse: 'api_response',
     WorkflowRun: 'workflow_run',
     NodeInfo: 'node_info',
+    Dashboard: 'dashboard',
 } as const;
 export type ToolDisplayType = typeof ToolDisplayType[keyof typeof ToolDisplayType];
 

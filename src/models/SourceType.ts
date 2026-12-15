@@ -21,6 +21,7 @@ export const SourceType = {
     Direct: 'DIRECT',
     Yidingsync: 'YIDINGSYNC',
     Email: 'EMAIL',
+    Spreadsheet: 'SPREADSHEET',
 } as const;
 export type SourceType = typeof SourceType[keyof typeof SourceType];
 

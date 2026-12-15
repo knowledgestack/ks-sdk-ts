@@ -109,6 +109,10 @@ export interface DocumentVersionResponse {
      * 
      */
     systemMetadata?: DocumentVersionMetadata;
+    /**
+     * For a workflow run's output: whether later runs may use this version as an input. True once it is the output's active version, its file is ready, and the output is approved or, needing no approval, its run completed; a dashboard also needs a published version and no unpublished changes. Pinning plays no part. Populated on GET /v1/document_versions/{version_id} and on GET /v1/documents/{document_id}'s active_version, and null on every other response, so null there says nothing. On those two it is null for a version that is no draft at all: one outside every run's outputs, an output ingested in full, or a file output with no pipeline state; later runs take those as any input.
+     */
+    usableAsRunInput?: boolean | null;
 }
 export const DocumentVersionResponsePropertyValidationAttributesMap: {
     [property: string]: {
@@ -176,6 +180,7 @@ export function DocumentVersionResponseFromJSONTyped(json: any, ignoreDiscrimina
         'transcriptUrl': json['transcript_url'] === undefined ? undefined : json['transcript_url'] === null ? null : json['transcript_url'],
         'pageScreenshotUrls': json['page_screenshot_urls'] === undefined ? undefined : json['page_screenshot_urls'] === null ? null : json['page_screenshot_urls'],
         'systemMetadata': json['system_metadata'] == null ? undefined : DocumentVersionMetadataFromJSON(json['system_metadata']),
+        'usableAsRunInput': json['usable_as_run_input'] === undefined ? undefined : json['usable_as_run_input'] === null ? null : json['usable_as_run_input'],
     };
 }
 
@@ -208,6 +213,7 @@ export function DocumentVersionResponseToJSONTyped(value?: DocumentVersionRespon
         'transcript_url': value['transcriptUrl'],
         'page_screenshot_urls': value['pageScreenshotUrls'],
         'system_metadata': DocumentVersionMetadataToJSON(value['systemMetadata']),
+        'usable_as_run_input': value['usableAsRunInput'],
     };
 }
 

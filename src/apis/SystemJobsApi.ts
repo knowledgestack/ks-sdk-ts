@@ -123,7 +123,7 @@ export interface GetZipIngestionStatusRequest {
 
 export interface ListDvWorkflowUploadersRequest {
     /**
-     * Case-insensitive substring of the first or last name
+     * Case-insensitive substring of the name: the first or last name alone, or both in either order ('Anna Smith', 'Smith Anna', '王芳')
      */
     usernameLike?: string | null;
     /**
@@ -336,7 +336,7 @@ export interface SystemJobsApiInterface {
 
     /**
      * Creates request options for listDvWorkflowUploaders without sending the request
-     * @param {string} [usernameLike] Case-insensitive substring of the first or last name
+     * @param {string} [usernameLike] Case-insensitive substring of the name: the first or last name alone, or both in either order (\&#39;Anna Smith\&#39;, \&#39;Smith Anna\&#39;, \&#39;王芳\&#39;)
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @throws {RequiredError}
@@ -347,7 +347,7 @@ export interface SystemJobsApiInterface {
     /**
      * People who uploaded a version the caller can list, for the uploader filter.  Scoped like ``list_dv_workflows``: USER only counts versions under readable paths.
      * @summary List Dv Workflow Uploaders Handler
-     * @param {string} [usernameLike] Case-insensitive substring of the first or last name
+     * @param {string} [usernameLike] Case-insensitive substring of the name: the first or last name alone, or both in either order (\&#39;Anna Smith\&#39;, \&#39;Smith Anna\&#39;, \&#39;王芳\&#39;)
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
      * @param {*} [options] Override http request option.

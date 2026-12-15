@@ -26,6 +26,7 @@ export const PublishFailureCode = {
     PublisherInactive: 'PUBLISHER_INACTIVE',
     QuotaExceeded: 'QUOTA_EXCEEDED',
     FeatureNotAvailable: 'FEATURE_NOT_AVAILABLE',
+    DashboardNotReady: 'DASHBOARD_NOT_READY',
     Internal: 'INTERNAL',
 } as const;
 export type PublishFailureCode = typeof PublishFailureCode[keyof typeof PublishFailureCode];

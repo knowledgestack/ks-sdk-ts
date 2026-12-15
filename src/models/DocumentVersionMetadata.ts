@@ -86,6 +86,10 @@ export interface DocumentVersionMetadata {
      */
     hash?: string | null;
     /**
+     * What this version changes, in its author's words; set when a dashboard is published, null for other versions
+     */
+    changeNote?: string | null;
+    /**
      * 
      */
     readonly indexActivation?: IndexActivation | null;
@@ -183,6 +187,10 @@ export const DocumentVersionMetadataPropertyValidationAttributesMap: {
         uniqueItems?: boolean
     }
 } = {
+    changeNote: {
+        dataType: "string",
+        maxLength: 500,
+    },
 }
 
 
@@ -210,6 +218,7 @@ export function DocumentVersionMetadataFromJSONTyped(json: any, ignoreDiscrimina
         'fastPlaintextS3': json['fast_plaintext_s3'] === undefined ? undefined : json['fast_plaintext_s3'] === null ? null : json['fast_plaintext_s3'],
         'transcriptS3': json['transcript_s3'] === undefined ? undefined : json['transcript_s3'] === null ? null : json['transcript_s3'],
         'hash': json['hash'] === undefined ? undefined : json['hash'] === null ? null : json['hash'],
+        'changeNote': json['change_note'] === undefined ? undefined : json['change_note'] === null ? null : json['change_note'],
         'indexActivation': json['index_activation'] === undefined ? undefined : json['index_activation'] === null ? null : IndexActivationFromJSON(json['index_activation']),
         'pipelineState': json['pipeline_state'] === undefined ? undefined : json['pipeline_state'] === null ? null : PipelineStateFromJSON(json['pipeline_state']),
         'totalPages': json['total_pages'] === undefined ? undefined : json['total_pages'] === null ? null : json['total_pages'],
@@ -251,6 +260,7 @@ export function DocumentVersionMetadataToJSONTyped(value?: Omit<DocumentVersionM
         'fast_plaintext_s3': value['fastPlaintextS3'],
         'transcript_s3': value['transcriptS3'],
         'hash': value['hash'],
+        'change_note': value['changeNote'],
         'pipeline_state': PipelineStateToJSON(value['pipelineState']),
         'total_pages': value['totalPages'],
         'total_sections': value['totalSections'],

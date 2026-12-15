@@ -116,6 +116,7 @@ export const ErrorResponseCodeEnum = {
     WorkflowAttemptStopped: 'workflow_attempt_stopped',
     ManagedPath: 'managed_path',
     AlreadyPublished: 'already_published',
+    DashboardNotReady: 'dashboard_not_ready',
     ApprovalRequired: 'approval_required',
     RunNotCompleted: 'run_not_completed',
     XlsxRecalcPending: 'xlsx_recalc_pending',

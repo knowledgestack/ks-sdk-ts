@@ -161,7 +161,7 @@ export interface GetPathPartSubtreeChunksRequest {
      */
     pathPartId: string;
     /**
-     * Include document chunks; false resolves table/skill cards only
+     * Include document chunks; false resolves table/skill/dashboard cards only
      */
     includeChunks?: boolean;
 }
@@ -430,17 +430,17 @@ export interface PathPartsApiInterface {
     /**
      * Creates request options for getPathPartSubtreeChunks without sending the request
      * @param {string} pathPartId 
-     * @param {boolean} [includeChunks] Include document chunks; false resolves table/skill cards only
+     * @param {boolean} [includeChunks] Include document chunks; false resolves table/skill/dashboard cards only
      * @throws {RequiredError}
      * @memberof PathPartsApiInterface
      */
     getPathPartSubtreeChunksRequestOpts(requestParameters: GetPathPartSubtreeChunksRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Resolve hierarchy metadata for chunk, table and skill points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
+     * Resolve hierarchy metadata for chunk, table, skill and dashboard points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
      * @summary Get Path Part Subtree Chunks Handler
      * @param {string} pathPartId 
-     * @param {boolean} [includeChunks] Include document chunks; false resolves table/skill cards only
+     * @param {boolean} [includeChunks] Include document chunks; false resolves table/skill/dashboard cards only
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof PathPartsApiInterface
@@ -448,7 +448,7 @@ export interface PathPartsApiInterface {
     getPathPartSubtreeChunksRaw(requestParameters: GetPathPartSubtreeChunksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SubtreeChunksResponse>>;
 
     /**
-     * Resolve hierarchy metadata for chunk, table and skill points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
+     * Resolve hierarchy metadata for chunk, table, skill and dashboard points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
      * Get Path Part Subtree Chunks Handler
      */
     getPathPartSubtreeChunks(requestParameters: GetPathPartSubtreeChunksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SubtreeChunksResponse>;
@@ -996,7 +996,7 @@ export class PathPartsApi extends runtime.BaseAPI implements PathPartsApiInterfa
     }
 
     /**
-     * Resolve hierarchy metadata for chunk, table and skill points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
+     * Resolve hierarchy metadata for chunk, table, skill and dashboard points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
      * Get Path Part Subtree Chunks Handler
      */
     async getPathPartSubtreeChunksRaw(requestParameters: GetPathPartSubtreeChunksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SubtreeChunksResponse>> {
@@ -1007,7 +1007,7 @@ export class PathPartsApi extends runtime.BaseAPI implements PathPartsApiInterfa
     }
 
     /**
-     * Resolve hierarchy metadata for chunk, table and skill points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
+     * Resolve hierarchy metadata for chunk, table, skill and dashboard points in this subtree.  Groups include the root itself when it has a point. Use point_ids for Qdrant updates; chunk_ids remains the chunk-only subset for existing clients. Restore repair sets include_chunks=false to avoid rewriting document chunks.
      * Get Path Part Subtree Chunks Handler
      */
     async getPathPartSubtreeChunks(requestParameters: GetPathPartSubtreeChunksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SubtreeChunksResponse> {

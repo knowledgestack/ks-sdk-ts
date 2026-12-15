@@ -299,7 +299,7 @@ export interface ThreadMessagesApiInterface {
     listThreadModelHistoryRequestOpts(requestParameters: ListThreadModelHistoryRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * Read original message parts for agent history, newest first, with an exclusive cursor.  What a dashboard tool call or tile citation holds is withheld exactly as on the display routes, so a run for a member without the dashboard is not given what an earlier run read from it.
      * @summary List Thread Model History Handler
      * @param {string} threadId 
      * @param {number} [limit] 
@@ -311,7 +311,7 @@ export interface ThreadMessagesApiInterface {
     listThreadModelHistoryRaw(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ThreadMessageResponse>>>;
 
     /**
-     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * Read original message parts for agent history, newest first, with an exclusive cursor.  What a dashboard tool call or tile citation holds is withheld exactly as on the display routes, so a run for a member without the dashboard is not given what an earlier run read from it.
      * List Thread Model History Handler
      */
     listThreadModelHistory(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ThreadMessageResponse>>;
@@ -676,7 +676,7 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
     }
 
     /**
-     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * Read original message parts for agent history, newest first, with an exclusive cursor.  What a dashboard tool call or tile citation holds is withheld exactly as on the display routes, so a run for a member without the dashboard is not given what an earlier run read from it.
      * List Thread Model History Handler
      */
     async listThreadModelHistoryRaw(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ThreadMessageResponse>>> {
@@ -687,7 +687,7 @@ export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessages
     }
 
     /**
-     * Read original message parts for agent history, newest first, with an exclusive cursor.
+     * Read original message parts for agent history, newest first, with an exclusive cursor.  What a dashboard tool call or tile citation holds is withheld exactly as on the display routes, so a run for a member without the dashboard is not given what an earlier run read from it.
      * List Thread Model History Handler
      */
     async listThreadModelHistory(requestParameters: ListThreadModelHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ThreadMessageResponse>> {
