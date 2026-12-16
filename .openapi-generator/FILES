@@ -227,6 +227,8 @@ docs/DocumentsApi.md
 docs/DocxParagraphAnchorInput.md
 docs/DocxParagraphAnchorOutput.md
 docs/DownloadArtifact.md
+docs/DraftConflict.md
+docs/DraftConflictReason.md
 docs/EditDashboardDraftRequest.md
 docs/EditMemoryChunkRequest.md
 docs/EmailAccessToken.md
@@ -581,6 +583,7 @@ docs/TrashItemDetailResponse.md
 docs/TrashItemResponse.md
 docs/TurnResponseWrite.md
 docs/UnfinishedMail.md
+docs/UnprocessableEntityResponse.md
 docs/UnreadNotificationCountResponse.md
 docs/UpdateApiConnectionRequest.md
 docs/UpdateChunkContentRequest.md
@@ -910,6 +913,8 @@ src/models/DocumentVersionResponse.ts
 src/models/DocxParagraphAnchorInput.ts
 src/models/DocxParagraphAnchorOutput.ts
 src/models/DownloadArtifact.ts
+src/models/DraftConflict.ts
+src/models/DraftConflictReason.ts
 src/models/EditDashboardDraftRequest.ts
 src/models/EditMemoryChunkRequest.ts
 src/models/EmailAccessToken.ts
@@ -1240,6 +1245,7 @@ src/models/TrashItemDetailResponse.ts
 src/models/TrashItemResponse.ts
 src/models/TurnResponseWrite.ts
 src/models/UnfinishedMail.ts
+src/models/UnprocessableEntityResponse.ts
 src/models/UnreadNotificationCountResponse.ts
 src/models/UpdateApiConnectionRequest.ts
 src/models/UpdateChunkContentRequest.ts

@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Knowledge Stack API
- * **Git commit** `development`  Knowledge Stack backend API for authentication and knowledge management.  ## Integrating (RPA / machine clients)  **Base URL.** Knowledge Stack is self-hosted — point at your own deployment host (see `servers`). The `localhost` entry is for local development only.  **Authentication.** Send `Authorization: Bearer <api-key>` on every request. Mint an API key once via `POST /v1/api-keys` from a signed-in browser session; the raw `sk-user-...` secret is returned **only** at creation, so store it then. A key inherits its owning user\'s live tenant role and path permissions — create RPA keys from a least-privilege user, and set `expires_at` for rotation. The `ks_uat` cookie scheme is browser-only and cannot be used by headless clients.  **Async work is polled, not pushed.** There are no outbound webhooks. - `POST /v1/documents/ingest` returns `201` immediately with a `workflow_id`;   poll `GET /v1/system-jobs/document_versions/{workflow_id}` until `status` is   terminal (anything other than `pending`/`processing`). The `Location` response   header points at this poll resource. - `POST /v1/workflow-runs/{run_id}/start` returns `202`; poll   `GET /v1/workflow-runs/{run_id}` until `execution_state` is `COMPLETED` or   `FAILED`. The `Location` header points at the run resource. - `POST /v1/agent/ask` is **synchronous** — it blocks until the agent finishes   and returns the answer inline. Use a generous HTTP timeout.  **Pagination.** List endpoints accept `limit`/`offset` and return `{items, total, limit, offset}`.  **Errors.** Every non-2xx body is `{detail, code, request_id}`. `code` is a stable value from a closed set (see the `ErrorResponse` schema\'s `code` enum) — branch on it rather than parsing `detail`. Quota rejections return `429` `quota_exceeded`, with a `Retry-After` header unless the limit never resets; a feature the tenant\'s plan does not include returns `403` `feature_not_available`. Both carry `entitlement`: the key that refused, the plan in force, and either the usage against its cap or the public plans that include it. Transient lock contention returns a retryable `503`. Quote `request_id` (also the `x-request-id` response header) to support.  **Idempotency.** `POST /v1/workflow-runs` accepts an `idempotency_key` to dedupe retried run creation. `agent/ask` charges one message *before* running and does not release a client-cancelled call. 
+ * **Git commit** `development`  Knowledge Stack backend API for authentication and knowledge management.  ## Integrating (RPA / machine clients)  **Base URL.** Knowledge Stack is self-hosted — point at your own deployment host (see `servers`). The `localhost` entry is for local development only.  **Authentication.** Send `Authorization: Bearer <api-key>` on every request. Mint an API key once via `POST /v1/api-keys` from a signed-in browser session; the raw `sk-user-...` secret is returned **only** at creation, so store it then. A key inherits its owning user\'s live tenant role and path permissions — create RPA keys from a least-privilege user, and set `expires_at` for rotation. The `ks_uat` cookie scheme is browser-only and cannot be used by headless clients.  **Async work is polled, not pushed.** There are no outbound webhooks. - `POST /v1/documents/ingest` returns `201` immediately with a `workflow_id`;   poll `GET /v1/system-jobs/document_versions/{workflow_id}` until `status` is   terminal (anything other than `pending`/`processing`). The `Location` response   header points at this poll resource. - `POST /v1/workflow-runs/{run_id}/start` returns `202`; poll   `GET /v1/workflow-runs/{run_id}` until `execution_state` is `COMPLETED` or   `FAILED`. The `Location` header points at the run resource. - `POST /v1/agent/ask` is **synchronous** — it blocks until the agent finishes   and returns the answer inline. Use a generous HTTP timeout.  **Pagination.** List endpoints accept `limit`/`offset` and return `{items, total, limit, offset}`.  **Errors.** Every non-2xx body is `{detail, code, request_id}`. `code` is a stable value from a closed set (see the `ErrorResponse` schema\'s `code` enum) — branch on it rather than parsing `detail`. `detail` is a sentence, except on a `422` for a request that fails schema validation, where it is the list of field errors (`HTTPValidationError`). Quota rejections return `429` `quota_exceeded`, with a `Retry-After` header unless the limit never resets; a feature the tenant\'s plan does not include returns `403` `feature_not_available`. Both carry `entitlement`: the key that refused, the plan in force, and either the usage against its cap or the public plans that include it. Transient lock contention returns a retryable `503`. Quote `request_id` (also the `x-request-id` response header) to support.  **Idempotency.** `POST /v1/workflow-runs` and `POST /v1/dashboards` accept an `idempotency_key` in the body to dedupe a retried create. `agent/ask` charges one message *before* running and does not release a client-cancelled call. 
  *
  * The version of the OpenAPI document: development
  * 
@@ -78,6 +78,11 @@ import {
     SearchDashboardsResponseFromJSON,
     SearchDashboardsResponseToJSON,
 } from '../models/SearchDashboardsResponse';
+import {
+    type UnprocessableEntityResponse,
+    UnprocessableEntityResponseFromJSON,
+    UnprocessableEntityResponseToJSON,
+} from '../models/UnprocessableEntityResponse';
 
 export interface CheckDashboardSharingRequest {
     /**
@@ -204,7 +209,7 @@ export interface DashboardsApiInterface {
     createDashboardRequestOpts(requestParameters: CreateDashboardOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.
+     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.  A client that may retry (after a timeout or a lost response) sends an ``idempotency_key``. The first create with a key makes the dashboard; the same body with that key again makes nothing and answers 201 with that dashboard as the caller may read it now, and the same ``Location``. Two such requests at once create one dashboard. A create that fails keeps no key, so the retry runs. Without a key every call creates.
      * @summary Create Dashboard Handler
      * @param {CreateDashboardRequest} createDashboardRequest 
      * @param {*} [options] Override http request option.
@@ -214,7 +219,7 @@ export interface DashboardsApiInterface {
     createDashboardRaw(requestParameters: CreateDashboardOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DashboardResponse>>;
 
     /**
-     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.
+     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.  A client that may retry (after a timeout or a lost response) sends an ``idempotency_key``. The first create with a key makes the dashboard; the same body with that key again makes nothing and answers 201 with that dashboard as the caller may read it now, and the same ``Location``. Two such requests at once create one dashboard. A create that fails keeps no key, so the retry runs. Without a key every call creates.
      * Create Dashboard Handler
      */
     createDashboard(requestParameters: CreateDashboardOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DashboardResponse>;
@@ -228,7 +233,7 @@ export interface DashboardsApiInterface {
     discardDashboardDraftRequestOpts(requestParameters: DiscardDashboardDraftRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Throw the draft away; the published versions are untouched.
+     * Throw the draft away; the published versions are untouched.  204 whether or not there was a draft, so it is safe to send again.
      * @summary Discard Dashboard Draft Handler
      * @param {string} dashboardId The dashboard\&#39;s document id
      * @param {*} [options] Override http request option.
@@ -238,7 +243,7 @@ export interface DashboardsApiInterface {
     discardDashboardDraftRaw(requestParameters: DiscardDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Throw the draft away; the published versions are untouched.
+     * Throw the draft away; the published versions are untouched.  204 whether or not there was a draft, so it is safe to send again.
      * Discard Dashboard Draft Handler
      */
     discardDashboardDraft(requestParameters: DiscardDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -329,7 +334,7 @@ export interface DashboardsApiInterface {
     publishDashboardDraftRequestOpts(requestParameters: PublishDashboardDraftRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Make the draft the next version; it is the active one on return.
+     * Make the draft the next version; it is the active one on return.  Publishing clears the draft, so a publish sent again after one that succeeded is 409 ``no_draft`` and creates no second version.
      * @summary Publish Dashboard Draft Handler
      * @param {string} dashboardId The dashboard\&#39;s document id
      * @param {PublishDashboardRequest} publishDashboardRequest 
@@ -340,7 +345,7 @@ export interface DashboardsApiInterface {
     publishDashboardDraftRaw(requestParameters: PublishDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DashboardResponse>>;
 
     /**
-     * Make the draft the next version; it is the active one on return.
+     * Make the draft the next version; it is the active one on return.  Publishing clears the draft, so a publish sent again after one that succeeded is 409 ``no_draft`` and creates no second version.
      * Publish Dashboard Draft Handler
      */
     publishDashboardDraft(requestParameters: PublishDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DashboardResponse>;
@@ -355,7 +360,7 @@ export interface DashboardsApiInterface {
     queryDashboardDataRequestOpts(requestParameters: QueryDashboardDataOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s. A dataset the caller may not read, or that fails, is reported in place and does not fail the others.
+     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s.  Partial failure is part of a 200: every dataset asked for has an entry in ``datasets``, and one the caller may not read, that timed out or that fails carries that ``status`` and a ``message`` with no rows, while the others carry theirs. An HTTP error means the request as a whole was refused and no dataset ran.
      * @summary Query Dashboard Data Handler
      * @param {string} dashboardId The dashboard\&#39;s document id
      * @param {QueryDashboardDataRequest} queryDashboardDataRequest 
@@ -366,7 +371,7 @@ export interface DashboardsApiInterface {
     queryDashboardDataRaw(requestParameters: QueryDashboardDataOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DashboardDataResponse>>;
 
     /**
-     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s. A dataset the caller may not read, or that fails, is reported in place and does not fail the others.
+     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s.  Partial failure is part of a 200: every dataset asked for has an entry in ``datasets``, and one the caller may not read, that timed out or that fails carries that ``status`` and a ``message`` with no rows, while the others carry theirs. An HTTP error means the request as a whole was refused and no dataset ran.
      * Query Dashboard Data Handler
      */
     queryDashboardData(requestParameters: QueryDashboardDataOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DashboardDataResponse>;
@@ -505,7 +510,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.
+     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.  A client that may retry (after a timeout or a lost response) sends an ``idempotency_key``. The first create with a key makes the dashboard; the same body with that key again makes nothing and answers 201 with that dashboard as the caller may read it now, and the same ``Location``. Two such requests at once create one dashboard. A create that fails keeps no key, so the retry runs. Without a key every call creates.
      * Create Dashboard Handler
      */
     async createDashboardRaw(requestParameters: CreateDashboardOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DashboardResponse>> {
@@ -516,7 +521,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.
+     * Create an empty dashboard in a folder the caller can write to.  Inside a workflow run only its outputs folder (or a folder below it) is accepted; any other folder in a run is refused with 409 ``connector_in_run_refused``. A run\'s dashboard reaches people as a published copy, as its other outputs do.  A client that may retry (after a timeout or a lost response) sends an ``idempotency_key``. The first create with a key makes the dashboard; the same body with that key again makes nothing and answers 201 with that dashboard as the caller may read it now, and the same ``Location``. Two such requests at once create one dashboard. A create that fails keeps no key, so the retry runs. Without a key every call creates.
      * Create Dashboard Handler
      */
     async createDashboard(requestParameters: CreateDashboardOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DashboardResponse> {
@@ -560,7 +565,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Throw the draft away; the published versions are untouched.
+     * Throw the draft away; the published versions are untouched.  204 whether or not there was a draft, so it is safe to send again.
      * Discard Dashboard Draft Handler
      */
     async discardDashboardDraftRaw(requestParameters: DiscardDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -571,7 +576,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Throw the draft away; the published versions are untouched.
+     * Throw the draft away; the published versions are untouched.  204 whether or not there was a draft, so it is safe to send again.
      * Discard Dashboard Draft Handler
      */
     async discardDashboardDraft(requestParameters: DiscardDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -803,7 +808,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Make the draft the next version; it is the active one on return.
+     * Make the draft the next version; it is the active one on return.  Publishing clears the draft, so a publish sent again after one that succeeded is 409 ``no_draft`` and creates no second version.
      * Publish Dashboard Draft Handler
      */
     async publishDashboardDraftRaw(requestParameters: PublishDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DashboardResponse>> {
@@ -814,7 +819,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Make the draft the next version; it is the active one on return.
+     * Make the draft the next version; it is the active one on return.  Publishing clears the draft, so a publish sent again after one that succeeded is 409 ``no_draft`` and creates no second version.
      * Publish Dashboard Draft Handler
      */
     async publishDashboardDraft(requestParameters: PublishDashboardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DashboardResponse> {
@@ -868,7 +873,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s. A dataset the caller may not read, or that fails, is reported in place and does not fail the others.
+     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s.  Partial failure is part of a 200: every dataset asked for has an entry in ``datasets``, and one the caller may not read, that timed out or that fails carries that ``status`` and a ``message`` with no rows, while the others carry theirs. An HTTP error means the request as a whole was refused and no dataset ran.
      * Query Dashboard Data Handler
      */
     async queryDashboardDataRaw(requestParameters: QueryDashboardDataOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DashboardDataResponse>> {
@@ -879,7 +884,7 @@ export class DashboardsApi extends runtime.BaseAPI implements DashboardsApiInter
     }
 
     /**
-     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s. A dataset the caller may not read, or that fails, is reported in place and does not fail the others.
+     * Run the dashboard\'s saved queries as the caller.  Only filter values come from the request; the SQL is the saved spec\'s.  Partial failure is part of a 200: every dataset asked for has an entry in ``datasets``, and one the caller may not read, that timed out or that fails carries that ``status`` and a ``message`` with no rows, while the others carry theirs. An HTTP error means the request as a whole was refused and no dataset ran.
      * Query Dashboard Data Handler
      */
     async queryDashboardData(requestParameters: QueryDashboardDataOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DashboardDataResponse> {

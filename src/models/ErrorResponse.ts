@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Knowledge Stack API
- * **Git commit** `development`  Knowledge Stack backend API for authentication and knowledge management.  ## Integrating (RPA / machine clients)  **Base URL.** Knowledge Stack is self-hosted — point at your own deployment host (see `servers`). The `localhost` entry is for local development only.  **Authentication.** Send `Authorization: Bearer <api-key>` on every request. Mint an API key once via `POST /v1/api-keys` from a signed-in browser session; the raw `sk-user-...` secret is returned **only** at creation, so store it then. A key inherits its owning user\'s live tenant role and path permissions — create RPA keys from a least-privilege user, and set `expires_at` for rotation. The `ks_uat` cookie scheme is browser-only and cannot be used by headless clients.  **Async work is polled, not pushed.** There are no outbound webhooks. - `POST /v1/documents/ingest` returns `201` immediately with a `workflow_id`;   poll `GET /v1/system-jobs/document_versions/{workflow_id}` until `status` is   terminal (anything other than `pending`/`processing`). The `Location` response   header points at this poll resource. - `POST /v1/workflow-runs/{run_id}/start` returns `202`; poll   `GET /v1/workflow-runs/{run_id}` until `execution_state` is `COMPLETED` or   `FAILED`. The `Location` header points at the run resource. - `POST /v1/agent/ask` is **synchronous** — it blocks until the agent finishes   and returns the answer inline. Use a generous HTTP timeout.  **Pagination.** List endpoints accept `limit`/`offset` and return `{items, total, limit, offset}`.  **Errors.** Every non-2xx body is `{detail, code, request_id}`. `code` is a stable value from a closed set (see the `ErrorResponse` schema\'s `code` enum) — branch on it rather than parsing `detail`. Quota rejections return `429` `quota_exceeded`, with a `Retry-After` header unless the limit never resets; a feature the tenant\'s plan does not include returns `403` `feature_not_available`. Both carry `entitlement`: the key that refused, the plan in force, and either the usage against its cap or the public plans that include it. Transient lock contention returns a retryable `503`. Quote `request_id` (also the `x-request-id` response header) to support.  **Idempotency.** `POST /v1/workflow-runs` accepts an `idempotency_key` to dedupe retried run creation. `agent/ask` charges one message *before* running and does not release a client-cancelled call. 
+ * **Git commit** `development`  Knowledge Stack backend API for authentication and knowledge management.  ## Integrating (RPA / machine clients)  **Base URL.** Knowledge Stack is self-hosted — point at your own deployment host (see `servers`). The `localhost` entry is for local development only.  **Authentication.** Send `Authorization: Bearer <api-key>` on every request. Mint an API key once via `POST /v1/api-keys` from a signed-in browser session; the raw `sk-user-...` secret is returned **only** at creation, so store it then. A key inherits its owning user\'s live tenant role and path permissions — create RPA keys from a least-privilege user, and set `expires_at` for rotation. The `ks_uat` cookie scheme is browser-only and cannot be used by headless clients.  **Async work is polled, not pushed.** There are no outbound webhooks. - `POST /v1/documents/ingest` returns `201` immediately with a `workflow_id`;   poll `GET /v1/system-jobs/document_versions/{workflow_id}` until `status` is   terminal (anything other than `pending`/`processing`). The `Location` response   header points at this poll resource. - `POST /v1/workflow-runs/{run_id}/start` returns `202`; poll   `GET /v1/workflow-runs/{run_id}` until `execution_state` is `COMPLETED` or   `FAILED`. The `Location` header points at the run resource. - `POST /v1/agent/ask` is **synchronous** — it blocks until the agent finishes   and returns the answer inline. Use a generous HTTP timeout.  **Pagination.** List endpoints accept `limit`/`offset` and return `{items, total, limit, offset}`.  **Errors.** Every non-2xx body is `{detail, code, request_id}`. `code` is a stable value from a closed set (see the `ErrorResponse` schema\'s `code` enum) — branch on it rather than parsing `detail`. `detail` is a sentence, except on a `422` for a request that fails schema validation, where it is the list of field errors (`HTTPValidationError`). Quota rejections return `429` `quota_exceeded`, with a `Retry-After` header unless the limit never resets; a feature the tenant\'s plan does not include returns `403` `feature_not_available`. Both carry `entitlement`: the key that refused, the plan in force, and either the usage against its cap or the public plans that include it. Transient lock contention returns a retryable `503`. Quote `request_id` (also the `x-request-id` response header) to support.  **Idempotency.** `POST /v1/workflow-runs` and `POST /v1/dashboards` accept an `idempotency_key` in the body to dedupe a retried create. `agent/ask` charges one message *before* running and does not release a client-cancelled call. 
  *
  * The version of the OpenAPI document: development
  * 
@@ -20,6 +20,13 @@ import {
     SeatsErrorToJSON,
     SeatsErrorToJSONTyped,
 } from './SeatsError';
+import type { DraftConflict } from './DraftConflict';
+import {
+    DraftConflictFromJSON,
+    DraftConflictFromJSONTyped,
+    DraftConflictToJSON,
+    DraftConflictToJSONTyped,
+} from './DraftConflict';
 import type { PublishedCopies } from './PublishedCopies';
 import {
     PublishedCopiesFromJSON,
@@ -87,6 +94,10 @@ export interface ErrorResponse {
      * Set on 'has_published_copy': the live published copies the permanent delete would cut loose. Send the request again with published_copies=keep or delete.
      */
     publishedCopies?: PublishedCopies | null;
+    /**
+     * Set on 'conflict' from a dashboard draft route when the draft itself refused: why, and the revisions on a stale one.
+     */
+    draftConflict?: DraftConflict | null;
 }
 
 
@@ -103,6 +114,7 @@ export const ErrorResponseCodeEnum = {
     NoWorkspace: 'no_workspace',
     NotFound: 'not_found',
     Conflict: 'conflict',
+    IdempotencyKeyReused: 'idempotency_key_reused',
     Sealed: 'sealed',
     TenantDeactivated: 'tenant_deactivated',
     OnlyWorkspace: 'only_workspace',
@@ -208,6 +220,7 @@ export function ErrorResponseFromJSONTyped(json: any, ignoreDiscriminator: boole
         'scheduledChange': json['scheduled_change'] === undefined ? undefined : json['scheduled_change'] === null ? null : ScheduledChangeFromJSON(json['scheduled_change']),
         'sealedBy': json['sealed_by'] === undefined ? undefined : json['sealed_by'] === null ? null : SealedByFromJSON(json['sealed_by']),
         'publishedCopies': json['published_copies'] === undefined ? undefined : json['published_copies'] === null ? null : PublishedCopiesFromJSON(json['published_copies']),
+        'draftConflict': json['draft_conflict'] === undefined ? undefined : json['draft_conflict'] === null ? null : DraftConflictFromJSON(json['draft_conflict']),
     };
 }
 
@@ -230,6 +243,7 @@ export function ErrorResponseToJSONTyped(value?: ErrorResponse | null, ignoreDis
         'scheduled_change': ScheduledChangeToJSON(value['scheduledChange']),
         'sealed_by': SealedByToJSON(value['sealedBy']),
         'published_copies': PublishedCopiesToJSON(value['publishedCopies']),
+        'draft_conflict': DraftConflictToJSON(value['draftConflict']),
     };
 }
 
