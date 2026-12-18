@@ -421,6 +421,7 @@ docs/PathPartResponse.md
 docs/PathPartTagsResponse.md
 docs/PathPartsApi.md
 docs/PendingMemoryChunkResponse.md
+docs/PendingSteer.md
 docs/PermissionAction.md
 docs/PermissionResponse.md
 docs/PhoneValidationResponse.md
@@ -522,6 +523,11 @@ docs/SpreadsheetTableResponse.md
 docs/SpreadsheetTableStatus.md
 docs/StartAuthorizationResponse.md
 docs/StartWorkflowRunRequest.md
+docs/SteerThreadRequest.md
+docs/SteerThreadResponse.md
+docs/SteeringCommand.md
+docs/SteeringFailureReason.md
+docs/SteeringStatus.md
 docs/Step.md
 docs/StepKind.md
 docs/StructuredChange.md
@@ -1094,6 +1100,7 @@ src/models/PathPartApprovalState.ts
 src/models/PathPartResponse.ts
 src/models/PathPartTagsResponse.ts
 src/models/PendingMemoryChunkResponse.ts
+src/models/PendingSteer.ts
 src/models/PermissionAction.ts
 src/models/PermissionResponse.ts
 src/models/PhoneValidationResponse.ts
@@ -1192,6 +1199,11 @@ src/models/SpreadsheetTableResponse.ts
 src/models/SpreadsheetTableStatus.ts
 src/models/StartAuthorizationResponse.ts
 src/models/StartWorkflowRunRequest.ts
+src/models/SteerThreadRequest.ts
+src/models/SteerThreadResponse.ts
+src/models/SteeringCommand.ts
+src/models/SteeringFailureReason.ts
+src/models/SteeringStatus.ts
 src/models/Step.ts
 src/models/StepKind.ts
 src/models/StructuredChange.ts

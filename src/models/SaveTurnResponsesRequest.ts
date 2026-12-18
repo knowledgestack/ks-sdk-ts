@@ -73,6 +73,7 @@ export interface SaveTurnResponsesRequest {
  */
 export const SaveTurnResponsesRequestModeEnum = {
     Checkpoint: 'checkpoint',
+    Reserve: 'reserve',
     Reset: 'reset',
     Final: 'final',
 } as const;

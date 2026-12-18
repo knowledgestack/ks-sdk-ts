@@ -13,6 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import type { SteeringStatus } from './SteeringStatus';
+import {
+    SteeringStatusFromJSON,
+    SteeringStatusFromJSONTyped,
+    SteeringStatusToJSON,
+    SteeringStatusToJSONTyped,
+} from './SteeringStatus';
 import type { EnrichedThreadMessageContent } from './EnrichedThreadMessageContent';
 import {
     EnrichedThreadMessageContentFromJSON,
@@ -53,6 +60,10 @@ export interface ThreadMessageResponse {
      * Execution owning this model response
      */
     turnId?: string | null;
+    /**
+     * 
+     */
+    steering?: SteeringStatus | null;
     /**
      * Sequence number (from path_part.name)
      */
@@ -146,6 +157,7 @@ export function ThreadMessageResponseFromJSONTyped(json: any, ignoreDiscriminato
         'id': json['id'],
         'pathPartId': json['path_part_id'],
         'turnId': json['turn_id'] === undefined ? undefined : json['turn_id'] === null ? null : json['turn_id'],
+        'steering': json['steering'] === undefined ? undefined : json['steering'] === null ? null : SteeringStatusFromJSON(json['steering']),
         'sequence': json['sequence'],
         'role': MessageRoleFromJSON(json['role']),
         'content': EnrichedThreadMessageContentFromJSON(json['content']),
@@ -173,6 +185,7 @@ export function ThreadMessageResponseToJSONTyped(value?: ThreadMessageResponse |
         'id': value['id'],
         'path_part_id': value['pathPartId'],
         'turn_id': value['turnId'],
+        'steering': SteeringStatusToJSON(value['steering']),
         'sequence': value['sequence'],
         'role': MessageRoleToJSON(value['role']),
         'content': EnrichedThreadMessageContentToJSON(value['content']),

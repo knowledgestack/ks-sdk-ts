@@ -44,6 +44,11 @@ import {
     PaginatedResponseThreadMessageResponseToJSON,
 } from '../models/PaginatedResponseThreadMessageResponse';
 import {
+    type PendingSteer,
+    PendingSteerFromJSON,
+    PendingSteerToJSON,
+} from '../models/PendingSteer';
+import {
     type SaveTurnResponsesRequest,
     SaveTurnResponsesRequestFromJSON,
     SaveTurnResponsesRequestToJSON,
@@ -54,10 +59,26 @@ import {
     SortDirectionToJSON,
 } from '../models/SortDirection';
 import {
+    type SteeringCommand,
+    SteeringCommandFromJSON,
+    SteeringCommandToJSON,
+} from '../models/SteeringCommand';
+import {
     type ThreadMessageResponse,
     ThreadMessageResponseFromJSON,
     ThreadMessageResponseToJSON,
 } from '../models/ThreadMessageResponse';
+
+export interface ControlThreadSteeringRequest {
+    /**
+     * 
+     */
+    threadId: string;
+    /**
+     * 
+     */
+    steeringCommand: SteeringCommand;
+}
 
 export interface CreateThreadMessageOperationRequest {
     /**
@@ -168,6 +189,32 @@ export interface SaveTurnResponsesOperationRequest {
  * @interface ThreadMessagesApiInterface
  */
 export interface ThreadMessagesApiInterface {
+    /**
+     * Creates request options for controlThreadSteering without sending the request
+     * @param {string} threadId 
+     * @param {SteeringCommand} steeringCommand 
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    controlThreadSteeringRequestOpts(requestParameters: ControlThreadSteeringRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Register a writer, read or apply corrections, or close steering before settlement.
+     * @summary Control Thread Steering Handler
+     * @param {string} threadId 
+     * @param {SteeringCommand} steeringCommand 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ThreadMessagesApiInterface
+     */
+    controlThreadSteeringRaw(requestParameters: ControlThreadSteeringRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<PendingSteer>>>;
+
+    /**
+     * Register a writer, read or apply corrections, or close steering before settlement.
+     * Control Thread Steering Handler
+     */
+    controlThreadSteering(requestParameters: ControlThreadSteeringRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<PendingSteer>>;
+
     /**
      * Creates request options for createThreadMessage without sending the request
      * @param {string} threadId 
@@ -348,6 +395,71 @@ export interface ThreadMessagesApiInterface {
  * 
  */
 export class ThreadMessagesApi extends runtime.BaseAPI implements ThreadMessagesApiInterface {
+
+    /**
+     * Creates request options for controlThreadSteering without sending the request
+     */
+    async controlThreadSteeringRequestOpts(requestParameters: ControlThreadSteeringRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling controlThreadSteering().'
+            );
+        }
+
+        if (requestParameters['steeringCommand'] == null) {
+            throw new runtime.RequiredError(
+                'steeringCommand',
+                'Required parameter "steeringCommand" was null or undefined when calling controlThreadSteering().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/threads/{thread_id}/messages/steering`;
+        urlPath = urlPath.replace('{thread_id}', encodeURIComponent(String(requestParameters['threadId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SteeringCommandToJSON(requestParameters['steeringCommand']),
+        };
+    }
+
+    /**
+     * Register a writer, read or apply corrections, or close steering before settlement.
+     * Control Thread Steering Handler
+     */
+    async controlThreadSteeringRaw(requestParameters: ControlThreadSteeringRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<PendingSteer>>> {
+        const requestOptions = await this.controlThreadSteeringRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(PendingSteerFromJSON));
+    }
+
+    /**
+     * Register a writer, read or apply corrections, or close steering before settlement.
+     * Control Thread Steering Handler
+     */
+    async controlThreadSteering(requestParameters: ControlThreadSteeringRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<PendingSteer>> {
+        const response = await this.controlThreadSteeringRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for createThreadMessage without sending the request

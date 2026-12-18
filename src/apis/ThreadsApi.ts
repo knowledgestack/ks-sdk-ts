@@ -44,6 +44,16 @@ import {
     SortDirectionToJSON,
 } from '../models/SortDirection';
 import {
+    type SteerThreadRequest,
+    SteerThreadRequestFromJSON,
+    SteerThreadRequestToJSON,
+} from '../models/SteerThreadRequest';
+import {
+    type SteerThreadResponse,
+    SteerThreadResponseFromJSON,
+    SteerThreadResponseToJSON,
+} from '../models/SteerThreadResponse';
+import {
     type ThreadDocumentRole,
     ThreadDocumentRoleFromJSON,
     ThreadDocumentRoleToJSON,
@@ -170,6 +180,17 @@ export interface SendUserMessageRequest {
      * 
      */
     userMessageRequest: UserMessageRequest;
+}
+
+export interface SteerThreadOperationRequest {
+    /**
+     * 
+     */
+    threadId: string;
+    /**
+     * 
+     */
+    steerThreadRequest: SteerThreadRequest;
 }
 
 export interface StreamThreadRequest {
@@ -381,6 +402,32 @@ export interface ThreadsApiInterface {
      * Send User Message Handler
      */
     sendUserMessage(requestParameters: SendUserMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserMessageResponse>;
+
+    /**
+     * Creates request options for steerThread without sending the request
+     * @param {string} threadId 
+     * @param {SteerThreadRequest} steerThreadRequest 
+     * @throws {RequiredError}
+     * @memberof ThreadsApiInterface
+     */
+    steerThreadRequestOpts(requestParameters: SteerThreadOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * Save a correction for the specified active turn without starting a new turn.
+     * @summary Steer Thread Handler
+     * @param {string} threadId 
+     * @param {SteerThreadRequest} steerThreadRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ThreadsApiInterface
+     */
+    steerThreadRaw(requestParameters: SteerThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SteerThreadResponse>>;
+
+    /**
+     * Save a correction for the specified active turn without starting a new turn.
+     * Steer Thread Handler
+     */
+    steerThread(requestParameters: SteerThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SteerThreadResponse>;
 
     /**
      * Creates request options for streamThread without sending the request
@@ -838,6 +885,71 @@ export class ThreadsApi extends runtime.BaseAPI implements ThreadsApiInterface {
      */
     async sendUserMessage(requestParameters: SendUserMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserMessageResponse> {
         const response = await this.sendUserMessageRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for steerThread without sending the request
+     */
+    async steerThreadRequestOpts(requestParameters: SteerThreadOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling steerThread().'
+            );
+        }
+
+        if (requestParameters['steerThreadRequest'] == null) {
+            throw new runtime.RequiredError(
+                'steerThreadRequest',
+                'Required parameter "steerThreadRequest" was null or undefined when calling steerThread().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/threads/{thread_id}/steer`;
+        urlPath = urlPath.replace('{thread_id}', encodeURIComponent(String(requestParameters['threadId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SteerThreadRequestToJSON(requestParameters['steerThreadRequest']),
+        };
+    }
+
+    /**
+     * Save a correction for the specified active turn without starting a new turn.
+     * Steer Thread Handler
+     */
+    async steerThreadRaw(requestParameters: SteerThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SteerThreadResponse>> {
+        const requestOptions = await this.steerThreadRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SteerThreadResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Save a correction for the specified active turn without starting a new turn.
+     * Steer Thread Handler
+     */
+    async steerThread(requestParameters: SteerThreadOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SteerThreadResponse> {
+        const response = await this.steerThreadRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

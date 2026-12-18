@@ -23,6 +23,10 @@ export interface ActiveTurn {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    canSteer?: boolean;
 }
 export const ActiveTurnPropertyValidationAttributesMap: {
     [property: string]: {
@@ -63,6 +67,7 @@ export function ActiveTurnFromJSONTyped(json: any, ignoreDiscriminator: boolean)
     return {
         
         'id': json['id'],
+        'canSteer': json['can_steer'] == null ? undefined : json['can_steer'],
     };
 }
 
@@ -78,6 +83,7 @@ export function ActiveTurnToJSONTyped(value?: ActiveTurn | null, ignoreDiscrimin
     return {
         
         'id': value['id'],
+        'can_steer': value['canSteer'],
     };
 }
 
