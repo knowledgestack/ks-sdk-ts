@@ -122,11 +122,11 @@ export interface WorkflowDefinitionResponse {
      */
     commonFilePathPartIds?: Array<string>;
     /**
-     * FOLDER path_part that run outputs are published into; null when none is set, or the folder was purged.
+     * FOLDER path_part a new run starts with as its ``publish_path_part_id``; null when none is set, or the folder was purged.
      */
     defaultPublishPathPartId?: string | null;
     /**
-     * Whether a new run publishes its outputs on its own by default. A purged folder leaves it as stored, for a folder set later, but while ``default_publish_path_part_id`` is null runs that omit their own ``auto_publish`` (and scheduled runs) get false. Clients should show it off and disabled while ``default_publish_path_part_id`` is null. A run made before the purge keeps its own value, and each of its outputs records ``DESTINATION_MISSING``.
+     * Whether a new run publishes its outputs on its own by default. A purged folder leaves it as stored, for a folder set later, but while ``default_publish_path_part_id`` is null runs that omit their own ``auto_publish`` (and scheduled runs) get false. Clients should show it off and disabled while ``default_publish_path_part_id`` is null. A run made before the purge keeps its own value, and each of its outputs records ``DESTINATION_MISSING`` if that was its folder too.
      */
     autoPublish: boolean;
     /**

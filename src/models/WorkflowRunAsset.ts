@@ -108,13 +108,17 @@ export interface WorkflowRunAsset {
      */
     origin?: InputOrigin;
     /**
-     * Where an output was published, or why its automatic publish failed. ``null`` when it has no live copy and no failure, and on input assets. The copy's ids are null when the caller cannot read it.
+     * Where an output was published, or why its automatic publish failed. ``null`` when it has no live copy and no failure, and on input assets. The copy's ids and path are null when the caller cannot read it.
      */
     publication?: OutputPublication | null;
     /**
      * 
      */
     status?: OutputStatus;
+    /**
+     * Whether approving this output now also publishes it on its own: it is ``PENDING_APPROVAL`` in a ``COMPLETED`` run with ``auto_publish`` and a publish folder, and was neither published nor refused since it was last unapproved. The folder itself is not checked, so the publish may still fail with a ``publication.failure_code``. False on input assets.
+     */
+    publishesOnApproval?: boolean;
 }
 
 
@@ -171,6 +175,7 @@ export function WorkflowRunAssetFromJSONTyped(json: any, ignoreDiscriminator: bo
         'origin': json['origin'] == null ? undefined : InputOriginFromJSON(json['origin']),
         'publication': json['publication'] === undefined ? undefined : json['publication'] === null ? null : OutputPublicationFromJSON(json['publication']),
         'status': json['status'] == null ? undefined : OutputStatusFromJSON(json['status']),
+        'publishesOnApproval': json['publishes_on_approval'] == null ? undefined : json['publishes_on_approval'],
     };
 }
 
@@ -195,6 +200,7 @@ export function WorkflowRunAssetToJSONTyped(value?: WorkflowRunAsset | null, ign
         'origin': InputOriginToJSON(value['origin']),
         'publication': OutputPublicationToJSON(value['publication']),
         'status': OutputStatusToJSON(value['status']),
+        'publishes_on_approval': value['publishesOnApproval'],
     };
 }
 

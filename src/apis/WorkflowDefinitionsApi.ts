@@ -115,7 +115,11 @@ export interface CreateWorkflowRunRequest {
      */
     selectedSkillIds?: string | null;
     /**
-     * Whether the run publishes its outputs into the workflow\'s ``default_publish_path_part_id`` on its own. Omit to use the workflow\'s ``auto_publish``, off while it has no folder (never set, or purged); an explicit true needs that folder (422).
+     * FOLDER path_part this run\'s outputs are published into. Omit to start with the workflow\'s ``default_publish_path_part_id``. A folder sent here is checked as the workflow\'s is: the caller needs write access to it (403), a trashed or unknown one is a 404, one inside a workflow run, sealed by an approval or otherwise system-managed a 422 ``invalid_publish_destination``, and one in a skill or memory tree a 409 ``managed_path``.
+     */
+    publishPathPartId?: string | null;
+    /**
+     * Whether the run publishes its outputs into its publish folder on its own. Omit to use the workflow\'s ``auto_publish``, off while the workflow has no folder (never set, or purged); an explicit true needs a folder, sent here or the workflow\'s (422).
      */
     autoPublish?: boolean | null;
 }
@@ -295,7 +299,8 @@ export interface WorkflowDefinitionsApiInterface {
      * @param {string} [userMessage] Optional note carried to the auto-start dispatch (the equivalent of the Start endpoint\\\&#39;s &#x60;&#x60;user_message&#x60;&#x60; for a self-starting run). Applied only when &#x60;&#x60;auto_start&#x60;&#x60; fires.
      * @param {string} [name] Optional display name for the run. Omit to default to the run\\\&#39;s UUID; rename later via PATCH. Must be unique among sibling runs under this definition\\\&#39;s &#x60;&#x60;runs/&#x60;&#x60; folder — a collision returns 409.
      * @param {string} [selectedSkillIds] JSON array of SKILL PDO UUIDs to force-load into this run ON TOP of the definition\\\&#39;s prefill — the run\\\&#39;s skills are the definition\\\&#39;s list plus these additions. Each must be a SKILL the caller can read (else 400/403). Optional; omit to run with just the definition\\\&#39;s skills.
-     * @param {boolean} [autoPublish] Whether the run publishes its outputs into the workflow\\\&#39;s &#x60;&#x60;default_publish_path_part_id&#x60;&#x60; on its own. Omit to use the workflow\\\&#39;s &#x60;&#x60;auto_publish&#x60;&#x60;, off while it has no folder (never set, or purged); an explicit true needs that folder (422).
+     * @param {string} [publishPathPartId] FOLDER path_part this run\\\&#39;s outputs are published into. Omit to start with the workflow\\\&#39;s &#x60;&#x60;default_publish_path_part_id&#x60;&#x60;. A folder sent here is checked as the workflow\\\&#39;s is: the caller needs write access to it (403), a trashed or unknown one is a 404, one inside a workflow run, sealed by an approval or otherwise system-managed a 422 &#x60;&#x60;invalid_publish_destination&#x60;&#x60;, and one in a skill or memory tree a 409 &#x60;&#x60;managed_path&#x60;&#x60;.
+     * @param {boolean} [autoPublish] Whether the run publishes its outputs into its publish folder on its own. Omit to use the workflow\\\&#39;s &#x60;&#x60;auto_publish&#x60;&#x60;, off while the workflow has no folder (never set, or purged); an explicit true needs a folder, sent here or the workflow\\\&#39;s (422).
      * @throws {RequiredError}
      * @memberof WorkflowDefinitionsApiInterface
      */
@@ -312,7 +317,8 @@ export interface WorkflowDefinitionsApiInterface {
      * @param {string} [userMessage] Optional note carried to the auto-start dispatch (the equivalent of the Start endpoint\\\&#39;s &#x60;&#x60;user_message&#x60;&#x60; for a self-starting run). Applied only when &#x60;&#x60;auto_start&#x60;&#x60; fires.
      * @param {string} [name] Optional display name for the run. Omit to default to the run\\\&#39;s UUID; rename later via PATCH. Must be unique among sibling runs under this definition\\\&#39;s &#x60;&#x60;runs/&#x60;&#x60; folder — a collision returns 409.
      * @param {string} [selectedSkillIds] JSON array of SKILL PDO UUIDs to force-load into this run ON TOP of the definition\\\&#39;s prefill — the run\\\&#39;s skills are the definition\\\&#39;s list plus these additions. Each must be a SKILL the caller can read (else 400/403). Optional; omit to run with just the definition\\\&#39;s skills.
-     * @param {boolean} [autoPublish] Whether the run publishes its outputs into the workflow\\\&#39;s &#x60;&#x60;default_publish_path_part_id&#x60;&#x60; on its own. Omit to use the workflow\\\&#39;s &#x60;&#x60;auto_publish&#x60;&#x60;, off while it has no folder (never set, or purged); an explicit true needs that folder (422).
+     * @param {string} [publishPathPartId] FOLDER path_part this run\\\&#39;s outputs are published into. Omit to start with the workflow\\\&#39;s &#x60;&#x60;default_publish_path_part_id&#x60;&#x60;. A folder sent here is checked as the workflow\\\&#39;s is: the caller needs write access to it (403), a trashed or unknown one is a 404, one inside a workflow run, sealed by an approval or otherwise system-managed a 422 &#x60;&#x60;invalid_publish_destination&#x60;&#x60;, and one in a skill or memory tree a 409 &#x60;&#x60;managed_path&#x60;&#x60;.
+     * @param {boolean} [autoPublish] Whether the run publishes its outputs into its publish folder on its own. Omit to use the workflow\\\&#39;s &#x60;&#x60;auto_publish&#x60;&#x60;, off while the workflow has no folder (never set, or purged); an explicit true needs a folder, sent here or the workflow\\\&#39;s (422).
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WorkflowDefinitionsApiInterface
@@ -643,6 +649,10 @@ export class WorkflowDefinitionsApi extends runtime.BaseAPI implements WorkflowD
 
         if (requestParameters['selectedSkillIds'] != null) {
             formParams.append('selected_skill_ids', requestParameters['selectedSkillIds'] as any);
+        }
+
+        if (requestParameters['publishPathPartId'] != null) {
+            formParams.append('publish_path_part_id', requestParameters['publishPathPartId'] as any);
         }
 
         if (requestParameters['autoPublish'] != null) {

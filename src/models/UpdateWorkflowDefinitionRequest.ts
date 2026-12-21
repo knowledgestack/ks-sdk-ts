@@ -76,7 +76,7 @@ export interface UpdateWorkflowDefinitionRequest {
      */
     commonFilePathPartIds?: Array<string> | null;
     /**
-     * FOLDER path_part that run outputs are published into. Omit to keep the stored folder; pass null to clear it. A new folder is checked as on create.
+     * FOLDER path_part a new run starts with as its ``publish_path_part_id``. Omit to keep the stored folder; pass null to clear it. A new folder is checked as on create. Existing runs keep the folder they have.
      */
     defaultPublishPathPartId?: string | null;
     /**

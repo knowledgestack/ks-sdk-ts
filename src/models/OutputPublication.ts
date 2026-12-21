@@ -48,6 +48,10 @@ export interface OutputPublication {
      */
     publishedPathPartId: string | null;
     /**
+     * The copy's full path, its name included; null as its ids are
+     */
+    publishedMaterializedPath: string | null;
+    /**
      * 
      */
     failureCode?: PublishFailureCode;
@@ -81,6 +85,7 @@ export function instanceOfOutputPublication(value: object): value is OutputPubli
     if ((!('sourceDocumentId' in (value as Record<string, any>)) && !('source_document_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['sourceDocumentId'] === undefined && (value as Record<string, any>)['source_document_id'] === undefined)) return false;
     if ((!('publishedDocumentId' in (value as Record<string, any>)) && !('published_document_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['publishedDocumentId'] === undefined && (value as Record<string, any>)['published_document_id'] === undefined)) return false;
     if ((!('publishedPathPartId' in (value as Record<string, any>)) && !('published_path_part_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['publishedPathPartId'] === undefined && (value as Record<string, any>)['published_path_part_id'] === undefined)) return false;
+    if ((!('publishedMaterializedPath' in (value as Record<string, any>)) && !('published_materialized_path' in (value as Record<string, any>))) || ((value as Record<string, any>)['publishedMaterializedPath'] === undefined && (value as Record<string, any>)['published_materialized_path'] === undefined)) return false;
     return true;
 }
 
@@ -97,6 +102,7 @@ export function OutputPublicationFromJSONTyped(json: any, ignoreDiscriminator: b
         'sourceDocumentId': json['source_document_id'],
         'publishedDocumentId': json['published_document_id'],
         'publishedPathPartId': json['published_path_part_id'],
+        'publishedMaterializedPath': json['published_materialized_path'],
         'failureCode': json['failure_code'] == null ? undefined : PublishFailureCodeFromJSON(json['failure_code']),
     };
 }
@@ -115,6 +121,7 @@ export function OutputPublicationToJSONTyped(value?: OutputPublication | null, i
         'source_document_id': value['sourceDocumentId'],
         'published_document_id': value['publishedDocumentId'],
         'published_path_part_id': value['publishedPathPartId'],
+        'published_materialized_path': value['publishedMaterializedPath'],
         'failure_code': PublishFailureCodeToJSON(value['failureCode']),
     };
 }

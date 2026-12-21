@@ -80,11 +80,11 @@ export interface CreateWorkflowDefinitionRequest {
      */
     commonFilePathPartIds?: Array<string>;
     /**
-     * FOLDER path_part that run outputs are published into. The caller needs write access to it. The Shared and Private roots (``/shared``, ``/users/{user_id}``) qualify; a folder inside a workflow run, sealed by an approval or otherwise system-managed is refused with 422 ``invalid_publish_destination``, and one in a skill or memory tree with 409 ``managed_path``.
+     * FOLDER path_part a new run starts with as its ``publish_path_part_id``, where its outputs are published; each run may choose another. The caller needs write access to it. The Shared and Private roots (``/shared``, ``/users/{user_id}``) qualify; a folder inside a workflow run, sealed by an approval or otherwise system-managed is refused with 422 ``invalid_publish_destination``, and one in a skill or memory tree with 409 ``managed_path``.
      */
     defaultPublishPathPartId?: string | null;
     /**
-     * Whether runs publish their outputs into ``default_publish_path_part_id`` on their own; each run may override it. Needs ``default_publish_path_part_id``. Omit (or pass null) for the default: on when the definition has a folder and its runs need no approval, off otherwise.
+     * Whether runs publish their outputs on their own; each run may override it. Needs ``default_publish_path_part_id``. Omit (or pass null) for the default: on when the definition has a folder and its runs need no approval, off otherwise.
      */
     autoPublish?: boolean | null;
 }

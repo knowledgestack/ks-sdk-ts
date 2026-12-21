@@ -41,7 +41,11 @@ export interface UpdateWorkflowRunRequest {
      */
     userMessage?: string | null;
     /**
-     * Turn auto-publish on or off for this draft (see ``CreateWorkflowRunRequest.auto_publish``). ``null`` leaves it unchanged. Turning it on needs the workflow's ``default_publish_path_part_id`` (422); restating the run's current value is never refused.
+     * FOLDER path_part this draft's outputs are published into. ``null`` leaves it unchanged. A new folder is checked as on create; restating the run's current one is never refused.
+     */
+    publishPathPartId?: string | null;
+    /**
+     * Turn auto-publish on or off for this draft (see ``CreateWorkflowRunRequest.auto_publish``). ``null`` leaves it unchanged. Turning it on needs a folder, the run's own or ``publish_path_part_id`` in the same request (422); restating the run's current value is never refused.
      */
     autoPublish?: boolean | null;
 }
@@ -100,6 +104,7 @@ export function UpdateWorkflowRunRequestFromJSONTyped(json: any, ignoreDiscrimin
         'name': json['name'] === undefined ? undefined : json['name'] === null ? null : json['name'],
         'autoStart': json['auto_start'] === undefined ? undefined : json['auto_start'] === null ? null : json['auto_start'],
         'userMessage': json['user_message'] === undefined ? undefined : json['user_message'] === null ? null : json['user_message'],
+        'publishPathPartId': json['publish_path_part_id'] === undefined ? undefined : json['publish_path_part_id'] === null ? null : json['publish_path_part_id'],
         'autoPublish': json['auto_publish'] === undefined ? undefined : json['auto_publish'] === null ? null : json['auto_publish'],
     };
 }
@@ -119,6 +124,7 @@ export function UpdateWorkflowRunRequestToJSONTyped(value?: UpdateWorkflowRunReq
         'name': value['name'],
         'auto_start': value['autoStart'],
         'user_message': value['userMessage'],
+        'publish_path_part_id': value['publishPathPartId'],
         'auto_publish': value['autoPublish'],
     };
 }
