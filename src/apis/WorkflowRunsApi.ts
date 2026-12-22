@@ -602,7 +602,7 @@ export interface WorkflowRunsApiInterface {
     stopWorkflowRunRequestOpts(requestParameters: StopWorkflowRunRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_failed`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
+     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_stopped`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
      * @summary Stop Workflow Run Handler
      * @param {string} runId 
      * @param {*} [options] Override http request option.
@@ -612,7 +612,7 @@ export interface WorkflowRunsApiInterface {
     stopWorkflowRunRaw(requestParameters: StopWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>>;
 
     /**
-     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_failed`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
+     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_stopped`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
      * Stop Workflow Run Handler
      */
     stopWorkflowRun(requestParameters: StopWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse>;
@@ -1390,7 +1390,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_failed`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
+     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_stopped`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
      * Stop Workflow Run Handler
      */
     async stopWorkflowRunRaw(requestParameters: StopWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunResponse>> {
@@ -1401,7 +1401,7 @@ export class WorkflowRunsApi extends runtime.BaseAPI implements WorkflowRunsApiI
     }
 
     /**
-     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_failed`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
+     * Stop a running workflow run, terminalizing it so its thread un-bricks.  Marks the run ``FAILED`` (\"Stopped by user\") with a pure DB write (no Temporal dependency, so it also recovers a run stranded ``IN_PROGRESS`` by a lost cancel callback), then best-effort revokes the streaming reply\'s lease and cancels the Temporal workflow. Redis blocks new fragments while the runner saves interrupted responses. The finalizer publishes the committed outcome.  Idempotent: a terminal or not-yet-started run is returned unchanged (the ``mark_run_stopped`` guard + the callback\'s ``already_terminal`` no-op keep a real completion landing concurrently safe).
      * Stop Workflow Run Handler
      */
     async stopWorkflowRun(requestParameters: StopWorkflowRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowRunResponse> {
