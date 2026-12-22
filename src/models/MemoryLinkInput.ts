@@ -13,36 +13,22 @@
  */
 
 import { mapValues } from '../runtime';
-import type { MemoryScope } from './MemoryScope';
-import {
-    MemoryScopeFromJSON,
-    MemoryScopeFromJSONTyped,
-    MemoryScopeToJSON,
-    MemoryScopeToJSONTyped,
-} from './MemoryScope';
-
 /**
  * 
  * @export
- * @interface MemoryBodyResponse
+ * @interface MemoryLinkInput
  */
-export interface MemoryBodyResponse {
+export interface MemoryLinkInput {
     /**
      * 
      */
-    scope: MemoryScope;
+    pathPartId: string;
     /**
      * 
      */
-    ownerId: string;
-    /**
-     * 
-     */
-    body: string;
+    versionId?: string | null;
 }
-
-
-export const MemoryBodyResponsePropertyValidationAttributesMap: {
+export const MemoryLinkInputPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
         required?: boolean,
@@ -63,45 +49,41 @@ export const MemoryBodyResponsePropertyValidationAttributesMap: {
 
 
 /**
- * Check if a given object implements the MemoryBodyResponse interface.
+ * Check if a given object implements the MemoryLinkInput interface.
  */
-export function instanceOfMemoryBodyResponse(value: object): value is MemoryBodyResponse {
-    if (!('scope' in value) || value['scope'] === undefined) return false;
-    if ((!('ownerId' in (value as Record<string, any>)) && !('owner_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['ownerId'] === undefined && (value as Record<string, any>)['owner_id'] === undefined)) return false;
-    if (!('body' in value) || value['body'] === undefined) return false;
+export function instanceOfMemoryLinkInput(value: object): value is MemoryLinkInput {
+    if ((!('pathPartId' in (value as Record<string, any>)) && !('path_part_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['pathPartId'] === undefined && (value as Record<string, any>)['path_part_id'] === undefined)) return false;
     return true;
 }
 
-export function MemoryBodyResponseFromJSON(json: any): MemoryBodyResponse {
-    return MemoryBodyResponseFromJSONTyped(json, false);
+export function MemoryLinkInputFromJSON(json: any): MemoryLinkInput {
+    return MemoryLinkInputFromJSONTyped(json, false);
 }
 
-export function MemoryBodyResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryBodyResponse {
+export function MemoryLinkInputFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryLinkInput {
     if (json == null) {
         return json;
     }
     return {
         
-        'scope': MemoryScopeFromJSON(json['scope']),
-        'ownerId': json['owner_id'],
-        'body': json['body'],
+        'pathPartId': json['path_part_id'],
+        'versionId': json['version_id'] === undefined ? undefined : json['version_id'] === null ? null : json['version_id'],
     };
 }
 
-export function MemoryBodyResponseToJSON(json: any): MemoryBodyResponse {
-    return MemoryBodyResponseToJSONTyped(json, false);
+export function MemoryLinkInputToJSON(json: any): MemoryLinkInput {
+    return MemoryLinkInputToJSONTyped(json, false);
 }
 
-export function MemoryBodyResponseToJSONTyped(value?: MemoryBodyResponse | null, ignoreDiscriminator: boolean = false): any {
+export function MemoryLinkInputToJSONTyped(value?: MemoryLinkInput | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'scope': MemoryScopeToJSON(value['scope']),
-        'owner_id': value['ownerId'],
-        'body': value['body'],
+        'path_part_id': value['pathPartId'],
+        'version_id': value['versionId'],
     };
 }
 

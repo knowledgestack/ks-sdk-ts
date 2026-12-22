@@ -50,6 +50,10 @@ export interface DiagnosticTraceItem {
      */
     kind: TraceKind;
     /**
+     * Whether this is a background chat memory review.
+     */
+    memoryReview?: boolean;
+    /**
      * 
      */
     reason?: DiagnosticTraceFailureReason;
@@ -244,6 +248,7 @@ export function DiagnosticTraceItemFromJSONTyped(json: any, ignoreDiscriminator:
         
         'status': DiagnosticTraceStatusFromJSON(json['status']),
         'kind': TraceKindFromJSON(json['kind']),
+        'memoryReview': json['memory_review'] == null ? undefined : json['memory_review'],
         'reason': json['reason'] == null ? undefined : DiagnosticTraceFailureReasonFromJSON(json['reason']),
         'traceId': json['trace_id'],
         'runId': json['run_id'] === undefined ? undefined : json['run_id'] === null ? null : json['run_id'],
@@ -297,6 +302,7 @@ export function DiagnosticTraceItemToJSONTyped(value?: DiagnosticTraceItem | nul
         
         'status': DiagnosticTraceStatusToJSON(value['status']),
         'kind': TraceKindToJSON(value['kind']),
+        'memory_review': value['memoryReview'],
         'reason': DiagnosticTraceFailureReasonToJSON(value['reason']),
         'trace_id': value['traceId'],
         'run_id': value['runId'],

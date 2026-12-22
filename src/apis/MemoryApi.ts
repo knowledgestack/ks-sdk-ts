@@ -14,6 +14,11 @@
 
 import * as runtime from '../runtime';
 import {
+    type CreateMemoryRequest,
+    CreateMemoryRequestFromJSON,
+    CreateMemoryRequestToJSON,
+} from '../models/CreateMemoryRequest';
+import {
     type ErrorResponse,
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
@@ -24,77 +29,88 @@ import {
     HTTPValidationErrorToJSON,
 } from '../models/HTTPValidationError';
 import {
-    type MemoryBodyResponse,
-    MemoryBodyResponseFromJSON,
-    MemoryBodyResponseToJSON,
-} from '../models/MemoryBodyResponse';
+    type MemoryEntry,
+    MemoryEntryFromJSON,
+    MemoryEntryToJSON,
+} from '../models/MemoryEntry';
 import {
-    type MemoryEntryResponse,
-    MemoryEntryResponseFromJSON,
-    MemoryEntryResponseToJSON,
-} from '../models/MemoryEntryResponse';
+    type MemoryRevision,
+    MemoryRevisionFromJSON,
+    MemoryRevisionToJSON,
+} from '../models/MemoryRevision';
 import {
-    type MemoryScope,
-    MemoryScopeFromJSON,
-    MemoryScopeToJSON,
-} from '../models/MemoryScope';
+    type MemorySearchRequest,
+    MemorySearchRequestFromJSON,
+    MemorySearchRequestToJSON,
+} from '../models/MemorySearchRequest';
 import {
-    type PaginatedResponsePendingMemoryChunkResponse,
-    PaginatedResponsePendingMemoryChunkResponseFromJSON,
-    PaginatedResponsePendingMemoryChunkResponseToJSON,
-} from '../models/PaginatedResponsePendingMemoryChunkResponse';
+    type MemorySearchResponse,
+    MemorySearchResponseFromJSON,
+    MemorySearchResponseToJSON,
+} from '../models/MemorySearchResponse';
 import {
-    type PendingMemoryChunkResponse,
-    PendingMemoryChunkResponseFromJSON,
-    PendingMemoryChunkResponseToJSON,
-} from '../models/PendingMemoryChunkResponse';
-import {
-    type ProposeMemoryChunkRequest,
-    ProposeMemoryChunkRequestFromJSON,
-    ProposeMemoryChunkRequestToJSON,
-} from '../models/ProposeMemoryChunkRequest';
+    type UpdateMemoryRequest,
+    UpdateMemoryRequestFromJSON,
+    UpdateMemoryRequestToJSON,
+} from '../models/UpdateMemoryRequest';
 
-export interface ApproveMemoryProposalRequest {
+export interface CreateMemoryEntryRequest {
     /**
      * 
      */
-    chunkId: string;
+    createMemoryRequest: CreateMemoryRequest;
 }
 
-export interface GetMemoryBodyRequest {
+export interface ForgetMemoryEntryRequest {
     /**
      * 
      */
-    scope: MemoryScope;
+    memoryId: string;
     /**
      * 
      */
-    ownerId: string;
+    threadId: string;
+    /**
+     * 
+     */
+    messageId: string;
+    /**
+     * 
+     */
+    revision: number;
 }
 
-export interface ListMemoryProposalsRequest {
-    /**
-     * Number of items per page
-     */
-    limit?: number;
-    /**
-     * Number of items to skip
-     */
-    offset?: number;
-}
-
-export interface ProposeMemoryChunkOperationRequest {
+export interface GetMemoryEntryRequest {
     /**
      * 
      */
-    proposeMemoryChunkRequest: ProposeMemoryChunkRequest;
-}
-
-export interface RejectMemoryProposalRequest {
+    memoryId: string;
     /**
      * 
      */
-    chunkId: string;
+    threadId: string;
+    /**
+     * 
+     */
+    messageId: string;
+}
+
+export interface SearchMemoriesRequest {
+    /**
+     * 
+     */
+    memorySearchRequest: MemorySearchRequest;
+}
+
+export interface UpdateMemoryEntryRequest {
+    /**
+     * 
+     */
+    memoryId: string;
+    /**
+     * 
+     */
+    updateMemoryRequest: UpdateMemoryRequest;
 }
 
 /**
@@ -105,123 +121,131 @@ export interface RejectMemoryProposalRequest {
  */
 export interface MemoryApiInterface {
     /**
-     * Creates request options for approveMemoryProposal without sending the request
-     * @param {string} chunkId 
+     * Creates request options for createMemoryEntry without sending the request
+     * @param {CreateMemoryRequest} createMemoryRequest 
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    approveMemoryProposalRequestOpts(requestParameters: ApproveMemoryProposalRequest): Promise<runtime.RequestOpts>;
+    createMemoryEntryRequestOpts(requestParameters: CreateMemoryEntryRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 
-     * @summary Approve Memory Proposal Handler
-     * @param {string} chunkId 
+     * @summary Create Memory Entry Handler
+     * @param {CreateMemoryRequest} createMemoryRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    approveMemoryProposalRaw(requestParameters: ApproveMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryEntryResponse>>;
+    createMemoryEntryRaw(requestParameters: CreateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryRevision>>;
 
     /**
-     * Approve Memory Proposal Handler
+     * Create Memory Entry Handler
      */
-    approveMemoryProposal(requestParameters: ApproveMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryEntryResponse>;
+    createMemoryEntry(requestParameters: CreateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryRevision>;
 
     /**
-     * Creates request options for getMemoryBody without sending the request
-     * @param {MemoryScope} scope 
-     * @param {string} ownerId 
+     * Creates request options for forgetMemoryEntry without sending the request
+     * @param {string} memoryId 
+     * @param {string} threadId 
+     * @param {string} messageId 
+     * @param {number} revision 
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    getMemoryBodyRequestOpts(requestParameters: GetMemoryBodyRequest): Promise<runtime.RequestOpts>;
+    forgetMemoryEntryRequestOpts(requestParameters: ForgetMemoryEntryRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 
-     * @summary Get Memory Body Handler
-     * @param {MemoryScope} scope 
-     * @param {string} ownerId 
+     * @summary Forget Memory Entry Handler
+     * @param {string} memoryId 
+     * @param {string} threadId 
+     * @param {string} messageId 
+     * @param {number} revision 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    getMemoryBodyRaw(requestParameters: GetMemoryBodyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryBodyResponse>>;
+    forgetMemoryEntryRaw(requestParameters: ForgetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Get Memory Body Handler
+     * Forget Memory Entry Handler
      */
-    getMemoryBody(requestParameters: GetMemoryBodyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryBodyResponse>;
+    forgetMemoryEntry(requestParameters: ForgetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
-     * Creates request options for listMemoryProposals without sending the request
-     * @param {number} [limit] Number of items per page
-     * @param {number} [offset] Number of items to skip
+     * Creates request options for getMemoryEntry without sending the request
+     * @param {string} memoryId 
+     * @param {string} threadId 
+     * @param {string} messageId 
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    listMemoryProposalsRequestOpts(requestParameters: ListMemoryProposalsRequest): Promise<runtime.RequestOpts>;
+    getMemoryEntryRequestOpts(requestParameters: GetMemoryEntryRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 
-     * @summary List Memory Proposals Handler
-     * @param {number} [limit] Number of items per page
-     * @param {number} [offset] Number of items to skip
+     * @summary Get Memory Entry Handler
+     * @param {string} memoryId 
+     * @param {string} threadId 
+     * @param {string} messageId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    listMemoryProposalsRaw(requestParameters: ListMemoryProposalsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponsePendingMemoryChunkResponse>>;
+    getMemoryEntryRaw(requestParameters: GetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryEntry>>;
 
     /**
-     * List Memory Proposals Handler
+     * Get Memory Entry Handler
      */
-    listMemoryProposals(requestParameters: ListMemoryProposalsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponsePendingMemoryChunkResponse>;
+    getMemoryEntry(requestParameters: GetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryEntry>;
 
     /**
-     * Creates request options for proposeMemoryChunk without sending the request
-     * @param {ProposeMemoryChunkRequest} proposeMemoryChunkRequest 
+     * Creates request options for searchMemories without sending the request
+     * @param {MemorySearchRequest} memorySearchRequest 
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    proposeMemoryChunkRequestOpts(requestParameters: ProposeMemoryChunkOperationRequest): Promise<runtime.RequestOpts>;
+    searchMemoriesRequestOpts(requestParameters: SearchMemoriesRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 
-     * @summary Propose Memory Chunk Handler
-     * @param {ProposeMemoryChunkRequest} proposeMemoryChunkRequest 
+     * @summary Search Memories Handler
+     * @param {MemorySearchRequest} memorySearchRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    proposeMemoryChunkRaw(requestParameters: ProposeMemoryChunkOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PendingMemoryChunkResponse>>;
+    searchMemoriesRaw(requestParameters: SearchMemoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemorySearchResponse>>;
 
     /**
-     * Propose Memory Chunk Handler
+     * Search Memories Handler
      */
-    proposeMemoryChunk(requestParameters: ProposeMemoryChunkOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PendingMemoryChunkResponse>;
+    searchMemories(requestParameters: SearchMemoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemorySearchResponse>;
 
     /**
-     * Creates request options for rejectMemoryProposal without sending the request
-     * @param {string} chunkId 
+     * Creates request options for updateMemoryEntry without sending the request
+     * @param {string} memoryId 
+     * @param {UpdateMemoryRequest} updateMemoryRequest 
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    rejectMemoryProposalRequestOpts(requestParameters: RejectMemoryProposalRequest): Promise<runtime.RequestOpts>;
+    updateMemoryEntryRequestOpts(requestParameters: UpdateMemoryEntryRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 
-     * @summary Reject Memory Proposal Handler
-     * @param {string} chunkId 
+     * @summary Update Memory Entry Handler
+     * @param {string} memoryId 
+     * @param {UpdateMemoryRequest} updateMemoryRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof MemoryApiInterface
      */
-    rejectMemoryProposalRaw(requestParameters: RejectMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    updateMemoryEntryRaw(requestParameters: UpdateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryRevision>>;
 
     /**
-     * Reject Memory Proposal Handler
+     * Update Memory Entry Handler
      */
-    rejectMemoryProposal(requestParameters: RejectMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    updateMemoryEntry(requestParameters: UpdateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryRevision>;
 
 }
 
@@ -231,186 +255,13 @@ export interface MemoryApiInterface {
 export class MemoryApi extends runtime.BaseAPI implements MemoryApiInterface {
 
     /**
-     * Creates request options for approveMemoryProposal without sending the request
+     * Creates request options for createMemoryEntry without sending the request
      */
-    async approveMemoryProposalRequestOpts(requestParameters: ApproveMemoryProposalRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['chunkId'] == null) {
+    async createMemoryEntryRequestOpts(requestParameters: CreateMemoryEntryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['createMemoryRequest'] == null) {
             throw new runtime.RequiredError(
-                'chunkId',
-                'Required parameter "chunkId" was null or undefined when calling approveMemoryProposal().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.accessToken) {
-            const token = this.configuration.accessToken;
-            const tokenString = await token("bearerAuth", []);
-
-            if (tokenString) {
-                headerParameters["Authorization"] = `Bearer ${tokenString}`;
-            }
-        }
-
-        let urlPath = `/v1/memory/proposals/{chunk_id}/approve`;
-        urlPath = urlPath.replace('{chunk_id}', encodeURIComponent(String(requestParameters['chunkId'])));
-
-        return {
-            path: urlPath,
-            method: 'POST',
-            headers: headerParameters,
-            query: queryParameters,
-        };
-    }
-
-    /**
-     * Approve Memory Proposal Handler
-     */
-    async approveMemoryProposalRaw(requestParameters: ApproveMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryEntryResponse>> {
-        const requestOptions = await this.approveMemoryProposalRequestOpts(requestParameters);
-        const response = await this.request(requestOptions, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => MemoryEntryResponseFromJSON(jsonValue));
-    }
-
-    /**
-     * Approve Memory Proposal Handler
-     */
-    async approveMemoryProposal(requestParameters: ApproveMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryEntryResponse> {
-        const response = await this.approveMemoryProposalRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Creates request options for getMemoryBody without sending the request
-     */
-    async getMemoryBodyRequestOpts(requestParameters: GetMemoryBodyRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['scope'] == null) {
-            throw new runtime.RequiredError(
-                'scope',
-                'Required parameter "scope" was null or undefined when calling getMemoryBody().'
-            );
-        }
-
-        if (requestParameters['ownerId'] == null) {
-            throw new runtime.RequiredError(
-                'ownerId',
-                'Required parameter "ownerId" was null or undefined when calling getMemoryBody().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        if (requestParameters['scope'] != null) {
-            queryParameters['scope'] = requestParameters['scope'];
-        }
-
-        if (requestParameters['ownerId'] != null) {
-            queryParameters['owner_id'] = requestParameters['ownerId'];
-        }
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.accessToken) {
-            const token = this.configuration.accessToken;
-            const tokenString = await token("bearerAuth", []);
-
-            if (tokenString) {
-                headerParameters["Authorization"] = `Bearer ${tokenString}`;
-            }
-        }
-
-        let urlPath = `/v1/memory/body`;
-
-        return {
-            path: urlPath,
-            method: 'GET',
-            headers: headerParameters,
-            query: queryParameters,
-        };
-    }
-
-    /**
-     * Get Memory Body Handler
-     */
-    async getMemoryBodyRaw(requestParameters: GetMemoryBodyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryBodyResponse>> {
-        const requestOptions = await this.getMemoryBodyRequestOpts(requestParameters);
-        const response = await this.request(requestOptions, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => MemoryBodyResponseFromJSON(jsonValue));
-    }
-
-    /**
-     * Get Memory Body Handler
-     */
-    async getMemoryBody(requestParameters: GetMemoryBodyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryBodyResponse> {
-        const response = await this.getMemoryBodyRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Creates request options for listMemoryProposals without sending the request
-     */
-    async listMemoryProposalsRequestOpts(requestParameters: ListMemoryProposalsRequest): Promise<runtime.RequestOpts> {
-        const queryParameters: any = {};
-
-        if (requestParameters['limit'] != null) {
-            queryParameters['limit'] = requestParameters['limit'];
-        }
-
-        if (requestParameters['offset'] != null) {
-            queryParameters['offset'] = requestParameters['offset'];
-        }
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.accessToken) {
-            const token = this.configuration.accessToken;
-            const tokenString = await token("bearerAuth", []);
-
-            if (tokenString) {
-                headerParameters["Authorization"] = `Bearer ${tokenString}`;
-            }
-        }
-
-        let urlPath = `/v1/memory/proposals`;
-
-        return {
-            path: urlPath,
-            method: 'GET',
-            headers: headerParameters,
-            query: queryParameters,
-        };
-    }
-
-    /**
-     * List Memory Proposals Handler
-     */
-    async listMemoryProposalsRaw(requestParameters: ListMemoryProposalsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaginatedResponsePendingMemoryChunkResponse>> {
-        const requestOptions = await this.listMemoryProposalsRequestOpts(requestParameters);
-        const response = await this.request(requestOptions, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => PaginatedResponsePendingMemoryChunkResponseFromJSON(jsonValue));
-    }
-
-    /**
-     * List Memory Proposals Handler
-     */
-    async listMemoryProposals(requestParameters: ListMemoryProposalsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaginatedResponsePendingMemoryChunkResponse> {
-        const response = await this.listMemoryProposalsRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Creates request options for proposeMemoryChunk without sending the request
-     */
-    async proposeMemoryChunkRequestOpts(requestParameters: ProposeMemoryChunkOperationRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['proposeMemoryChunkRequest'] == null) {
-            throw new runtime.RequiredError(
-                'proposeMemoryChunkRequest',
-                'Required parameter "proposeMemoryChunkRequest" was null or undefined when calling proposeMemoryChunk().'
+                'createMemoryRequest',
+                'Required parameter "createMemoryRequest" was null or undefined when calling createMemoryEntry().'
             );
         }
 
@@ -429,47 +280,80 @@ export class MemoryApi extends runtime.BaseAPI implements MemoryApiInterface {
             }
         }
 
-        let urlPath = `/v1/memory/proposals`;
+        let urlPath = `/v1/memory/entries`;
 
         return {
             path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: ProposeMemoryChunkRequestToJSON(requestParameters['proposeMemoryChunkRequest']),
+            body: CreateMemoryRequestToJSON(requestParameters['createMemoryRequest']),
         };
     }
 
     /**
-     * Propose Memory Chunk Handler
+     * Create Memory Entry Handler
      */
-    async proposeMemoryChunkRaw(requestParameters: ProposeMemoryChunkOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PendingMemoryChunkResponse>> {
-        const requestOptions = await this.proposeMemoryChunkRequestOpts(requestParameters);
+    async createMemoryEntryRaw(requestParameters: CreateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryRevision>> {
+        const requestOptions = await this.createMemoryEntryRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => PendingMemoryChunkResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => MemoryRevisionFromJSON(jsonValue));
     }
 
     /**
-     * Propose Memory Chunk Handler
+     * Create Memory Entry Handler
      */
-    async proposeMemoryChunk(requestParameters: ProposeMemoryChunkOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PendingMemoryChunkResponse> {
-        const response = await this.proposeMemoryChunkRaw(requestParameters, initOverrides);
+    async createMemoryEntry(requestParameters: CreateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryRevision> {
+        const response = await this.createMemoryEntryRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Creates request options for rejectMemoryProposal without sending the request
+     * Creates request options for forgetMemoryEntry without sending the request
      */
-    async rejectMemoryProposalRequestOpts(requestParameters: RejectMemoryProposalRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['chunkId'] == null) {
+    async forgetMemoryEntryRequestOpts(requestParameters: ForgetMemoryEntryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['memoryId'] == null) {
             throw new runtime.RequiredError(
-                'chunkId',
-                'Required parameter "chunkId" was null or undefined when calling rejectMemoryProposal().'
+                'memoryId',
+                'Required parameter "memoryId" was null or undefined when calling forgetMemoryEntry().'
+            );
+        }
+
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling forgetMemoryEntry().'
+            );
+        }
+
+        if (requestParameters['messageId'] == null) {
+            throw new runtime.RequiredError(
+                'messageId',
+                'Required parameter "messageId" was null or undefined when calling forgetMemoryEntry().'
+            );
+        }
+
+        if (requestParameters['revision'] == null) {
+            throw new runtime.RequiredError(
+                'revision',
+                'Required parameter "revision" was null or undefined when calling forgetMemoryEntry().'
             );
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['threadId'] != null) {
+            queryParameters['thread_id'] = requestParameters['threadId'];
+        }
+
+        if (requestParameters['messageId'] != null) {
+            queryParameters['message_id'] = requestParameters['messageId'];
+        }
+
+        if (requestParameters['revision'] != null) {
+            queryParameters['revision'] = requestParameters['revision'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -482,32 +366,225 @@ export class MemoryApi extends runtime.BaseAPI implements MemoryApiInterface {
             }
         }
 
-        let urlPath = `/v1/memory/proposals/{chunk_id}/reject`;
-        urlPath = urlPath.replace('{chunk_id}', encodeURIComponent(String(requestParameters['chunkId'])));
+        let urlPath = `/v1/memory/entries/{memory_id}`;
+        urlPath = urlPath.replace('{memory_id}', encodeURIComponent(String(requestParameters['memoryId'])));
 
         return {
             path: urlPath,
-            method: 'POST',
+            method: 'DELETE',
             headers: headerParameters,
             query: queryParameters,
         };
     }
 
     /**
-     * Reject Memory Proposal Handler
+     * Forget Memory Entry Handler
      */
-    async rejectMemoryProposalRaw(requestParameters: RejectMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        const requestOptions = await this.rejectMemoryProposalRequestOpts(requestParameters);
+    async forgetMemoryEntryRaw(requestParameters: ForgetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.forgetMemoryEntryRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
 
     /**
-     * Reject Memory Proposal Handler
+     * Forget Memory Entry Handler
      */
-    async rejectMemoryProposal(requestParameters: RejectMemoryProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.rejectMemoryProposalRaw(requestParameters, initOverrides);
+    async forgetMemoryEntry(requestParameters: ForgetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.forgetMemoryEntryRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for getMemoryEntry without sending the request
+     */
+    async getMemoryEntryRequestOpts(requestParameters: GetMemoryEntryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['memoryId'] == null) {
+            throw new runtime.RequiredError(
+                'memoryId',
+                'Required parameter "memoryId" was null or undefined when calling getMemoryEntry().'
+            );
+        }
+
+        if (requestParameters['threadId'] == null) {
+            throw new runtime.RequiredError(
+                'threadId',
+                'Required parameter "threadId" was null or undefined when calling getMemoryEntry().'
+            );
+        }
+
+        if (requestParameters['messageId'] == null) {
+            throw new runtime.RequiredError(
+                'messageId',
+                'Required parameter "messageId" was null or undefined when calling getMemoryEntry().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['threadId'] != null) {
+            queryParameters['thread_id'] = requestParameters['threadId'];
+        }
+
+        if (requestParameters['messageId'] != null) {
+            queryParameters['message_id'] = requestParameters['messageId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/memory/entries/{memory_id}`;
+        urlPath = urlPath.replace('{memory_id}', encodeURIComponent(String(requestParameters['memoryId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Get Memory Entry Handler
+     */
+    async getMemoryEntryRaw(requestParameters: GetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryEntry>> {
+        const requestOptions = await this.getMemoryEntryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => MemoryEntryFromJSON(jsonValue));
+    }
+
+    /**
+     * Get Memory Entry Handler
+     */
+    async getMemoryEntry(requestParameters: GetMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryEntry> {
+        const response = await this.getMemoryEntryRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for searchMemories without sending the request
+     */
+    async searchMemoriesRequestOpts(requestParameters: SearchMemoriesRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['memorySearchRequest'] == null) {
+            throw new runtime.RequiredError(
+                'memorySearchRequest',
+                'Required parameter "memorySearchRequest" was null or undefined when calling searchMemories().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/memory/search`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: MemorySearchRequestToJSON(requestParameters['memorySearchRequest']),
+        };
+    }
+
+    /**
+     * Search Memories Handler
+     */
+    async searchMemoriesRaw(requestParameters: SearchMemoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemorySearchResponse>> {
+        const requestOptions = await this.searchMemoriesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => MemorySearchResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Search Memories Handler
+     */
+    async searchMemories(requestParameters: SearchMemoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemorySearchResponse> {
+        const response = await this.searchMemoriesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for updateMemoryEntry without sending the request
+     */
+    async updateMemoryEntryRequestOpts(requestParameters: UpdateMemoryEntryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['memoryId'] == null) {
+            throw new runtime.RequiredError(
+                'memoryId',
+                'Required parameter "memoryId" was null or undefined when calling updateMemoryEntry().'
+            );
+        }
+
+        if (requestParameters['updateMemoryRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateMemoryRequest',
+                'Required parameter "updateMemoryRequest" was null or undefined when calling updateMemoryEntry().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/memory/entries/{memory_id}`;
+        urlPath = urlPath.replace('{memory_id}', encodeURIComponent(String(requestParameters['memoryId'])));
+
+        return {
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateMemoryRequestToJSON(requestParameters['updateMemoryRequest']),
+        };
+    }
+
+    /**
+     * Update Memory Entry Handler
+     */
+    async updateMemoryEntryRaw(requestParameters: UpdateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MemoryRevision>> {
+        const requestOptions = await this.updateMemoryEntryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => MemoryRevisionFromJSON(jsonValue));
+    }
+
+    /**
+     * Update Memory Entry Handler
+     */
+    async updateMemoryEntry(requestParameters: UpdateMemoryEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MemoryRevision> {
+        const response = await this.updateMemoryEntryRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
 }

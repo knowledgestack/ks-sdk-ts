@@ -22,7 +22,6 @@ docs/ApiConnectionsApi.md
 docs/ApiKeyResponse.md
 docs/ApiKeysApi.md
 docs/AppendEventRequest.md
-docs/AppendMemoryChunkRequest.md
 docs/Args.md
 docs/AskRequest.md
 docs/AskResponse.md
@@ -107,6 +106,7 @@ docs/CreateFolderRequest.md
 docs/CreateGroupPermissionRequest.md
 docs/CreateGroupRequest.md
 docs/CreateMailCredentialRequest.md
+docs/CreateMemoryRequest.md
 docs/CreatePasswordUserRequest.md
 docs/CreatePermissionRequest.md
 docs/CreatePhonePasswordUserRequest.md
@@ -230,7 +230,6 @@ docs/DownloadArtifact.md
 docs/DraftConflict.md
 docs/DraftConflictReason.md
 docs/EditDashboardDraftRequest.md
-docs/EditMemoryChunkRequest.md
 docs/EmailAccessToken.md
 docs/EmailAttachmentError.md
 docs/EmailAttachmentResponse.md
@@ -347,10 +346,13 @@ docs/MailIngestionState.md
 docs/MarkAllNotificationsReadResponse.md
 docs/MembershipResponse.md
 docs/MemoryApi.md
-docs/MemoryBodyResponse.md
-docs/MemoryEntryResponse.md
-docs/MemoryKind.md
-docs/MemoryScope.md
+docs/MemoryEntry.md
+docs/MemoryLinkInput.md
+docs/MemoryRevision.md
+docs/MemorySearchRequest.md
+docs/MemorySearchResponse.md
+docs/MemorySource.md
+docs/MemoryVisibility.md
 docs/MessageRole.md
 docs/MessageUsage.md
 docs/ModelTableRequest.md
@@ -388,10 +390,8 @@ docs/PaginatedResponseGroupResponse.md
 docs/PaginatedResponseInviteResponse.md
 docs/PaginatedResponseListedItem.md
 docs/PaginatedResponseMembershipResponse.md
-docs/PaginatedResponseMemoryEntryResponse.md
 docs/PaginatedResponseNotificationResponse.md
 docs/PaginatedResponsePathPartResponse.md
-docs/PaginatedResponsePendingMemoryChunkResponse.md
 docs/PaginatedResponsePermissionResponse.md
 docs/PaginatedResponsePlanResponse.md
 docs/PaginatedResponseRepoVersionResponse.md
@@ -420,7 +420,6 @@ docs/PathPartApprovalsApi.md
 docs/PathPartResponse.md
 docs/PathPartTagsResponse.md
 docs/PathPartsApi.md
-docs/PendingMemoryChunkResponse.md
 docs/PendingSteer.md
 docs/PermissionAction.md
 docs/PermissionResponse.md
@@ -438,7 +437,6 @@ docs/PlanRef.md
 docs/PlanResponse.md
 docs/Polygon.md
 docs/PolygonReference.md
-docs/ProposeMemoryChunkRequest.md
 docs/PublicationLink.md
 docs/PublishDashboardRequest.md
 docs/PublishFailureCode.md
@@ -603,6 +601,7 @@ docs/UpdateGroupPermissionRequest.md
 docs/UpdateGroupRequest.md
 docs/UpdateInviteRequest.md
 docs/UpdateMailCredentialRequest.md
+docs/UpdateMemoryRequest.md
 docs/UpdateNotificationPreferencesRequest.md
 docs/UpdatePermissionRequest.md
 docs/UpdateSectionRequest.md
@@ -639,7 +638,6 @@ docs/WorkflowDefinitionsApi.md
 docs/WorkflowDetailResponse.md
 docs/WorkflowExecutionState.md
 docs/WorkflowLeaderboardResponse.md
-docs/WorkflowMemoryApi.md
 docs/WorkflowOutputStatsResponse.md
 docs/WorkflowRepoResponse.md
 docs/WorkflowRepositoryApi.md
@@ -709,7 +707,6 @@ src/apis/TrashApi.ts
 src/apis/UserPermissionsApi.ts
 src/apis/UsersApi.ts
 src/apis/WorkflowDefinitionsApi.ts
-src/apis/WorkflowMemoryApi.ts
 src/apis/WorkflowRepositoryApi.ts
 src/apis/WorkflowRunsApi.ts
 src/apis/index.ts
@@ -729,7 +726,6 @@ src/models/ApiConnectionRequestResponse.ts
 src/models/ApiConnectionResponse.ts
 src/models/ApiKeyResponse.ts
 src/models/AppendEventRequest.ts
-src/models/AppendMemoryChunkRequest.ts
 src/models/Args.ts
 src/models/AskRequest.ts
 src/models/AskResponse.ts
@@ -806,6 +802,7 @@ src/models/CreateFolderRequest.ts
 src/models/CreateGroupPermissionRequest.ts
 src/models/CreateGroupRequest.ts
 src/models/CreateMailCredentialRequest.ts
+src/models/CreateMemoryRequest.ts
 src/models/CreatePasswordUserRequest.ts
 src/models/CreatePermissionRequest.ts
 src/models/CreatePhonePasswordUserRequest.ts
@@ -922,7 +919,6 @@ src/models/DownloadArtifact.ts
 src/models/DraftConflict.ts
 src/models/DraftConflictReason.ts
 src/models/EditDashboardDraftRequest.ts
-src/models/EditMemoryChunkRequest.ts
 src/models/EmailAccessToken.ts
 src/models/EmailAttachmentError.ts
 src/models/EmailAttachmentResponse.ts
@@ -1029,10 +1025,13 @@ src/models/MailEmbedState.ts
 src/models/MailIngestionState.ts
 src/models/MarkAllNotificationsReadResponse.ts
 src/models/MembershipResponse.ts
-src/models/MemoryBodyResponse.ts
-src/models/MemoryEntryResponse.ts
-src/models/MemoryKind.ts
-src/models/MemoryScope.ts
+src/models/MemoryEntry.ts
+src/models/MemoryLinkInput.ts
+src/models/MemoryRevision.ts
+src/models/MemorySearchRequest.ts
+src/models/MemorySearchResponse.ts
+src/models/MemorySource.ts
+src/models/MemoryVisibility.ts
 src/models/MessageRole.ts
 src/models/MessageUsage.ts
 src/models/ModelTableRequest.ts
@@ -1069,10 +1068,8 @@ src/models/PaginatedResponseGroupResponse.ts
 src/models/PaginatedResponseInviteResponse.ts
 src/models/PaginatedResponseListedItem.ts
 src/models/PaginatedResponseMembershipResponse.ts
-src/models/PaginatedResponseMemoryEntryResponse.ts
 src/models/PaginatedResponseNotificationResponse.ts
 src/models/PaginatedResponsePathPartResponse.ts
-src/models/PaginatedResponsePendingMemoryChunkResponse.ts
 src/models/PaginatedResponsePermissionResponse.ts
 src/models/PaginatedResponsePlanResponse.ts
 src/models/PaginatedResponseRepoVersionResponse.ts
@@ -1099,7 +1096,6 @@ src/models/PathPartApprovalResponse.ts
 src/models/PathPartApprovalState.ts
 src/models/PathPartResponse.ts
 src/models/PathPartTagsResponse.ts
-src/models/PendingMemoryChunkResponse.ts
 src/models/PendingSteer.ts
 src/models/PermissionAction.ts
 src/models/PermissionResponse.ts
@@ -1116,7 +1112,6 @@ src/models/PlanRef.ts
 src/models/PlanResponse.ts
 src/models/Polygon.ts
 src/models/PolygonReference.ts
-src/models/ProposeMemoryChunkRequest.ts
 src/models/PublicationLink.ts
 src/models/PublishDashboardRequest.ts
 src/models/PublishFailureCode.ts
@@ -1271,6 +1266,7 @@ src/models/UpdateGroupPermissionRequest.ts
 src/models/UpdateGroupRequest.ts
 src/models/UpdateInviteRequest.ts
 src/models/UpdateMailCredentialRequest.ts
+src/models/UpdateMemoryRequest.ts
 src/models/UpdateNotificationPreferencesRequest.ts
 src/models/UpdatePermissionRequest.ts
 src/models/UpdateSectionRequest.ts

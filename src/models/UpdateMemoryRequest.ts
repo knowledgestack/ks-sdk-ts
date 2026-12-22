@@ -13,32 +13,59 @@
  */
 
 import { mapValues } from '../runtime';
-import type { MemoryKind } from './MemoryKind';
+import type { MemoryVisibility } from './MemoryVisibility';
 import {
-    MemoryKindFromJSON,
-    MemoryKindFromJSONTyped,
-    MemoryKindToJSON,
-    MemoryKindToJSONTyped,
-} from './MemoryKind';
+    MemoryVisibilityFromJSON,
+    MemoryVisibilityFromJSONTyped,
+    MemoryVisibilityToJSON,
+    MemoryVisibilityToJSONTyped,
+} from './MemoryVisibility';
+import type { MemoryLinkInput } from './MemoryLinkInput';
+import {
+    MemoryLinkInputFromJSON,
+    MemoryLinkInputFromJSONTyped,
+    MemoryLinkInputToJSON,
+    MemoryLinkInputToJSONTyped,
+} from './MemoryLinkInput';
 
 /**
  * 
  * @export
- * @interface AppendMemoryChunkRequest
+ * @interface UpdateMemoryRequest
  */
-export interface AppendMemoryChunkRequest {
+export interface UpdateMemoryRequest {
     /**
      * 
      */
-    body: string;
+    threadId: string;
     /**
      * 
      */
-    kind?: MemoryKind;
+    messageId: string;
+    /**
+     * 
+     */
+    operationId: string;
+    /**
+     * 
+     */
+    revision: number;
+    /**
+     * Must contain a non-whitespace character.
+     */
+    text?: string | null;
+    /**
+     * 
+     */
+    links?: Array<MemoryLinkInput> | null;
+    /**
+     * 
+     */
+    visibility?: MemoryVisibility;
 }
 
 
-export const AppendMemoryChunkRequestPropertyValidationAttributesMap: {
+export const UpdateMemoryRequestPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
         required?: boolean,
@@ -55,51 +82,69 @@ export const AppendMemoryChunkRequestPropertyValidationAttributesMap: {
         uniqueItems?: boolean
     }
 } = {
-    body: {
-        dataType: "string",
+    revision: {
+        dataType: "number",
         required: true,
-        maxLength: 16384,
+        minimum: 1,
+        exclusiveMinimum: false,
+    },
+    text: {
+        dataType: "string",
+        maxLength: 4000,
         minLength: 1,
     },
 }
 
 
 /**
- * Check if a given object implements the AppendMemoryChunkRequest interface.
+ * Check if a given object implements the UpdateMemoryRequest interface.
  */
-export function instanceOfAppendMemoryChunkRequest(value: object): value is AppendMemoryChunkRequest {
-    if (!('body' in value) || value['body'] === undefined) return false;
+export function instanceOfUpdateMemoryRequest(value: object): value is UpdateMemoryRequest {
+    if ((!('threadId' in (value as Record<string, any>)) && !('thread_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['threadId'] === undefined && (value as Record<string, any>)['thread_id'] === undefined)) return false;
+    if ((!('messageId' in (value as Record<string, any>)) && !('message_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['messageId'] === undefined && (value as Record<string, any>)['message_id'] === undefined)) return false;
+    if ((!('operationId' in (value as Record<string, any>)) && !('operation_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['operationId'] === undefined && (value as Record<string, any>)['operation_id'] === undefined)) return false;
+    if (!('revision' in value) || value['revision'] === undefined) return false;
     return true;
 }
 
-export function AppendMemoryChunkRequestFromJSON(json: any): AppendMemoryChunkRequest {
-    return AppendMemoryChunkRequestFromJSONTyped(json, false);
+export function UpdateMemoryRequestFromJSON(json: any): UpdateMemoryRequest {
+    return UpdateMemoryRequestFromJSONTyped(json, false);
 }
 
-export function AppendMemoryChunkRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): AppendMemoryChunkRequest {
+export function UpdateMemoryRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): UpdateMemoryRequest {
     if (json == null) {
         return json;
     }
     return {
         
-        'body': json['body'],
-        'kind': json['kind'] == null ? undefined : MemoryKindFromJSON(json['kind']),
+        'threadId': json['thread_id'],
+        'messageId': json['message_id'],
+        'operationId': json['operation_id'],
+        'revision': json['revision'],
+        'text': json['text'] === undefined ? undefined : json['text'] === null ? null : json['text'],
+        'links': json['links'] === undefined ? undefined : json['links'] === null ? null : ((json['links'] as Array<any>).map(MemoryLinkInputFromJSON)),
+        'visibility': json['visibility'] == null ? undefined : MemoryVisibilityFromJSON(json['visibility']),
     };
 }
 
-export function AppendMemoryChunkRequestToJSON(json: any): AppendMemoryChunkRequest {
-    return AppendMemoryChunkRequestToJSONTyped(json, false);
+export function UpdateMemoryRequestToJSON(json: any): UpdateMemoryRequest {
+    return UpdateMemoryRequestToJSONTyped(json, false);
 }
 
-export function AppendMemoryChunkRequestToJSONTyped(value?: AppendMemoryChunkRequest | null, ignoreDiscriminator: boolean = false): any {
+export function UpdateMemoryRequestToJSONTyped(value?: UpdateMemoryRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'body': value['body'],
-        'kind': MemoryKindToJSON(value['kind']),
+        'thread_id': value['threadId'],
+        'message_id': value['messageId'],
+        'operation_id': value['operationId'],
+        'revision': value['revision'],
+        'text': value['text'],
+        'links': value['links'] == null ? undefined : ((value['links'] as Array<any>).map(MemoryLinkInputToJSON)),
+        'visibility': MemoryVisibilityToJSON(value['visibility']),
     };
 }
 

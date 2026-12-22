@@ -58,6 +58,10 @@ export interface DocumentVersionResponse {
      */
     parentPathId: string | null;
     /**
+     * Readable parent document ID on a version detail lookup.
+     */
+    documentId?: string | null;
+    /**
      * Full materialized path from root
      */
     materializedPath: string;
@@ -167,6 +171,7 @@ export function DocumentVersionResponseFromJSONTyped(json: any, ignoreDiscrimina
         'version': json['version'],
         'name': json['name'],
         'parentPathId': json['parent_path_id'],
+        'documentId': json['document_id'] === undefined ? undefined : json['document_id'] === null ? null : json['document_id'],
         'materializedPath': json['materialized_path'],
         'systemManaged': json['system_managed'],
         'tenantId': json['tenant_id'],
@@ -200,6 +205,7 @@ export function DocumentVersionResponseToJSONTyped(value?: DocumentVersionRespon
         'version': value['version'],
         'name': value['name'],
         'parent_path_id': value['parentPathId'],
+        'document_id': value['documentId'],
         'materialized_path': value['materializedPath'],
         'system_managed': value['systemManaged'],
         'tenant_id': value['tenantId'],

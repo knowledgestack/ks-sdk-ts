@@ -13,38 +13,34 @@
  */
 
 import { mapValues } from '../runtime';
-import type { MemoryEntryResponse } from './MemoryEntryResponse';
-import {
-    MemoryEntryResponseFromJSON,
-    MemoryEntryResponseFromJSONTyped,
-    MemoryEntryResponseToJSON,
-    MemoryEntryResponseToJSONTyped,
-} from './MemoryEntryResponse';
-
 /**
  * 
  * @export
- * @interface PaginatedResponseMemoryEntryResponse
+ * @interface MemorySearchRequest
  */
-export interface PaginatedResponseMemoryEntryResponse {
+export interface MemorySearchRequest {
     /**
-     * List of items
+     * 
      */
-    items: Array<MemoryEntryResponse>;
+    threadId: string;
     /**
-     * Total number of items
+     * 
      */
-    total: number;
+    messageId: string;
     /**
-     * Number of items per page
+     * 
      */
-    limit: number;
+    query: string;
     /**
-     * Number of items to skip
+     * 
      */
-    offset: number;
+    limit?: number;
+    /**
+     * 
+     */
+    continuation?: string | null;
 }
-export const PaginatedResponseMemoryEntryResponsePropertyValidationAttributesMap: {
+export const MemorySearchRequestPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
         required?: boolean,
@@ -61,70 +57,70 @@ export const PaginatedResponseMemoryEntryResponsePropertyValidationAttributesMap
         uniqueItems?: boolean
     }
 } = {
-    total: {
-        dataType: "number",
+    query: {
+        dataType: "string",
         required: true,
-        minimum: 0,
-        exclusiveMinimum: false,
+        maxLength: 8000,
+        minLength: 1,
     },
     limit: {
         dataType: "number",
-        required: true,
+        maximum: 100,
+        exclusiveMaximum: false,
         minimum: 1,
         exclusiveMinimum: false,
     },
-    offset: {
-        dataType: "number",
-        required: true,
-        minimum: 0,
-        exclusiveMinimum: false,
+    continuation: {
+        dataType: "string",
+        maxLength: 256,
     },
 }
 
 
 /**
- * Check if a given object implements the PaginatedResponseMemoryEntryResponse interface.
+ * Check if a given object implements the MemorySearchRequest interface.
  */
-export function instanceOfPaginatedResponseMemoryEntryResponse(value: object): value is PaginatedResponseMemoryEntryResponse {
-    if (!('items' in value) || value['items'] === undefined) return false;
-    if (!('total' in value) || value['total'] === undefined) return false;
-    if (!('limit' in value) || value['limit'] === undefined) return false;
-    if (!('offset' in value) || value['offset'] === undefined) return false;
+export function instanceOfMemorySearchRequest(value: object): value is MemorySearchRequest {
+    if ((!('threadId' in (value as Record<string, any>)) && !('thread_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['threadId'] === undefined && (value as Record<string, any>)['thread_id'] === undefined)) return false;
+    if ((!('messageId' in (value as Record<string, any>)) && !('message_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['messageId'] === undefined && (value as Record<string, any>)['message_id'] === undefined)) return false;
+    if (!('query' in value) || value['query'] === undefined) return false;
     return true;
 }
 
-export function PaginatedResponseMemoryEntryResponseFromJSON(json: any): PaginatedResponseMemoryEntryResponse {
-    return PaginatedResponseMemoryEntryResponseFromJSONTyped(json, false);
+export function MemorySearchRequestFromJSON(json: any): MemorySearchRequest {
+    return MemorySearchRequestFromJSONTyped(json, false);
 }
 
-export function PaginatedResponseMemoryEntryResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): PaginatedResponseMemoryEntryResponse {
+export function MemorySearchRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemorySearchRequest {
     if (json == null) {
         return json;
     }
     return {
         
-        'items': ((json['items'] as Array<any>).map(MemoryEntryResponseFromJSON)),
-        'total': json['total'],
-        'limit': json['limit'],
-        'offset': json['offset'],
+        'threadId': json['thread_id'],
+        'messageId': json['message_id'],
+        'query': json['query'],
+        'limit': json['limit'] == null ? undefined : json['limit'],
+        'continuation': json['continuation'] === undefined ? undefined : json['continuation'] === null ? null : json['continuation'],
     };
 }
 
-export function PaginatedResponseMemoryEntryResponseToJSON(json: any): PaginatedResponseMemoryEntryResponse {
-    return PaginatedResponseMemoryEntryResponseToJSONTyped(json, false);
+export function MemorySearchRequestToJSON(json: any): MemorySearchRequest {
+    return MemorySearchRequestToJSONTyped(json, false);
 }
 
-export function PaginatedResponseMemoryEntryResponseToJSONTyped(value?: PaginatedResponseMemoryEntryResponse | null, ignoreDiscriminator: boolean = false): any {
+export function MemorySearchRequestToJSONTyped(value?: MemorySearchRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'items': ((value['items'] as Array<any>).map(MemoryEntryResponseToJSON)),
-        'total': value['total'],
+        'thread_id': value['threadId'],
+        'message_id': value['messageId'],
+        'query': value['query'],
         'limit': value['limit'],
-        'offset': value['offset'],
+        'continuation': value['continuation'],
     };
 }
 

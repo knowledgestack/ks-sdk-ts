@@ -14,24 +14,21 @@
 
 
 /**
- * Owner scope for a memory document.
  * 
- * Lowercase values match the request-schema Literals so no mapping layer is
- * needed. ``user`` resolves to /users/{user_id}; ``workflow`` to the workflow
- * definition's path_part. (Tenant scope is deferred.)
  * @export
  */
-export const MemoryScope = {
-    User: 'user',
-    Workflow: 'workflow',
+export const MemoryVisibility = {
+    Personal: 'personal',
+    Shared: 'shared',
+    Tenant: 'tenant',
 } as const;
-export type MemoryScope = typeof MemoryScope[keyof typeof MemoryScope];
+export type MemoryVisibility = typeof MemoryVisibility[keyof typeof MemoryVisibility];
 
 
-export function instanceOfMemoryScope(value: any): boolean {
-    for (const key in MemoryScope) {
-        if (Object.prototype.hasOwnProperty.call(MemoryScope, key)) {
-            if (MemoryScope[key as keyof typeof MemoryScope] === value) {
+export function instanceOfMemoryVisibility(value: any): boolean {
+    for (const key in MemoryVisibility) {
+        if (Object.prototype.hasOwnProperty.call(MemoryVisibility, key)) {
+            if (MemoryVisibility[key as keyof typeof MemoryVisibility] === value) {
                 return true;
             }
         }
@@ -39,19 +36,19 @@ export function instanceOfMemoryScope(value: any): boolean {
     return false;
 }
 
-export function MemoryScopeFromJSON(json: any): MemoryScope {
-    return MemoryScopeFromJSONTyped(json, false);
+export function MemoryVisibilityFromJSON(json: any): MemoryVisibility {
+    return MemoryVisibilityFromJSONTyped(json, false);
 }
 
-export function MemoryScopeFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryScope {
-    return json as MemoryScope;
+export function MemoryVisibilityFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryVisibility {
+    return json as MemoryVisibility;
 }
 
-export function MemoryScopeToJSON(value?: MemoryScope | null): any {
+export function MemoryVisibilityToJSON(value?: MemoryVisibility | null): any {
     return value as any;
 }
 
-export function MemoryScopeToJSONTyped(value: any, ignoreDiscriminator: boolean): MemoryScope {
-    return value as MemoryScope;
+export function MemoryVisibilityToJSONTyped(value: any, ignoreDiscriminator: boolean): MemoryVisibility {
+    return value as MemoryVisibility;
 }
 

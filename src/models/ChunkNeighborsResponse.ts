@@ -47,6 +47,10 @@ export interface ChunkNeighborsResponse {
      */
     total: number;
     /**
+     * Readable parent document ID for a cross-section window.
+     */
+    documentId?: string | null;
+    /**
      * ID of the enclosing document version. Populated only when within_section=false (where it is required to scope the DFS traversal); null when within_section=true.
      */
     documentVersionId?: string | null;
@@ -96,6 +100,7 @@ export function ChunkNeighborsResponseFromJSONTyped(json: any, ignoreDiscriminat
         'anchorIndex': json['anchor_index'],
         'anchorOffset': json['anchor_offset'],
         'total': json['total'],
+        'documentId': json['document_id'] === undefined ? undefined : json['document_id'] === null ? null : json['document_id'],
         'documentVersionId': json['document_version_id'] === undefined ? undefined : json['document_version_id'] === null ? null : json['document_version_id'],
     };
 }
@@ -115,6 +120,7 @@ export function ChunkNeighborsResponseToJSONTyped(value?: ChunkNeighborsResponse
         'anchor_index': value['anchorIndex'],
         'anchor_offset': value['anchorOffset'],
         'total': value['total'],
+        'document_id': value['documentId'],
         'document_version_id': value['documentVersionId'],
     };
 }

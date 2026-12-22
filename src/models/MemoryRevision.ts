@@ -13,55 +13,36 @@
  */
 
 import { mapValues } from '../runtime';
-import type { MemoryScope } from './MemoryScope';
+import type { MemoryVisibility } from './MemoryVisibility';
 import {
-    MemoryScopeFromJSON,
-    MemoryScopeFromJSONTyped,
-    MemoryScopeToJSON,
-    MemoryScopeToJSONTyped,
-} from './MemoryScope';
-import type { MemoryKind } from './MemoryKind';
-import {
-    MemoryKindFromJSON,
-    MemoryKindFromJSONTyped,
-    MemoryKindToJSON,
-    MemoryKindToJSONTyped,
-} from './MemoryKind';
+    MemoryVisibilityFromJSON,
+    MemoryVisibilityFromJSONTyped,
+    MemoryVisibilityToJSON,
+    MemoryVisibilityToJSONTyped,
+} from './MemoryVisibility';
 
 /**
  * 
  * @export
- * @interface ProposeMemoryChunkRequest
+ * @interface MemoryRevision
  */
-export interface ProposeMemoryChunkRequest {
+export interface MemoryRevision {
     /**
      * 
      */
-    scope: MemoryScope;
+    id: string;
     /**
      * 
      */
-    scopeOwnerId: string;
+    revision: number;
     /**
      * 
      */
-    content: string;
-    /**
-     * 
-     */
-    rationale: string;
-    /**
-     * 
-     */
-    kind?: MemoryKind;
-    /**
-     * 
-     */
-    runId?: string | null;
+    visibility: MemoryVisibility;
 }
 
 
-export const ProposeMemoryChunkRequestPropertyValidationAttributesMap: {
+export const MemoryRevisionPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
         required?: boolean,
@@ -78,68 +59,49 @@ export const ProposeMemoryChunkRequestPropertyValidationAttributesMap: {
         uniqueItems?: boolean
     }
 } = {
-    content: {
-        dataType: "string",
-        required: true,
-        maxLength: 16384,
-        minLength: 1,
-    },
-    rationale: {
-        dataType: "string",
-        required: true,
-        maxLength: 4096,
-        minLength: 1,
-    },
 }
 
 
 /**
- * Check if a given object implements the ProposeMemoryChunkRequest interface.
+ * Check if a given object implements the MemoryRevision interface.
  */
-export function instanceOfProposeMemoryChunkRequest(value: object): value is ProposeMemoryChunkRequest {
-    if (!('scope' in value) || value['scope'] === undefined) return false;
-    if ((!('scopeOwnerId' in (value as Record<string, any>)) && !('scope_owner_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['scopeOwnerId'] === undefined && (value as Record<string, any>)['scope_owner_id'] === undefined)) return false;
-    if (!('content' in value) || value['content'] === undefined) return false;
-    if (!('rationale' in value) || value['rationale'] === undefined) return false;
+export function instanceOfMemoryRevision(value: object): value is MemoryRevision {
+    if (!('id' in value) || value['id'] === undefined) return false;
+    if (!('revision' in value) || value['revision'] === undefined) return false;
+    if (!('visibility' in value) || value['visibility'] === undefined) return false;
     return true;
 }
 
-export function ProposeMemoryChunkRequestFromJSON(json: any): ProposeMemoryChunkRequest {
-    return ProposeMemoryChunkRequestFromJSONTyped(json, false);
+export function MemoryRevisionFromJSON(json: any): MemoryRevision {
+    return MemoryRevisionFromJSONTyped(json, false);
 }
 
-export function ProposeMemoryChunkRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): ProposeMemoryChunkRequest {
+export function MemoryRevisionFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryRevision {
     if (json == null) {
         return json;
     }
     return {
         
-        'scope': MemoryScopeFromJSON(json['scope']),
-        'scopeOwnerId': json['scope_owner_id'],
-        'content': json['content'],
-        'rationale': json['rationale'],
-        'kind': json['kind'] == null ? undefined : MemoryKindFromJSON(json['kind']),
-        'runId': json['run_id'] === undefined ? undefined : json['run_id'] === null ? null : json['run_id'],
+        'id': json['id'],
+        'revision': json['revision'],
+        'visibility': MemoryVisibilityFromJSON(json['visibility']),
     };
 }
 
-export function ProposeMemoryChunkRequestToJSON(json: any): ProposeMemoryChunkRequest {
-    return ProposeMemoryChunkRequestToJSONTyped(json, false);
+export function MemoryRevisionToJSON(json: any): MemoryRevision {
+    return MemoryRevisionToJSONTyped(json, false);
 }
 
-export function ProposeMemoryChunkRequestToJSONTyped(value?: ProposeMemoryChunkRequest | null, ignoreDiscriminator: boolean = false): any {
+export function MemoryRevisionToJSONTyped(value?: MemoryRevision | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'scope': MemoryScopeToJSON(value['scope']),
-        'scope_owner_id': value['scopeOwnerId'],
-        'content': value['content'],
-        'rationale': value['rationale'],
-        'kind': MemoryKindToJSON(value['kind']),
-        'run_id': value['runId'],
+        'id': value['id'],
+        'revision': value['revision'],
+        'visibility': MemoryVisibilityToJSON(value['visibility']),
     };
 }
 

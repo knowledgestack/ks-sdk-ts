@@ -12,43 +12,92 @@
  * Do not edit the class manually.
  */
 
+import { mapValues } from '../runtime';
+import type { MemoryEntry } from './MemoryEntry';
+import {
+    MemoryEntryFromJSON,
+    MemoryEntryFromJSONTyped,
+    MemoryEntryToJSON,
+    MemoryEntryToJSONTyped,
+} from './MemoryEntry';
 
 /**
- * Memory chunk kind inside a MEMORY.md document.
+ * 
  * @export
+ * @interface MemorySearchResponse
  */
-export const MemoryKind = {
-    Correction: 'CORRECTION',
-    Preference: 'PREFERENCE',
-    Example: 'EXAMPLE',
-} as const;
-export type MemoryKind = typeof MemoryKind[keyof typeof MemoryKind];
-
-
-export function instanceOfMemoryKind(value: any): boolean {
-    for (const key in MemoryKind) {
-        if (Object.prototype.hasOwnProperty.call(MemoryKind, key)) {
-            if (MemoryKind[key as keyof typeof MemoryKind] === value) {
-                return true;
-            }
-        }
+export interface MemorySearchResponse {
+    /**
+     * 
+     */
+    items: Array<MemoryEntry>;
+    /**
+     * 
+     */
+    continuation?: string | null;
+    /**
+     * 
+     */
+    pageStart?: string | null;
+}
+export const MemorySearchResponsePropertyValidationAttributesMap: {
+    [property: string]: {
+        dataType?: string,
+        required?: boolean,
+        maxLength?: number,
+        minLength?: number,
+        pattern?: string,
+        maximum?: number,
+        exclusiveMaximum?: boolean,
+        minimum?: number,
+        exclusiveMinimum?: boolean,
+        multipleOf?: number,
+        maxItems?: number,
+        minItems?: number,
+        uniqueItems?: boolean
     }
-    return false;
+} = {
 }
 
-export function MemoryKindFromJSON(json: any): MemoryKind {
-    return MemoryKindFromJSONTyped(json, false);
+
+/**
+ * Check if a given object implements the MemorySearchResponse interface.
+ */
+export function instanceOfMemorySearchResponse(value: object): value is MemorySearchResponse {
+    if (!('items' in value) || value['items'] === undefined) return false;
+    return true;
 }
 
-export function MemoryKindFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryKind {
-    return json as MemoryKind;
+export function MemorySearchResponseFromJSON(json: any): MemorySearchResponse {
+    return MemorySearchResponseFromJSONTyped(json, false);
 }
 
-export function MemoryKindToJSON(value?: MemoryKind | null): any {
-    return value as any;
+export function MemorySearchResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemorySearchResponse {
+    if (json == null) {
+        return json;
+    }
+    return {
+        
+        'items': ((json['items'] as Array<any>).map(MemoryEntryFromJSON)),
+        'continuation': json['continuation'] === undefined ? undefined : json['continuation'] === null ? null : json['continuation'],
+        'pageStart': json['page_start'] === undefined ? undefined : json['page_start'] === null ? null : json['page_start'],
+    };
 }
 
-export function MemoryKindToJSONTyped(value: any, ignoreDiscriminator: boolean): MemoryKind {
-    return value as MemoryKind;
+export function MemorySearchResponseToJSON(json: any): MemorySearchResponse {
+    return MemorySearchResponseToJSONTyped(json, false);
+}
+
+export function MemorySearchResponseToJSONTyped(value?: MemorySearchResponse | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
+    }
+
+    return {
+        
+        'items': ((value['items'] as Array<any>).map(MemoryEntryToJSON)),
+        'continuation': value['continuation'],
+        'page_start': value['pageStart'],
+    };
 }
 

@@ -13,38 +13,55 @@
  */
 
 import { mapValues } from '../runtime';
-import type { PendingMemoryChunkResponse } from './PendingMemoryChunkResponse';
+import type { MemoryVisibility } from './MemoryVisibility';
 import {
-    PendingMemoryChunkResponseFromJSON,
-    PendingMemoryChunkResponseFromJSONTyped,
-    PendingMemoryChunkResponseToJSON,
-    PendingMemoryChunkResponseToJSONTyped,
-} from './PendingMemoryChunkResponse';
+    MemoryVisibilityFromJSON,
+    MemoryVisibilityFromJSONTyped,
+    MemoryVisibilityToJSON,
+    MemoryVisibilityToJSONTyped,
+} from './MemoryVisibility';
+import type { MemoryLinkInput } from './MemoryLinkInput';
+import {
+    MemoryLinkInputFromJSON,
+    MemoryLinkInputFromJSONTyped,
+    MemoryLinkInputToJSON,
+    MemoryLinkInputToJSONTyped,
+} from './MemoryLinkInput';
 
 /**
  * 
  * @export
- * @interface PaginatedResponsePendingMemoryChunkResponse
+ * @interface CreateMemoryRequest
  */
-export interface PaginatedResponsePendingMemoryChunkResponse {
+export interface CreateMemoryRequest {
     /**
-     * List of items
+     * 
      */
-    items: Array<PendingMemoryChunkResponse>;
+    threadId: string;
     /**
-     * Total number of items
+     * 
      */
-    total: number;
+    messageId: string;
     /**
-     * Number of items per page
+     * 
      */
-    limit: number;
+    operationId: string;
     /**
-     * Number of items to skip
+     * Must contain a non-whitespace character.
      */
-    offset: number;
+    text: string;
+    /**
+     * 
+     */
+    links?: Array<MemoryLinkInput>;
+    /**
+     * 
+     */
+    visibility?: MemoryVisibility;
 }
-export const PaginatedResponsePendingMemoryChunkResponsePropertyValidationAttributesMap: {
+
+
+export const CreateMemoryRequestPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
         required?: boolean,
@@ -61,70 +78,62 @@ export const PaginatedResponsePendingMemoryChunkResponsePropertyValidationAttrib
         uniqueItems?: boolean
     }
 } = {
-    total: {
-        dataType: "number",
+    text: {
+        dataType: "string",
         required: true,
-        minimum: 0,
-        exclusiveMinimum: false,
-    },
-    limit: {
-        dataType: "number",
-        required: true,
-        minimum: 1,
-        exclusiveMinimum: false,
-    },
-    offset: {
-        dataType: "number",
-        required: true,
-        minimum: 0,
-        exclusiveMinimum: false,
+        maxLength: 4000,
+        minLength: 1,
     },
 }
 
 
 /**
- * Check if a given object implements the PaginatedResponsePendingMemoryChunkResponse interface.
+ * Check if a given object implements the CreateMemoryRequest interface.
  */
-export function instanceOfPaginatedResponsePendingMemoryChunkResponse(value: object): value is PaginatedResponsePendingMemoryChunkResponse {
-    if (!('items' in value) || value['items'] === undefined) return false;
-    if (!('total' in value) || value['total'] === undefined) return false;
-    if (!('limit' in value) || value['limit'] === undefined) return false;
-    if (!('offset' in value) || value['offset'] === undefined) return false;
+export function instanceOfCreateMemoryRequest(value: object): value is CreateMemoryRequest {
+    if ((!('threadId' in (value as Record<string, any>)) && !('thread_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['threadId'] === undefined && (value as Record<string, any>)['thread_id'] === undefined)) return false;
+    if ((!('messageId' in (value as Record<string, any>)) && !('message_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['messageId'] === undefined && (value as Record<string, any>)['message_id'] === undefined)) return false;
+    if ((!('operationId' in (value as Record<string, any>)) && !('operation_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['operationId'] === undefined && (value as Record<string, any>)['operation_id'] === undefined)) return false;
+    if (!('text' in value) || value['text'] === undefined) return false;
     return true;
 }
 
-export function PaginatedResponsePendingMemoryChunkResponseFromJSON(json: any): PaginatedResponsePendingMemoryChunkResponse {
-    return PaginatedResponsePendingMemoryChunkResponseFromJSONTyped(json, false);
+export function CreateMemoryRequestFromJSON(json: any): CreateMemoryRequest {
+    return CreateMemoryRequestFromJSONTyped(json, false);
 }
 
-export function PaginatedResponsePendingMemoryChunkResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): PaginatedResponsePendingMemoryChunkResponse {
+export function CreateMemoryRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): CreateMemoryRequest {
     if (json == null) {
         return json;
     }
     return {
         
-        'items': ((json['items'] as Array<any>).map(PendingMemoryChunkResponseFromJSON)),
-        'total': json['total'],
-        'limit': json['limit'],
-        'offset': json['offset'],
+        'threadId': json['thread_id'],
+        'messageId': json['message_id'],
+        'operationId': json['operation_id'],
+        'text': json['text'],
+        'links': json['links'] == null ? undefined : ((json['links'] as Array<any>).map(MemoryLinkInputFromJSON)),
+        'visibility': json['visibility'] == null ? undefined : MemoryVisibilityFromJSON(json['visibility']),
     };
 }
 
-export function PaginatedResponsePendingMemoryChunkResponseToJSON(json: any): PaginatedResponsePendingMemoryChunkResponse {
-    return PaginatedResponsePendingMemoryChunkResponseToJSONTyped(json, false);
+export function CreateMemoryRequestToJSON(json: any): CreateMemoryRequest {
+    return CreateMemoryRequestToJSONTyped(json, false);
 }
 
-export function PaginatedResponsePendingMemoryChunkResponseToJSONTyped(value?: PaginatedResponsePendingMemoryChunkResponse | null, ignoreDiscriminator: boolean = false): any {
+export function CreateMemoryRequestToJSONTyped(value?: CreateMemoryRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'items': ((value['items'] as Array<any>).map(PendingMemoryChunkResponseToJSON)),
-        'total': value['total'],
-        'limit': value['limit'],
-        'offset': value['offset'],
+        'thread_id': value['threadId'],
+        'message_id': value['messageId'],
+        'operation_id': value['operationId'],
+        'text': value['text'],
+        'links': value['links'] == null ? undefined : ((value['links'] as Array<any>).map(MemoryLinkInputToJSON)),
+        'visibility': MemoryVisibilityToJSON(value['visibility']),
     };
 }
 

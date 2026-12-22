@@ -59,7 +59,7 @@ export interface DiagnosticsApiInterface {
     computeThreadDiagnosticsRequestOpts(requestParameters: ComputeThreadDiagnosticsRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Stats and trace links for every turn; a run\'s thread answers as its run.
+     * Trace links for chat turns and the sender\'s memory reviews.  A workflow run\'s thread returns that run\'s diagnostics.
      * @summary Compute Thread Diagnostics Handler
      * @param {string} threadId 
      * @param {*} [options] Override http request option.
@@ -69,7 +69,7 @@ export interface DiagnosticsApiInterface {
     computeThreadDiagnosticsRaw(requestParameters: ComputeThreadDiagnosticsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DiagnosticsResponse>>;
 
     /**
-     * Stats and trace links for every turn; a run\'s thread answers as its run.
+     * Trace links for chat turns and the sender\'s memory reviews.  A workflow run\'s thread returns that run\'s diagnostics.
      * Compute Thread Diagnostics Handler
      */
     computeThreadDiagnostics(requestParameters: ComputeThreadDiagnosticsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DiagnosticsResponse>;
@@ -141,7 +141,7 @@ export class DiagnosticsApi extends runtime.BaseAPI implements DiagnosticsApiInt
     }
 
     /**
-     * Stats and trace links for every turn; a run\'s thread answers as its run.
+     * Trace links for chat turns and the sender\'s memory reviews.  A workflow run\'s thread returns that run\'s diagnostics.
      * Compute Thread Diagnostics Handler
      */
     async computeThreadDiagnosticsRaw(requestParameters: ComputeThreadDiagnosticsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DiagnosticsResponse>> {
@@ -152,7 +152,7 @@ export class DiagnosticsApi extends runtime.BaseAPI implements DiagnosticsApiInt
     }
 
     /**
-     * Stats and trace links for every turn; a run\'s thread answers as its run.
+     * Trace links for chat turns and the sender\'s memory reviews.  A workflow run\'s thread returns that run\'s diagnostics.
      * Compute Thread Diagnostics Handler
      */
     async computeThreadDiagnostics(requestParameters: ComputeThreadDiagnosticsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DiagnosticsResponse> {

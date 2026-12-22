@@ -16,15 +16,35 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface EditMemoryChunkRequest
+ * @interface MemorySource
  */
-export interface EditMemoryChunkRequest {
+export interface MemorySource {
     /**
      * 
      */
-    body: string;
+    pathPartId: string;
+    /**
+     * 
+     */
+    objectId: string;
+    /**
+     * 
+     */
+    documentId?: string | null;
+    /**
+     * 
+     */
+    versionId?: string | null;
+    /**
+     * The version that last supported the memory, when it still exists and the caller can read it.
+     */
+    verifiedVersionId?: string | null;
+    /**
+     * 
+     */
+    needsVerification?: boolean;
 }
-export const EditMemoryChunkRequestPropertyValidationAttributesMap: {
+export const MemorySourcePropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
         required?: boolean,
@@ -41,49 +61,54 @@ export const EditMemoryChunkRequestPropertyValidationAttributesMap: {
         uniqueItems?: boolean
     }
 } = {
-    body: {
-        dataType: "string",
-        required: true,
-        maxLength: 16384,
-        minLength: 1,
-    },
 }
 
 
 /**
- * Check if a given object implements the EditMemoryChunkRequest interface.
+ * Check if a given object implements the MemorySource interface.
  */
-export function instanceOfEditMemoryChunkRequest(value: object): value is EditMemoryChunkRequest {
-    if (!('body' in value) || value['body'] === undefined) return false;
+export function instanceOfMemorySource(value: object): value is MemorySource {
+    if ((!('pathPartId' in (value as Record<string, any>)) && !('path_part_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['pathPartId'] === undefined && (value as Record<string, any>)['path_part_id'] === undefined)) return false;
+    if ((!('objectId' in (value as Record<string, any>)) && !('object_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['objectId'] === undefined && (value as Record<string, any>)['object_id'] === undefined)) return false;
     return true;
 }
 
-export function EditMemoryChunkRequestFromJSON(json: any): EditMemoryChunkRequest {
-    return EditMemoryChunkRequestFromJSONTyped(json, false);
+export function MemorySourceFromJSON(json: any): MemorySource {
+    return MemorySourceFromJSONTyped(json, false);
 }
 
-export function EditMemoryChunkRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): EditMemoryChunkRequest {
+export function MemorySourceFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemorySource {
     if (json == null) {
         return json;
     }
     return {
         
-        'body': json['body'],
+        'pathPartId': json['path_part_id'],
+        'objectId': json['object_id'],
+        'documentId': json['document_id'] === undefined ? undefined : json['document_id'] === null ? null : json['document_id'],
+        'versionId': json['version_id'] === undefined ? undefined : json['version_id'] === null ? null : json['version_id'],
+        'verifiedVersionId': json['verified_version_id'] === undefined ? undefined : json['verified_version_id'] === null ? null : json['verified_version_id'],
+        'needsVerification': json['needs_verification'] == null ? undefined : json['needs_verification'],
     };
 }
 
-export function EditMemoryChunkRequestToJSON(json: any): EditMemoryChunkRequest {
-    return EditMemoryChunkRequestToJSONTyped(json, false);
+export function MemorySourceToJSON(json: any): MemorySource {
+    return MemorySourceToJSONTyped(json, false);
 }
 
-export function EditMemoryChunkRequestToJSONTyped(value?: EditMemoryChunkRequest | null, ignoreDiscriminator: boolean = false): any {
+export function MemorySourceToJSONTyped(value?: MemorySource | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'body': value['body'],
+        'path_part_id': value['pathPartId'],
+        'object_id': value['objectId'],
+        'document_id': value['documentId'],
+        'version_id': value['versionId'],
+        'verified_version_id': value['verifiedVersionId'],
+        'needs_verification': value['needsVerification'],
     };
 }
 

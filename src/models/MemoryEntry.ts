@@ -13,36 +13,55 @@
  */
 
 import { mapValues } from '../runtime';
-import type { MemoryKind } from './MemoryKind';
+import type { MemoryVisibility } from './MemoryVisibility';
 import {
-    MemoryKindFromJSON,
-    MemoryKindFromJSONTyped,
-    MemoryKindToJSON,
-    MemoryKindToJSONTyped,
-} from './MemoryKind';
+    MemoryVisibilityFromJSON,
+    MemoryVisibilityFromJSONTyped,
+    MemoryVisibilityToJSON,
+    MemoryVisibilityToJSONTyped,
+} from './MemoryVisibility';
+import type { MemorySource } from './MemorySource';
+import {
+    MemorySourceFromJSON,
+    MemorySourceFromJSONTyped,
+    MemorySourceToJSON,
+    MemorySourceToJSONTyped,
+} from './MemorySource';
 
 /**
  * 
  * @export
- * @interface MemoryEntryResponse
+ * @interface MemoryEntry
  */
-export interface MemoryEntryResponse {
+export interface MemoryEntry {
     /**
      * 
      */
-    chunkId: string;
+    id: string;
     /**
      * 
      */
-    kind: MemoryKind;
+    revision: number;
     /**
      * 
      */
-    body: string;
+    visibility: MemoryVisibility;
+    /**
+     * 
+     */
+    text: string | null;
+    /**
+     * 
+     */
+    needsVerification: boolean;
+    /**
+     * 
+     */
+    sources: Array<MemorySource>;
 }
 
 
-export const MemoryEntryResponsePropertyValidationAttributesMap: {
+export const MemoryEntryPropertyValidationAttributesMap: {
     [property: string]: {
         dataType?: string,
         required?: boolean,
@@ -63,45 +82,54 @@ export const MemoryEntryResponsePropertyValidationAttributesMap: {
 
 
 /**
- * Check if a given object implements the MemoryEntryResponse interface.
+ * Check if a given object implements the MemoryEntry interface.
  */
-export function instanceOfMemoryEntryResponse(value: object): value is MemoryEntryResponse {
-    if ((!('chunkId' in (value as Record<string, any>)) && !('chunk_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['chunkId'] === undefined && (value as Record<string, any>)['chunk_id'] === undefined)) return false;
-    if (!('kind' in value) || value['kind'] === undefined) return false;
-    if (!('body' in value) || value['body'] === undefined) return false;
+export function instanceOfMemoryEntry(value: object): value is MemoryEntry {
+    if (!('id' in value) || value['id'] === undefined) return false;
+    if (!('revision' in value) || value['revision'] === undefined) return false;
+    if (!('visibility' in value) || value['visibility'] === undefined) return false;
+    if (!('text' in value) || value['text'] === undefined) return false;
+    if ((!('needsVerification' in (value as Record<string, any>)) && !('needs_verification' in (value as Record<string, any>))) || ((value as Record<string, any>)['needsVerification'] === undefined && (value as Record<string, any>)['needs_verification'] === undefined)) return false;
+    if (!('sources' in value) || value['sources'] === undefined) return false;
     return true;
 }
 
-export function MemoryEntryResponseFromJSON(json: any): MemoryEntryResponse {
-    return MemoryEntryResponseFromJSONTyped(json, false);
+export function MemoryEntryFromJSON(json: any): MemoryEntry {
+    return MemoryEntryFromJSONTyped(json, false);
 }
 
-export function MemoryEntryResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryEntryResponse {
+export function MemoryEntryFromJSONTyped(json: any, ignoreDiscriminator: boolean): MemoryEntry {
     if (json == null) {
         return json;
     }
     return {
         
-        'chunkId': json['chunk_id'],
-        'kind': MemoryKindFromJSON(json['kind']),
-        'body': json['body'],
+        'id': json['id'],
+        'revision': json['revision'],
+        'visibility': MemoryVisibilityFromJSON(json['visibility']),
+        'text': json['text'],
+        'needsVerification': json['needs_verification'],
+        'sources': ((json['sources'] as Array<any>).map(MemorySourceFromJSON)),
     };
 }
 
-export function MemoryEntryResponseToJSON(json: any): MemoryEntryResponse {
-    return MemoryEntryResponseToJSONTyped(json, false);
+export function MemoryEntryToJSON(json: any): MemoryEntry {
+    return MemoryEntryToJSONTyped(json, false);
 }
 
-export function MemoryEntryResponseToJSONTyped(value?: MemoryEntryResponse | null, ignoreDiscriminator: boolean = false): any {
+export function MemoryEntryToJSONTyped(value?: MemoryEntry | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'chunk_id': value['chunkId'],
-        'kind': MemoryKindToJSON(value['kind']),
-        'body': value['body'],
+        'id': value['id'],
+        'revision': value['revision'],
+        'visibility': MemoryVisibilityToJSON(value['visibility']),
+        'text': value['text'],
+        'needs_verification': value['needsVerification'],
+        'sources': ((value['sources'] as Array<any>).map(MemorySourceToJSON)),
     };
 }
 

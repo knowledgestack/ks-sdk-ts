@@ -39,6 +39,14 @@ export interface ThreadResponse {
      */
     partType?: ThreadResponsePartTypeEnum;
     /**
+     * Whether the assumed caller can recall chat memories.
+     */
+    memoryEligible?: boolean;
+    /**
+     * Whether the assumed caller can write memories and run reviews.
+     */
+    memoryWriteEligible?: boolean;
+    /**
      * 
      */
     activeTurn?: ActiveTurn | null;
@@ -138,6 +146,8 @@ export function ThreadResponseFromJSONTyped(json: any, ignoreDiscriminator: bool
     return {
         
         'partType': json['part_type'] == null ? undefined : json['part_type'],
+        'memoryEligible': json['memory_eligible'] == null ? undefined : json['memory_eligible'],
+        'memoryWriteEligible': json['memory_write_eligible'] == null ? undefined : json['memory_write_eligible'],
         'activeTurn': json['active_turn'] === undefined ? undefined : json['active_turn'] === null ? null : ActiveTurnFromJSON(json['active_turn']),
         'id': json['id'],
         'pathPartId': json['path_part_id'],
@@ -164,6 +174,8 @@ export function ThreadResponseToJSONTyped(value?: ThreadResponse | null, ignoreD
     return {
         
         'part_type': value['partType'],
+        'memory_eligible': value['memoryEligible'],
+        'memory_write_eligible': value['memoryWriteEligible'],
         'active_turn': ActiveTurnToJSON(value['activeTurn']),
         'id': value['id'],
         'path_part_id': value['pathPartId'],
