@@ -39,7 +39,7 @@ export interface DocumentApproval {
      */
     status: PathPartApprovalDecision;
     /**
-     * Who made the transition: the approver when ``status`` is ``approved``; null when not recorded
+     * Who made the transition: the reviewer when ``status`` is ``approved`` or ``rejected``; null when not recorded
      */
     reviewer: UserInfo | null;
     /**

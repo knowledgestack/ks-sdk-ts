@@ -193,6 +193,10 @@ export interface WorkflowRunResponse {
      */
     outputs: RunFolder;
     /**
+     * Names the outputs in ``outputs.assets`` as they are now: each document, the version it serves and that version's stored metadata (its file, citations and pipeline state), which a write changes without a new version. 64 lowercase hex characters to send back unchanged when approving the run, so an output saved, revised, changed or removed since is not approved unseen. Null only from an API pod older than this field.
+     */
+    outputsDigest?: string | null;
+    /**
      * 
      */
     discussions: RunFolderRef;
@@ -317,6 +321,7 @@ export function WorkflowRunResponseFromJSONTyped(json: any, ignoreDiscriminator:
         'autoPublishWarning': json['auto_publish_warning'] == null ? undefined : PublishFailureCodeFromJSON(json['auto_publish_warning']),
         'inputs': RunFolderFromJSON(json['inputs']),
         'outputs': RunFolderFromJSON(json['outputs']),
+        'outputsDigest': json['outputs_digest'] === undefined ? undefined : json['outputs_digest'] === null ? null : json['outputs_digest'],
         'discussions': RunFolderRefFromJSON(json['discussions']),
         'excludedCommonFiles': json['excluded_common_files'] == null ? undefined : ((json['excluded_common_files'] as Array<any>).map(ExcludedCommonFileFromJSON)),
         'runThreadId': json['run_thread_id'] === undefined ? undefined : json['run_thread_id'] === null ? null : json['run_thread_id'],
@@ -362,6 +367,7 @@ export function WorkflowRunResponseToJSONTyped(value?: WorkflowRunResponse | nul
         'auto_publish_warning': PublishFailureCodeToJSON(value['autoPublishWarning']),
         'inputs': RunFolderToJSON(value['inputs']),
         'outputs': RunFolderToJSON(value['outputs']),
+        'outputs_digest': value['outputsDigest'],
         'discussions': RunFolderRefToJSON(value['discussions']),
         'excluded_common_files': value['excludedCommonFiles'] == null ? undefined : ((value['excludedCommonFiles'] as Array<any>).map(ExcludedCommonFileToJSON)),
         'run_thread_id': value['runThreadId'],

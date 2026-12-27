@@ -114,7 +114,7 @@ export interface DocumentVersionResponse {
      */
     systemMetadata?: DocumentVersionMetadata;
     /**
-     * For a workflow run's output: whether later runs may use this version as an input. True once it is the output's active version, its file is ready, and the output is approved or, needing no approval, its run completed; a dashboard also needs a published version and no unpublished changes. Pinning plays no part. Populated on GET /v1/document_versions/{version_id} and on GET /v1/documents/{document_id}'s active_version, and null on every other response, so null there says nothing. On those two it is null for a version that is no draft at all: one outside every run's outputs, an output ingested in full, or a file output with no pipeline state; later runs take those as any input.
+     * For a workflow run's output: whether later runs may use this version as an input. True once it is the output's active version, its file is ready, its run completed, and the output is approved for this version or needs no approval; a dashboard also needs a published version and no unpublished changes. Pinning plays no part. Populated on GET /v1/document_versions/{version_id} and on GET /v1/documents/{document_id}'s active_version, and null on every other response, so null there says nothing. On those two it is null for a version that is no draft at all: one outside every run's outputs, an output ingested in full, or a file output with no pipeline state; later runs take those as any input.
      */
     usableAsRunInput?: boolean | null;
 }

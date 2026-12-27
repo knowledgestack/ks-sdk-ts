@@ -16,17 +16,15 @@
 /**
  * Approval state on any path_part.
  * 
- * The PG enum ``path_part_approval_state`` carries a legacy
- * ``'rejected'`` value that is intentionally NOT mapped here. It
- * survives in the database as a noop — never written, never read.
- * Loading a row whose column holds ``'rejected'`` will fail to
- * decode; prod is empty of such rows.
+ * ``rejected`` is shown as "Changes requested": a reviewer asked for changes.
+ * It does not seal the item; a writer re-requests review once they are made.
  * @export
  */
 export const PathPartApprovalState = {
     NotRequired: 'not_required',
     Pending: 'pending',
     Approved: 'approved',
+    Rejected: 'rejected',
 } as const;
 export type PathPartApprovalState = typeof PathPartApprovalState[keyof typeof PathPartApprovalState];
 

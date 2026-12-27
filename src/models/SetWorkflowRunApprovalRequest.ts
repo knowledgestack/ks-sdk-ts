@@ -16,8 +16,8 @@ import { mapValues } from '../runtime';
 /**
  * Body for ``POST /v1/workflow-runs/{run_id}/approval``.
  * 
- * ``approved`` approves an entire completed run in one call — every output
- * document under ``outputs/`` plus the run folder itself. ``pending`` takes
+ * ``approved`` approves a completed run in one call: its outputs under
+ * ``outputs/`` (see ``outputs_digest``), then the run folder. ``pending`` takes
  * an approved run's approval back, with its approved outputs', and moves
  * each live published copy to the trash and unlinks it. ``reason`` is an
  * optional reviewer note persisted on each approval audit row or unapproval
@@ -34,6 +34,10 @@ export interface SetWorkflowRunApprovalRequest {
      * Optional reviewer note attached to the decision.
      */
     reason?: string | null;
+    /**
+     * With ``approved``: the run's ``outputs_digest`` as the reviewer saw it. If its outputs differ when the run is approved (one was saved, revised, changed or removed), the call is refused with 409 ``approval_outputs_changed``, giving the digest now, and nothing changes. A match approves every output it covers, those not yet put up for review included. Without it only the outputs pending review are approved. Either way an output approved on another version is approved on the one it serves, and an output with changes requested refuses the approval (409 ``conflict``, naming it) until it is approved.
+     */
+    outputsDigest?: string | null;
 }
 
 
@@ -67,6 +71,10 @@ export const SetWorkflowRunApprovalRequestPropertyValidationAttributesMap: {
         dataType: "string",
         maxLength: 2048,
     },
+    outputsDigest: {
+        dataType: "string",
+        pattern: '/^[0-9a-f]{64}$/',
+    },
 }
 
 
@@ -90,6 +98,7 @@ export function SetWorkflowRunApprovalRequestFromJSONTyped(json: any, ignoreDisc
         
         'state': json['state'],
         'reason': json['reason'] === undefined ? undefined : json['reason'] === null ? null : json['reason'],
+        'outputsDigest': json['outputs_digest'] === undefined ? undefined : json['outputs_digest'] === null ? null : json['outputs_digest'],
     };
 }
 
@@ -106,6 +115,7 @@ export function SetWorkflowRunApprovalRequestToJSONTyped(value?: SetWorkflowRunA
         
         'state': value['state'],
         'reason': value['reason'],
+        'outputs_digest': value['outputsDigest'],
     };
 }
 

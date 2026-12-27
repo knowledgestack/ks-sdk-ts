@@ -291,7 +291,7 @@ export interface AuthApiInterface {
     changePhoneNumberRequestOpts(requestParameters: ChangePhoneNumberOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``.
+     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``. An assumed (service) identity is refused with 403 before the code is used: the rotated cookie would not be assumed.
      * @summary Change Phone Number Handler
      * @param {ChangePhoneNumberRequest} changePhoneNumberRequest 
      * @param {*} [options] Override http request option.
@@ -301,7 +301,7 @@ export interface AuthApiInterface {
     changePhoneNumberRaw(requestParameters: ChangePhoneNumberOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UserResponse>>;
 
     /**
-     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``.
+     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``. An assumed (service) identity is refused with 403 before the code is used: the rotated cookie would not be assumed.
      * Change Phone Number Handler
      */
     changePhoneNumber(requestParameters: ChangePhoneNumberOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserResponse>;
@@ -544,7 +544,7 @@ export interface AuthApiInterface {
     refreshUatRequestOpts(requestParameters: RefreshUatRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Refresh or switch the user\'s active tenant token.
+     * Refresh or switch the user\'s active tenant token.  An assumed (service) identity is refused with 403: the new token would drop its ``assumed`` flag and pass human-only checks. Services mint a new token.
      * @summary Refresh Uat Handler
      * @param {string} [tenantId] Target tenant ID to switch to. None&#x3D;refresh current tenant
      * @param {*} [options] Override http request option.
@@ -554,7 +554,7 @@ export interface AuthApiInterface {
     refreshUatRaw(requestParameters: RefreshUatRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UserResponse>>;
 
     /**
-     * Refresh or switch the user\'s active tenant token.
+     * Refresh or switch the user\'s active tenant token.  An assumed (service) identity is refused with 403: the new token would drop its ``assumed`` flag and pass human-only checks. Services mint a new token.
      * Refresh Uat Handler
      */
     refreshUat(requestParameters: RefreshUatRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserResponse>;
@@ -568,7 +568,7 @@ export interface AuthApiInterface {
     requestPhoneChangeRequestOpts(requestParameters: RequestPhoneChangeOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required.
+     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required. An assumed (service) identity is refused with 403 before any code is sent.
      * @summary Request Phone Change Handler
      * @param {RequestPhoneChangeRequest} requestPhoneChangeRequest 
      * @param {*} [options] Override http request option.
@@ -578,7 +578,7 @@ export interface AuthApiInterface {
     requestPhoneChangeRaw(requestParameters: RequestPhoneChangeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PhoneValidationResponse>>;
 
     /**
-     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required.
+     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required. An assumed (service) identity is refused with 403 before any code is sent.
      * Request Phone Change Handler
      */
     requestPhoneChange(requestParameters: RequestPhoneChangeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PhoneValidationResponse>;
@@ -592,7 +592,7 @@ export interface AuthApiInterface {
     resetPasswordRequestOpts(requestParameters: ResetPasswordRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Reset password for the authenticated user
+     * Reset password for the authenticated user. An assumed identity is refused with 403: the rotated cookie would not be assumed.
      * @summary Reset Password Handler
      * @param {PasswordResetRequest} passwordResetRequest 
      * @param {*} [options] Override http request option.
@@ -602,7 +602,7 @@ export interface AuthApiInterface {
     resetPasswordRaw(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UserResponse>>;
 
     /**
-     * Reset password for the authenticated user
+     * Reset password for the authenticated user. An assumed identity is refused with 403: the rotated cookie would not be assumed.
      * Reset Password Handler
      */
     resetPassword(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserResponse>;
@@ -771,7 +771,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``.
+     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``. An assumed (service) identity is refused with 403 before the code is used: the rotated cookie would not be assumed.
      * Change Phone Number Handler
      */
     async changePhoneNumberRaw(requestParameters: ChangePhoneNumberOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UserResponse>> {
@@ -782,7 +782,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``.
+     * Apply a verified phone-number change to the authenticated user.  The new phone is read from the Redis validation record pinned by ``/me/phone_number/verify``. An assumed (service) identity is refused with 403 before the code is used: the rotated cookie would not be assumed.
      * Change Phone Number Handler
      */
     async changePhoneNumber(requestParameters: ChangePhoneNumberOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserResponse> {
@@ -1303,7 +1303,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Refresh or switch the user\'s active tenant token.
+     * Refresh or switch the user\'s active tenant token.  An assumed (service) identity is refused with 403: the new token would drop its ``assumed`` flag and pass human-only checks. Services mint a new token.
      * Refresh Uat Handler
      */
     async refreshUatRaw(requestParameters: RefreshUatRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UserResponse>> {
@@ -1314,7 +1314,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Refresh or switch the user\'s active tenant token.
+     * Refresh or switch the user\'s active tenant token.  An assumed (service) identity is refused with 403: the new token would drop its ``assumed`` flag and pass human-only checks. Services mint a new token.
      * Refresh Uat Handler
      */
     async refreshUat(requestParameters: RefreshUatRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserResponse> {
@@ -1360,7 +1360,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required.
+     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required. An assumed (service) identity is refused with 403 before any code is sent.
      * Request Phone Change Handler
      */
     async requestPhoneChangeRaw(requestParameters: RequestPhoneChangeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PhoneValidationResponse>> {
@@ -1371,7 +1371,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required.
+     * Dispatch an SMS code to authorize a phone-number change.  Confirms the new phone isn\'t already taken by *another* user. The caller is identified by their UAT, so authentication is required. An assumed (service) identity is refused with 403 before any code is sent.
      * Request Phone Change Handler
      */
     async requestPhoneChange(requestParameters: RequestPhoneChangeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PhoneValidationResponse> {
@@ -1417,7 +1417,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Reset password for the authenticated user
+     * Reset password for the authenticated user. An assumed identity is refused with 403: the rotated cookie would not be assumed.
      * Reset Password Handler
      */
     async resetPasswordRaw(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UserResponse>> {
@@ -1428,7 +1428,7 @@ export class AuthApi extends runtime.BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * Reset password for the authenticated user
+     * Reset password for the authenticated user. An assumed identity is refused with 403: the rotated cookie would not be assumed.
      * Reset Password Handler
      */
     async resetPassword(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserResponse> {

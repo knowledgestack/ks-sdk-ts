@@ -52,6 +52,10 @@ export interface PathPartApprovalResponse {
      */
     reason: string | null;
     /**
+     * The document version the current decision was made on. ``null`` while pending, on folders and runs, and for decisions recorded before versions were.
+     */
+    reviewedVersionId?: string | null;
+    /**
      * 
      */
     createdAt: Date;
@@ -113,6 +117,7 @@ export function PathPartApprovalResponseFromJSONTyped(json: any, ignoreDiscrimin
         'reviewerId': json['reviewer_id'],
         'reviewedAt': (json['reviewed_at'] == null ? null : parseDateTime(json['reviewed_at'])),
         'reason': json['reason'],
+        'reviewedVersionId': json['reviewed_version_id'] === undefined ? undefined : json['reviewed_version_id'] === null ? null : json['reviewed_version_id'],
         'createdAt': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'updatedAt': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
     };
@@ -135,6 +140,7 @@ export function PathPartApprovalResponseToJSONTyped(value?: PathPartApprovalResp
         'reviewer_id': value['reviewerId'],
         'reviewed_at': value['reviewedAt'] == null ? value['reviewedAt'] : serializeDateTime(value['reviewedAt']),
         'reason': value['reason'],
+        'reviewed_version_id': value['reviewedVersionId'],
         'created_at': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updated_at': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
     };

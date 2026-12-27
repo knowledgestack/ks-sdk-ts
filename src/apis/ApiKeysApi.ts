@@ -76,7 +76,7 @@ export interface ApiKeysApiInterface {
     createApiKeyRequestOpts(requestParameters: CreateApiKeyOperationRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Create a new API key. The full key is returned only once.
+     * Create a new API key. The full key is returned only once.  An assumed (service) identity is refused with 403: requests with the key would not be assumed, so they would pass human-only checks.
      * @summary Create Api Key Handler
      * @param {CreateApiKeyRequest} createApiKeyRequest 
      * @param {*} [options] Override http request option.
@@ -86,7 +86,7 @@ export interface ApiKeysApiInterface {
     createApiKeyRaw(requestParameters: CreateApiKeyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateApiKeyResponse>>;
 
     /**
-     * Create a new API key. The full key is returned only once.
+     * Create a new API key. The full key is returned only once.  An assumed (service) identity is refused with 403: requests with the key would not be assumed, so they would pass human-only checks.
      * Create Api Key Handler
      */
     createApiKey(requestParameters: CreateApiKeyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateApiKeyResponse>;
@@ -206,7 +206,7 @@ export class ApiKeysApi extends runtime.BaseAPI implements ApiKeysApiInterface {
     }
 
     /**
-     * Create a new API key. The full key is returned only once.
+     * Create a new API key. The full key is returned only once.  An assumed (service) identity is refused with 403: requests with the key would not be assumed, so they would pass human-only checks.
      * Create Api Key Handler
      */
     async createApiKeyRaw(requestParameters: CreateApiKeyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateApiKeyResponse>> {
@@ -217,7 +217,7 @@ export class ApiKeysApi extends runtime.BaseAPI implements ApiKeysApiInterface {
     }
 
     /**
-     * Create a new API key. The full key is returned only once.
+     * Create a new API key. The full key is returned only once.  An assumed (service) identity is refused with 403: requests with the key would not be assumed, so they would pass human-only checks.
      * Create Api Key Handler
      */
     async createApiKey(requestParameters: CreateApiKeyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateApiKeyResponse> {

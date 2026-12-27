@@ -169,7 +169,7 @@ export interface ListFolderContentsRequest {
      */
     offset?: number;
     /**
-     * Keep only items in these approval states (repeatable): not_required, pending, approved.
+     * Keep only items in these approval states (repeatable): not_required, pending, approved, rejected (changes requested).
      */
     approvalState?: Array<PathPartApprovalState> | null;
     /**
@@ -443,7 +443,7 @@ export interface FoldersApiInterface {
      * @param {boolean} [withTags] Include tag IDs for each item (default: false)
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
-     * @param {Array<PathPartApprovalState>} [approvalState] Keep only items in these approval states (repeatable): not_required, pending, approved.
+     * @param {Array<PathPartApprovalState>} [approvalState] Keep only items in these approval states (repeatable): not_required, pending, approved, rejected (changes requested).
      * @param {Array<string>} [includeTagIds] Keep only items that carry at least one of these tags on the item itself or any ancestor folder (repeatable, OR / tag inheritance).
      * @param {Array<string>} [excludeTagIds] Drop items that carry any of these tags on the item itself or any ancestor folder (repeatable). Takes precedence over include_tag_ids.
      * @param {Date} [createdAfter] Only items created at or after this timestamp (inclusive)
@@ -467,7 +467,7 @@ export interface FoldersApiInterface {
      * @param {boolean} [withTags] Include tag IDs for each item (default: false)
      * @param {number} [limit] Number of items per page
      * @param {number} [offset] Number of items to skip
-     * @param {Array<PathPartApprovalState>} [approvalState] Keep only items in these approval states (repeatable): not_required, pending, approved.
+     * @param {Array<PathPartApprovalState>} [approvalState] Keep only items in these approval states (repeatable): not_required, pending, approved, rejected (changes requested).
      * @param {Array<string>} [includeTagIds] Keep only items that carry at least one of these tags on the item itself or any ancestor folder (repeatable, OR / tag inheritance).
      * @param {Array<string>} [excludeTagIds] Drop items that carry any of these tags on the item itself or any ancestor folder (repeatable). Takes precedence over include_tag_ids.
      * @param {Date} [createdAfter] Only items created at or after this timestamp (inclusive)

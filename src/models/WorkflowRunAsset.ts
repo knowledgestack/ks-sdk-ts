@@ -104,6 +104,14 @@ export interface WorkflowRunAsset {
      */
     approvalState: PathPartApprovalState;
     /**
+     * A ``DOCUMENT`` asset's active version: what a download serves and what an approval now covers. ``null`` on other part types.
+     */
+    activeVersionId?: string | null;
+    /**
+     * The document version the current approval decision covers. ``null`` while pending, when no decision was made, and for decisions recorded before versions were.
+     */
+    reviewedVersionId?: string | null;
+    /**
      * 
      */
     origin?: InputOrigin;
@@ -116,7 +124,7 @@ export interface WorkflowRunAsset {
      */
     status?: OutputStatus;
     /**
-     * Whether approving this output now also publishes it on its own: it is ``PENDING_APPROVAL`` in a ``COMPLETED`` run with ``auto_publish`` and a publish folder, and was neither published nor refused since it was last unapproved. The folder itself is not checked, so the publish may still fail with a ``publication.failure_code``. False on input assets.
+     * Whether approving this output now also publishes it on its own: it is ``PENDING_APPROVAL`` or ``CHANGES_REQUESTED`` in a ``COMPLETED`` run with ``auto_publish`` and a publish folder, and was neither published nor refused since it was last unapproved. The folder itself is not checked, so the publish may still fail with a ``publication.failure_code``. False on input assets.
      */
     publishesOnApproval?: boolean;
 }
@@ -172,6 +180,8 @@ export function WorkflowRunAssetFromJSONTyped(json: any, ignoreDiscriminator: bo
         'documentType': json['document_type'] == null ? undefined : DocumentTypeFromJSON(json['document_type']),
         'materializedPath': json['materialized_path'],
         'approvalState': PathPartApprovalStateFromJSON(json['approval_state']),
+        'activeVersionId': json['active_version_id'] === undefined ? undefined : json['active_version_id'] === null ? null : json['active_version_id'],
+        'reviewedVersionId': json['reviewed_version_id'] === undefined ? undefined : json['reviewed_version_id'] === null ? null : json['reviewed_version_id'],
         'origin': json['origin'] == null ? undefined : InputOriginFromJSON(json['origin']),
         'publication': json['publication'] === undefined ? undefined : json['publication'] === null ? null : OutputPublicationFromJSON(json['publication']),
         'status': json['status'] == null ? undefined : OutputStatusFromJSON(json['status']),
@@ -197,6 +207,8 @@ export function WorkflowRunAssetToJSONTyped(value?: WorkflowRunAsset | null, ign
         'document_type': DocumentTypeToJSON(value['documentType']),
         'materialized_path': value['materializedPath'],
         'approval_state': PathPartApprovalStateToJSON(value['approvalState']),
+        'active_version_id': value['activeVersionId'],
+        'reviewed_version_id': value['reviewedVersionId'],
         'origin': InputOriginToJSON(value['origin']),
         'publication': OutputPublicationToJSON(value['publication']),
         'status': OutputStatusToJSON(value['status']),

@@ -95,6 +95,14 @@ export interface ErrorResponse {
      */
     publishedCopies?: PublishedCopies | null;
     /**
+     * Set on 'approval_version_mismatch': the document's active version now. Review it and decide again, naming it.
+     */
+    currentVersionId?: string | null;
+    /**
+     * Set on 'approval_outputs_changed': the digest of the run's outputs now. Review them and approve again, naming it.
+     */
+    outputsDigest?: string | null;
+    /**
      * Set on 'conflict' from a dashboard draft route when the draft itself refused: why, and the revisions on a stale one.
      */
     draftConflict?: DraftConflict | null;
@@ -133,6 +141,9 @@ export const ErrorResponseCodeEnum = {
     ManagedPath: 'managed_path',
     AlreadyPublished: 'already_published',
     DashboardNotReady: 'dashboard_not_ready',
+    ApprovalVersionMismatch: 'approval_version_mismatch',
+    ApprovalOutputsChanged: 'approval_outputs_changed',
+    ApprovalRequiredByWorkflow: 'approval_required_by_workflow',
     ApprovalRequired: 'approval_required',
     RunNotCompleted: 'run_not_completed',
     XlsxRecalcPending: 'xlsx_recalc_pending',
@@ -224,6 +235,8 @@ export function ErrorResponseFromJSONTyped(json: any, ignoreDiscriminator: boole
         'scheduledChange': json['scheduled_change'] === undefined ? undefined : json['scheduled_change'] === null ? null : ScheduledChangeFromJSON(json['scheduled_change']),
         'sealedBy': json['sealed_by'] === undefined ? undefined : json['sealed_by'] === null ? null : SealedByFromJSON(json['sealed_by']),
         'publishedCopies': json['published_copies'] === undefined ? undefined : json['published_copies'] === null ? null : PublishedCopiesFromJSON(json['published_copies']),
+        'currentVersionId': json['current_version_id'] === undefined ? undefined : json['current_version_id'] === null ? null : json['current_version_id'],
+        'outputsDigest': json['outputs_digest'] === undefined ? undefined : json['outputs_digest'] === null ? null : json['outputs_digest'],
         'draftConflict': json['draft_conflict'] === undefined ? undefined : json['draft_conflict'] === null ? null : DraftConflictFromJSON(json['draft_conflict']),
     };
 }
@@ -247,6 +260,8 @@ export function ErrorResponseToJSONTyped(value?: ErrorResponse | null, ignoreDis
         'scheduled_change': ScheduledChangeToJSON(value['scheduledChange']),
         'sealed_by': SealedByToJSON(value['sealedBy']),
         'published_copies': PublishedCopiesToJSON(value['publishedCopies']),
+        'current_version_id': value['currentVersionId'],
+        'outputs_digest': value['outputsDigest'],
         'draft_conflict': DraftConflictToJSON(value['draftConflict']),
     };
 }

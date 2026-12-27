@@ -21,6 +21,7 @@
  */
 export const OutputStatus = {
     PendingApproval: 'PENDING_APPROVAL',
+    ChangesRequested: 'CHANGES_REQUESTED',
     Approved: 'APPROVED',
     Published: 'PUBLISHED',
     PublishFailed: 'PUBLISH_FAILED',

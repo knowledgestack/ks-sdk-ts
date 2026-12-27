@@ -16,16 +16,13 @@
 /**
  * Audit-row decision label.
  * 
- * The PG enum ``path_part_approval_decision`` carries a legacy
- * ``'rejected'`` value that is intentionally NOT mapped here. It
- * survives in the database as a noop — never written, never read.
- * Loading a row whose column holds ``'rejected'`` will fail to
- * decode; prod is empty of such rows.
+ * ``rejected`` is shown as "Changes requested": a reviewer asked for changes.
  * @export
  */
 export const PathPartApprovalDecision = {
     Pending: 'pending',
     Approved: 'approved',
+    Rejected: 'rejected',
 } as const;
 export type PathPartApprovalDecision = typeof PathPartApprovalDecision[keyof typeof PathPartApprovalDecision];
 

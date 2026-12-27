@@ -18,23 +18,34 @@ import { mapValues } from '../runtime';
  * 
  * Single endpoint covers every transition in the state machine:
  * 
- * * ``{state: "pending"}`` — request approval (from ``not_required``) OR
- *   unapprove (from ``approved``). Server dispatches on current state.
- * * ``{state: "approved", reason?}`` — approve. For folders, fails 409
- *   if any descendant is still ``pending``. ``reason`` is an optional
- *   reviewer note persisted on the audit row.
+ * * ``{state: "pending"}`` — request approval (from ``not_required``),
+ *   request it again (from ``rejected``) OR unapprove (from ``approved``).
+ *   Server dispatches on current state.
+ * * ``{state: "approved", reason?, version_id?}`` — approve. For folders,
+ *   fails 409 if any descendant is still ``pending`` or ``rejected``.
+ *   ``reason`` is an optional reviewer note persisted on the audit row;
+ *   ``version_id`` names the document version reviewed.
+ * * ``{state: "rejected", reason, version_id?}`` — request changes (from
+ *   ``pending``, or again from ``rejected``), with the reason the changes
+ *   are needed.
+ * * ``{state: "not_required", reason?}`` — withdraw the review (from
+ *   ``pending`` or ``rejected``); not for agents.
  * @export
  * @interface SetApprovalStateRequest
  */
 export interface SetApprovalStateRequest {
     /**
-     * Target approval state. ``pending`` means 'request approval' (from not_required) or 'unapprove' (from approved) — server dispatches on current state.
+     * Target approval state. ``pending`` means 'request approval' (from not_required, or again from rejected) or 'unapprove' (from approved) — server dispatches on current state. ``rejected`` requests changes, shown as 'Changes requested': from pending, or again from rejected, on any item but a workflow run, with a ``reason``. ``not_required`` withdraws the review, from pending or rejected: not for an agent (403), a run, or an item under a run that is pending or approved (409 ``approval_required_by_workflow``), nor an item below a folder in review (409 ``conflict``).
      */
     state: SetApprovalStateRequestStateEnum;
     /**
-     * Optional reviewer note attached to the decision.
+     * Reviewer note attached to the decision; optional except with ``rejected``, which needs one that is not blank (it is stored trimmed).
      */
     reason?: string | null;
+    /**
+     * With ``approved`` or ``rejected``, on a document: the version reviewed. If it is not the document's active version when the decision is made, the call is refused with 409 ``approval_version_mismatch``, naming the current one, and nothing changes. Without it the decision covers the active version. 400 on any item but a document; with ``pending`` or ``not_required`` the body is invalid (422).
+     */
+    versionId?: string | null;
 }
 
 
@@ -44,6 +55,8 @@ export interface SetApprovalStateRequest {
 export const SetApprovalStateRequestStateEnum = {
     Pending: 'pending',
     Approved: 'approved',
+    Rejected: 'rejected',
+    NotRequired: 'not_required',
 } as const;
 export type SetApprovalStateRequestStateEnum = typeof SetApprovalStateRequestStateEnum[keyof typeof SetApprovalStateRequestStateEnum];
 
@@ -91,6 +104,7 @@ export function SetApprovalStateRequestFromJSONTyped(json: any, ignoreDiscrimina
         
         'state': json['state'],
         'reason': json['reason'] === undefined ? undefined : json['reason'] === null ? null : json['reason'],
+        'versionId': json['version_id'] === undefined ? undefined : json['version_id'] === null ? null : json['version_id'],
     };
 }
 
@@ -107,6 +121,7 @@ export function SetApprovalStateRequestToJSONTyped(value?: SetApprovalStateReque
         
         'state': value['state'],
         'reason': value['reason'],
+        'version_id': value['versionId'],
     };
 }
 
