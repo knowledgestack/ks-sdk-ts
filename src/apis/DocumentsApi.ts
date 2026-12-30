@@ -259,6 +259,10 @@ export interface IngestDocumentVersionRequest {
      */
     file: Blob;
     /**
+     * Active version opened in the editor. Its citations are inherited.
+     */
+    baseVersionId?: string | null;
+    /**
      * 
      */
     ingestUntil?: IngestUntil;
@@ -670,6 +674,7 @@ export interface DocumentsApiInterface {
      * Creates request options for ingestDocumentVersion without sending the request
      * @param {string} documentId Document ID
      * @param {Blob} file 
+     * @param {string} [baseVersionId] Active version opened in the editor. Its citations are inherited.
      * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {ChunkType} [chunkType] 
@@ -683,10 +688,11 @@ export interface DocumentsApiInterface {
     ingestDocumentVersionRequestOpts(requestParameters: IngestDocumentVersionRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.  In-app edits send ``base_version_id`` to inherit that version\'s citation anchors, including anchors on edited content. A stale base or a newer version still processing returns 409.
      * @summary Ingest Document Version Handler
      * @param {string} documentId Document ID
      * @param {Blob} file 
+     * @param {string} [baseVersionId] Active version opened in the editor. Its citations are inherited.
      * @param {IngestUntil} [ingestUntil] 
      * @param {IngestionMode} [ingestionMode] 
      * @param {ChunkType} [chunkType] 
@@ -701,7 +707,7 @@ export interface DocumentsApiInterface {
     ingestDocumentVersionRaw(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>>;
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.  In-app edits send ``base_version_id`` to inherit that version\'s citation anchors, including anchors on edited content. A stale base or a newer version still processing returns 409.
      * Ingest Document Version Handler
      */
     ingestDocumentVersion(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse>;
@@ -1533,6 +1539,10 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
             formParams.append('file', requestParameters['file'] as any);
         }
 
+        if (requestParameters['baseVersionId'] != null) {
+            formParams.append('base_version_id', requestParameters['baseVersionId'] as any);
+        }
+
         if (requestParameters['ingestUntil'] != null) {
             formParams.append('ingest_until', requestParameters['ingestUntil'] as any);
         }
@@ -1575,7 +1585,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.  In-app edits send ``base_version_id`` to inherit that version\'s citation anchors, including anchors on edited content. A stale base or a newer version still processing returns 409.
      * Ingest Document Version Handler
      */
     async ingestDocumentVersionRaw(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IngestDocumentResponse>> {
@@ -1586,7 +1596,7 @@ export class DocumentsApi extends runtime.BaseAPI implements DocumentsApiInterfa
     }
 
     /**
-     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.
+     * Upload a new file for an existing document, creating a new version and triggering ingestion.  Requires an active document checkout held by the caller. Acquire one via ``POST /v1/documents/{id}/checkout`` first and release it after; otherwise this returns 409 Conflict (\"A document checkout is required to edit this document.\").  The file must be the document\'s type (a PDF document takes only PDF versions; ``.md`` and ``.txt`` are both PLAINTEXT); any other type is a 400.  Creates a new document version (incrementing the highest version number), uploads the file to S3, and starts the ingestion workflow. Upon successful ingestion, the new version is automatically activated (set as the document\'s active_version) and the old version\'s Qdrant points are deactivated.  A stored-only replacement becomes active at registration and returns ``workflow_id=null``. For asynchronous uploads, poll the job URL in ``Location``.  In-app edits send ``base_version_id`` to inherit that version\'s citation anchors, including anchors on edited content. A stale base or a newer version still processing returns 409.
      * Ingest Document Version Handler
      */
     async ingestDocumentVersion(requestParameters: IngestDocumentVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IngestDocumentResponse> {
